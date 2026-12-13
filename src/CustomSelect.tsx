@@ -9,6 +9,8 @@ import { createPortal } from "react-dom";
 import { Icon } from "./Icon";
 import { FLOATING_LAYER } from "./a11y";
 import { scrollFade } from "./scrollFade";
+import { OptionSheet } from "./OptionSheet";
+import { useSheetWidth } from "./sheetDetents";
 
 export interface CustomSelectOption {
   value: string;
@@ -45,6 +47,8 @@ interface CustomSelectProps {
    *  followed by the value it shows, so speech users can say what they see. */
   "aria-label"?: string;
   title?: string;
+  /** Below 640px the list is a bottom sheet (OptionSheet: check rows, a search above 5 options, "Bỏ chọn" · "Xong"); from there up, the popover. `false` keeps the popover on phones too. @default true */
+  sheet?: boolean;
 }
 
 const TRIGGER: Record<NonNullable<CustomSelectProps["variant"]>, string> = {
@@ -71,11 +75,13 @@ export function CustomSelect({
   id,
   title,
   "aria-label": ariaLabel,
+  sheet: sheetProp = true,
 }: CustomSelectProps) {
   const t = useSemiLocale();
   const placeholder = placeholderProp ?? t.select;
   const field = useField();
   const [open, setOpen] = useState(false);
+  const asSheet = useSheetWidth(sheetProp);
   const [active, setActive] = useState(-1);
   const [pos, setPos] = useState<{ left: number; top?: number; bottom?: number; minWidth: number; maxHeight: number } | null>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -104,11 +110,11 @@ export function CustomSelect({
   }, [align]);
 
   useLayoutEffect(() => {
-    if (open) place();
-  }, [open, place]);
+    if (open && !asSheet) place();
+  }, [open, place, asSheet]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || asSheet) return;
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
       if (!btnRef.current?.contains(t) && !popRef.current?.contains(t)) setOpen(false);
@@ -124,7 +130,7 @@ export function CustomSelect({
       window.removeEventListener("scroll", onScroll, true);
       window.removeEventListener("resize", place);
     };
-  }, [open, place]);
+  }, [open, place, asSheet]);
 
   useEffect(() => {
     if (open && active >= 0) popRef.current?.querySelector(`[data-idx="${active}"]`)?.scrollIntoView({ block: "nearest" });
@@ -156,7 +162,7 @@ export function CustomSelect({
   };
   const optionId = (i: number) => `${listId}-o-${i}`;
   const onKey = (e: React.KeyboardEvent) => {
-    if (disabled) return;
+    if (disabled || (asSheet && open)) return; // the sheet has the keys
     const current = Math.max(0, options.findIndex((o) => o.value === value));
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
@@ -195,10 +201,10 @@ export function CustomSelect({
         disabled={disabled}
         title={iconOnly && selected ? selected.label : title ?? selected?.title}
         aria-label={name}
-        aria-haspopup="listbox"
+        aria-haspopup={asSheet ? "dialog" : "listbox"}
         aria-expanded={open}
-        aria-controls={open ? listId : undefined}
-        aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
+        aria-controls={open && !asSheet ? listId : undefined}
+        aria-activedescendant={open && !asSheet && active >= 0 ? optionId(active) : undefined}
         onClick={() => {
           setOpen((v) => !v);
           setActive(options.findIndex((o) => o.value === value));
@@ -213,7 +219,23 @@ export function CustomSelect({
         <Icon name="chevronDown" size="sm" className={`${variant === "bare" ? "hidden" : ""} text-muted [transition:transform_var(--motion-hover)] motion-reduce:transition-none shrink-0 ${open ? "rotate-180" : ""}`} />
       </button>
 
+      {asSheet && (
+        <OptionSheet
+          open={open}
+          onClose={() => {
+            setOpen(false);
+            btnRef.current?.focus();
+          }}
+          title={ariaLabel ?? placeholder}
+          options={options.map(({ value: v, label, group, disabled: off, title: tip, icon }) => ({ value: v, label, group, disabled: off, title: tip, leading: iconsInList ? icon : undefined }))}
+          selected={selected ? [value] : []}
+          onChange={(s) => s[0] !== undefined && onChange(s[0])}
+          single
+          clearable={false}
+        />
+      )}
       {open &&
+        !asSheet &&
         pos &&
         createPortal(
           <div

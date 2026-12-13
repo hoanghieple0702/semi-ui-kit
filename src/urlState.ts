@@ -23,6 +23,8 @@ export function resultsSearch(search = currentSearch()) {
 
 /** Fired after a write here, so every hook on the page (and a second one) re-reads the URL. */
 export const URL_EVENT = "semi:urlchange";
+/** Fired after a write with `pushState` (before `URL_EVENT`): an overlay that owns a history entry counts the entries above it. */
+export const PUSH_EVENT = "semi:urlpush";
 
 type NavigationLike = {
   addEventListener(type: string, cb: () => void): void;
@@ -76,8 +78,10 @@ export function writeSearch(next: URLSearchParams | ((current: string) => URLSea
   const params = typeof next === "function" ? next(currentSearch()) : next;
   const url = `${window.location.pathname}${toQueryString(params)}${window.location.hash}`;
   // state null, as Next documents: it keeps its own history state and syncs useSearchParams
-  if (mode === "push") window.history.pushState(null, "", url);
-  else window.history.replaceState(null, "", url);
+  if (mode === "push") {
+    window.history.pushState(null, "", url);
+    window.dispatchEvent(new Event(PUSH_EVENT));
+  } else window.history.replaceState(null, "", url);
   window.dispatchEvent(new Event(URL_EVENT));
 }
 

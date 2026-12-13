@@ -9,6 +9,7 @@ import {
   DataTable,
   FilterChipRow,
   FilterPanel,
+  FilterSheet,
   Item,
   ItemGroup,
   Page,
@@ -220,15 +221,28 @@ export default function StickyListDemoLayout({ children }: { children: React.Rea
             />
           ))}
         </ItemGroup>
-        <FilterPanel
-          open={panel}
-          onClose={() => setPanel(false)}
-          filters={f.filters}
-          onChange={f.onChange}
-          onClear={f.onClear}
-          sort={f.sortDef}
-          resultCount={filtered.length}
-        />
+        {/* ?panel=sheet: the bottom sheet of the config button (FilterSheet), else the full-screen FilterPanel */}
+        {f.params.get("panel") === "sheet" ? (
+          <FilterSheet
+            open={panel}
+            onClose={() => setPanel(false)}
+            filters={f.filters.filter((x) => x.kind !== "action")}
+            onChange={f.onChange}
+            onClear={f.onClear}
+            sort={f.sortDef}
+            resultCount={filtered.length}
+          />
+        ) : (
+          <FilterPanel
+            open={panel}
+            onClose={() => setPanel(false)}
+            filters={f.filters}
+            onChange={f.onChange}
+            onClear={f.onClear}
+            sort={f.sortDef}
+            resultCount={filtered.length}
+          />
+        )}
       </Page>
       {children}
     </AppShell>
