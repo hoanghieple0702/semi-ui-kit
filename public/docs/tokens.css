@@ -1098,8 +1098,8 @@
   --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem)); /* Toolbar controls: buttons, pills, chips, search (h-control, w-control). The control size tier of the region (product.controlSize): 28 small, 34 regular, 40 large; 44 on touch */
   --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem)); /* Form inputs and selects (h-field): the same tier height as a control */
   --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem)); /* Table and list rows (h-row): 36 small, 44 regular, 52 large by tier; 44 at least on touch */
-  --spacing-control-sm: max(var(--semi-spacing-control-sm), var(--semi-touch-target, 0rem)); /* A small control whatever the region's tier (BTN_SM, size=sm; h-control-sm): a plain px, never a density fraction */
-  --spacing-control-lg: max(var(--semi-spacing-control-lg), var(--semi-touch-target, 0rem)); /* A large control whatever the region's tier (BTN_LG, size=lg; h-control-lg) */
+  --spacing-control-sm: var(--semi-spacing-control-sm); /* The drawn size of a small button whatever the region's tier (BTN_SM, size=sm; h-control-sm): a plain px, never a density fraction; the 44px touch floor is the button's own (BTN_HIT) */
+  --spacing-control-lg: var(--semi-spacing-control-lg); /* The drawn size of a large button whatever the region's tier (BTN_LG, size=lg; h-control-lg); touch floor as for sm */
   --font-figure: var(--semi-font-figure); /* Big numbers: KPI values (font-figure) */
   --font-weight-title: var(--semi-font-weight-title); /* Weight of page and card titles (font-title). Headings are not bold: 400 and 500; 600 only for overlines and a few emphasised labels; 700 only in count badges */
   --spacing: var(--semi-spacing); /* Tailwind spacing unit (p-4 = 4 × it). The product's density (data-density on <html>) scales every padding and gap */
@@ -1260,8 +1260,8 @@
   --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
   --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
   --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
-  --spacing-control-sm: max(var(--semi-spacing-control-sm), var(--semi-touch-target, 0rem));
-  --spacing-control-lg: max(var(--semi-spacing-control-lg), var(--semi-touch-target, 0rem));
+  --spacing-control-sm: var(--semi-spacing-control-sm);
+  --spacing-control-lg: var(--semi-spacing-control-lg);
   --font-figure: var(--semi-font-figure);
   --font-weight-title: var(--semi-font-weight-title);
   --spacing: var(--semi-spacing);
@@ -1436,8 +1436,6 @@
     --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
     --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
     --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
-    --spacing-control-sm: max(var(--semi-spacing-control-sm), var(--semi-touch-target, 0rem));
-    --spacing-control-lg: max(var(--semi-spacing-control-lg), var(--semi-touch-target, 0rem));
   }
   :is([data-text-size="dense"], [data-text-size="standard"], :root:where(:not([data-text-size="legacy"]))) {
     --text-hero: 2.125rem;

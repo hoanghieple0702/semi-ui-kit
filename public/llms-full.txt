@@ -3718,7 +3718,7 @@ never a density fraction (no 28.8 / 25.2px):
 - **Touch** (< 40rem, inside a text size): every tier is `max(tier, 44px)` through `--semi-touch-target` (the larger wins), rows
   too; under `legacy` there is no floor.
 - **Per element**: `h-control-sm` (28, `Button size="sm"`, `BTN_SM`) and `h-control-lg` (40, `size="lg"`, `BTN_LG`) are fixed whatever the
-  region's tier; `size="xs"` / pill stay 24. `h-11-touch` stays for an app's own cells. An app's taller `h-*` on a table cell still wins over the row height.
+  region's tier, drawn sizes with no touch floor of their own (a `Button` gets 44px from `BTN_HIT`; `hit: false` keeps it small); `size="xs"` / pill stay 24. `h-11-touch` stays for an app's own cells. An app's taller `h-*` on a table cell still wins over the row height.
 - **Popups and dialogs** (menus, listboxes, pickers, `Popover`, `Modal`, `CommandPalette`, `OptionSheet`) are always regular: they
   set `data-control-size="regular"` themselves. `Drawer`, `FilterPanel` and `DetailOverlay` are panels: they follow the product
   default (or `Drawer controlSize`). An app's own popup adds the attribute.

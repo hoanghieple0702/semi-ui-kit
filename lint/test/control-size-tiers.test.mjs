@@ -27,7 +27,9 @@ test("density defaults: compact is small, regular and airy are regular (C-071)",
 
 test("every tier is max(tier, touch target): the control, field and row tokens are raised on touch", () => {
   const raises = tokens.product.textSize.$target.raises;
-  for (const k of ["spacing-control", "spacing-field", "spacing-row", "spacing-control-sm", "spacing-control-lg"]) assert.ok(raises.includes(k), k);
+  for (const k of ["spacing-control", "spacing-field", "spacing-row"]) assert.ok(raises.includes(k), k);
+  // the fixed sm / lg sizes are not raised: a button gets the floor from BTN_HIT, and `hit: false` keeps it small (#192)
+  for (const k of ["spacing-control-sm", "spacing-control-lg"]) assert.ok(!raises.includes(k), k);
   for (const id of Object.keys(tiers)) {
     const body = css.slice(css.indexOf(`[data-control-size="${id}"] {`)).split("}")[0];
     assert.match(body, /--spacing-row: max\(var\(--semi-spacing-row\), var\(--semi-touch-target, 0rem\)\);/, id);
