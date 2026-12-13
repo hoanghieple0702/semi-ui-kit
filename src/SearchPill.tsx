@@ -105,10 +105,10 @@ export function BarActions({
   );
 }
 
-// from sm: one row; the first child (the search) is 20rem and narrows to 14rem, the rest share what is left
+// from sm: one row; the first child (the search) is 16rem and narrows to 12rem, the rest share what is left
 // (a Fragment child is fine: it is the DOM children that count; touch screens wrap the chips, so the search sits on the first row)
 const SAME_ROW =
-  "sm:has-[>:nth-child(2)]:not-data-solo:flex-row sm:has-[>:nth-child(2)]:not-data-solo:items-center sm:has-[>:nth-child(2)]:not-data-solo:semi-touch:items-start sm:has-[>:nth-child(2)]:not-data-solo:gap-3 sm:has-[>:nth-child(2)]:not-data-solo:[&>:first-child]:flex-[0_1_20rem] sm:has-[>:nth-child(2)]:not-data-solo:[&>:first-child]:min-w-56 sm:has-[>:nth-child(2)]:not-data-solo:[&>:not(:first-child)]:flex-1 sm:has-[>:nth-child(2)]:not-data-solo:[&>:not(:first-child)]:min-w-0";
+  "sm:has-[>:nth-child(2)]:not-data-solo:flex-row sm:has-[>:nth-child(2)]:not-data-solo:items-center sm:has-[>:nth-child(2)]:not-data-solo:semi-touch:items-start sm:has-[>:nth-child(2)]:not-data-solo:gap-3 sm:has-[>:nth-child(2)]:not-data-solo:[&>:first-child]:flex-[0_1_16rem] sm:has-[>:nth-child(2)]:not-data-solo:[&>:first-child]:min-w-48 sm:has-[>:nth-child(2)]:not-data-solo:[&>:not(:first-child)]:flex-1 sm:has-[>:nth-child(2)]:not-data-solo:[&>:not(:first-child)]:min-w-0";
 
 /**
  * The search and filter bar of a list page, pinned to the top of the scrolling content while the rows scroll under it.
@@ -135,7 +135,7 @@ export function StickyContextBar({
   /**
    * The search (SearchPill), then the filters slot: FilterChipRow, or for a page with one filter of few options its
    * choices inline (SegmentedControl, a chip row, #385), or a select. From 640px the two share one row: the search keeps
-   * only the width it needs (20rem, it narrows to 14rem before the filters scroll), the filters take the rest. Below 640px
+   * only the width it needs (16rem, it narrows to 12rem before the filters scroll), the filters take the rest. Below 640px
    * they stack (the pill has `config`, the filters slot is `max-sm:hidden`). The list sits 16px under the bar.
    */
   children: React.ReactNode;

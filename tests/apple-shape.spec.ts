@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { classCss, constants, constantSizes, renderConstants } from "./text-sizes";
 
-const CLASSES = ["rounded-lg", "rounded-full", "md:rounded-full", "group-hover:rounded-full", "rounded-[50%]", "!rounded-full", "rounded-control", "rounded-l-full", "rounded-[9999px]", "pointer-coarse:max-sm:rounded-full", "rounded-none", "rounded-in-control-2", "rounded-in-card-2", "rounded-in-panel-2", "rounded-in-card-12", "block", "w-10", "h-10"];
+const CLASSES = ["rounded-lg", "rounded-full", "md:rounded-full", "group-hover:rounded-full", "rounded-[50%]", "!rounded-full", "rounded-control", "rounded-l-full", "rounded-[9999px]", "rounded-tl-full", "rounded-[999px]", "rounded-[100vmax]", "pointer-coarse:max-sm:rounded-full", "rounded-none", "rounded-in-control-2", "rounded-in-card-2", "rounded-in-panel-2", "rounded-in-card-12", "block", "w-10", "h-10"];
 /** A squircle computes to superellipse(2) in Chromium. */
 const SQUIRCLE = /squircle|superellipse\(2\)/;
 let css = "";
@@ -74,6 +74,26 @@ test("an important capsule (!rounded-full, rounded-full!, alone or next to a rou
     const out = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("[data-i]")].map((el) => getComputedStyle(el).cornerShape));
     await context.close();
     out.forEach((shape, i) => expect(shape, `${width}: ${cls[i]}`).not.toMatch(SQUIRCLE));
+  }
+});
+
+// #386: every capsule form is excluded, not only rounded-full / l,r,t,b-full: corner-specific, logical and arbitrary radii.
+const CAPSULES = ["rounded-tl-full", "rounded-tr-full", "rounded-bl-full", "rounded-br-full", "rounded-ss-full", "rounded-se-full", "rounded-es-full", "rounded-ee-full", "rounded-s-full", "rounded-e-full", "!rounded-tl-full", "rounded-tl-full!", "md:rounded-br-full", "hover:rounded-se-full", "dark:rounded-ee-full", "!rounded-l-full", "rounded-[999px]", "rounded-[100vmax]", "rounded-[1e5px]", "rounded-[100%]", "rounded-tl-[999px]", "hover:rounded-[100vmax]", "md:!rounded-[999px]", "dark:rounded-[1e5px]", "md:!rounded-full", "hover:!rounded-full", "dark:!rounded-full", "rounded-[calc(infinity*1px)]", "rounded-[1e9px]", "rounded-tl-[1e5px]", "rounded-t-[50%]", "rounded-tl-[100%]"];
+test("a corner / logical / arbitrary capsule (rounded-tl-full, rounded-se-full, rounded-[999px], [100vmax], [1e5px], also !, hover:, md:, dark:) is never a squircle, at a pointer and under touch; a plain rounded-lg still is", async ({ browser }) => {
+  const NOT_CAPSULES = ["rounded-lg", "rounded-[99px]", "rounded-full-x", "rounded-tl-lg"];
+  const cls = [...CAPSULES, "rounded-control rounded-tl-full", "rounded-control pointer-coarse:max-sm:rounded-full rounded-[999px]", "rounded-control pointer-coarse:max-sm:rounded-full md:!rounded-full", ...NOT_CAPSULES];
+  const sheet = await classCss(process.cwd(), ["block", "w-10", "h-10", ...cls.flatMap((c) => c.split(" "))]);
+  const probe = await browser.newPage();
+  const supported = await probe.evaluate(() => CSS.supports("corner-shape", "squircle"));
+  await probe.close();
+  test.skip(!supported, "this browser has no corner-shape");
+  for (const [width, touch] of [[1440, false], [390, true]] as const) {
+    const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, viewport: { width, height: 800 }, hasTouch: touch, isMobile: touch });
+    const page = await context.newPage();
+    await page.setContent(`<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>${sheet}</style></head><body>${cls.map((c, i) => `<div data-i="${i}" class="block w-10 h-10 ${c}"></div>`).join("")}</body></html>`);
+    const out = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("[data-i]")].map((el) => getComputedStyle(el).cornerShape));
+    await context.close();
+    out.forEach((shape, i) => (NOT_CAPSULES.includes(cls[i]) ? expect(shape, `${width}: ${cls[i]}`).toMatch(SQUIRCLE) : expect(shape, `${width}: ${cls[i]}`).not.toMatch(SQUIRCLE)));
   }
 });
 

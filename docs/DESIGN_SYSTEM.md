@@ -337,8 +337,10 @@ Semi's own green. A brand change is made in the brand repo (`/semi-brand`) and r
   Chromium 139+, Safari / Firefox keep the plain radius) through the one token `--semi-corner-shape`; set
   `--semi-corner-shape: round` on `:root` (or a scope) to turn them off. Nothing else to write: do not set
   `corner-shape` yourself. **Limit:** the rule reads class names. `rounded-full`, any `<variant>:rounded-full`
-  (`md:rounded-full`, `group-hover:rounded-full`) and `rounded-[50%]` keep their round ends at every width (a class name
-  cannot tell which breakpoint is active); Semi's own capsule-on-touch boxes (Button, Toggle, ToggleGroup: `rounded-control`
+  (`md:rounded-full`, `group-hover:rounded-full`), a corner or side capsule (`rounded-tl-full`, `rounded-l-full`,
+  `rounded-ss-full`, `rounded-e-full`…), `rounded-[50%]` / `[100%]` and a huge arbitrary radius (`rounded-[999px]`,
+  `[100vmax]`, `[1e5px]`, also per side, also with `!` / variants) keep their round ends at every width (a class name
+  cannot tell which breakpoint is active; an arbitrary radius outside those prefixes is a squircle); Semi's own capsule-on-touch boxes (Button, Toggle, ToggleGroup: `rounded-control`
   with `pointer-coarse:max-sm:` / `semi-touch:rounded-full`) are squircles at a pointer and round under touch.
 - **Spacing by role** (from `tokens.json` "space", scaled by density: compact 90%, airy 115%):
 
@@ -589,7 +591,7 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
 
 ## 4e. StickyContextBar behaviour
 
-- **Same row on wide screens (#380; product-agnostic).** From 640px the search and the filter slot are one row: filters, sort and view sit beside the search field, which keeps only the width it needs (20rem, narrowing to 14rem before the filters scroll) instead of the whole row; the filter slot takes the rest. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same row. Below 640px nothing changes: the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden`. A search alone stays full width. Do not stack a filter row or a select under the search on a wide screen. Test: `tests/same-row.spec.ts`.
+- **Same row on wide screens (#380; product-agnostic).** From 640px the search and the filter slot are one row: filters, sort and view sit beside the search field, which keeps only the width it needs (16rem, narrowing to 12rem before the filters scroll) instead of the whole row; the filter slot takes the rest. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same row. Below 640px nothing changes: the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden`. A search alone stays full width. Do not stack a filter row or a select under the search on a wide screen. Test: `tests/same-row.spec.ts`.
 - **One scroller.** `StickyContextBar` (`pin={true}` by default) is `position: sticky` in the content card's own scroller,
   so the content keeps moving under it (wheel, trackpad, touch): sticking never stalls. An upward mouse-wheel or trackpad
   scroll over the page never unpins it, however hard: the bar applies it by its delta and stops at the pin (nothing paints

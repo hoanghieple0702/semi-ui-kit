@@ -26,8 +26,8 @@ for (const t of TARGETS) {
       await page.locator("[data-sticky-bar] [data-field-frame]").waitFor();
       const g = await geometry(page, t.url);
       expect(g.rest.length).toBeGreaterThan(0);
-      expect(g.pill.w).toBeLessThanOrEqual(21 * 16); // 20rem plus the border
-      expect(g.pill.w).toBeGreaterThanOrEqual(14 * 16 - 1);
+      expect(g.pill.w).toBeLessThanOrEqual(17 * 16); // 16rem plus the border
+      expect(g.pill.w).toBeGreaterThanOrEqual(12 * 16 - 1);
       for (const k of g.rest) {
         expect(k.x).toBeGreaterThan(g.pill.x + g.pill.w - 1); // beside the search, not under it
         expect(Math.abs(k.mid - g.pill.mid)).toBeLessThan(6); // centred on the same row
@@ -85,7 +85,7 @@ for (const width of [768, 390, 320]) {
     await page.goto("/demo/sticky-list/");
     await page.locator("[data-sticky-bar] [data-field-frame]").waitFor();
     const g = await geometry(page, "");
-    if (width >= 640) expect(g.pill.w).toBeLessThanOrEqual(21 * 16);
+    if (width >= 640) expect(g.pill.w).toBeLessThanOrEqual(17 * 16);
     else expect(g.pill.w).toBeGreaterThan(g.bar * 0.8);
   });
 }
