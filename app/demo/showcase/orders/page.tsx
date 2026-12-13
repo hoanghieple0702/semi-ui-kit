@@ -58,7 +58,7 @@ const COLUMNS: DataTableColumn<Order>[] = [
 ];
 
 export default function ShowcaseOrders() {
-  const { orders, setOrders, createOrder } = useShowcase();
+  const { orders, setOrders } = useShowcase();
   const f = useFilterParams(SPECS);
   const detail = useDetailParam();
   const sel = useListSelection();
@@ -129,13 +129,6 @@ export default function ShowcaseOrders() {
   return (
     <Page
       title="Đơn hàng"
-      actions={
-        <Region n={7}>
-          <Button variant="inverse" icon="plus" onClick={createOrder}>
-            Tạo đơn
-          </Button>
-        </Region>
-      }
       toolbar={
         <StickyContextBar label="Tìm và lọc đơn hàng">
           <Region n={3}>
@@ -180,7 +173,7 @@ export default function ShowcaseOrders() {
                 rows={rows}
                 columns={COLUMNS}
                 getRowId={(o) => o.id}
-                selectable
+                selectable={sel.active}
                 selected={sel.selected}
                 onSelectedChange={sel.setSelected}
                 activeRowId={detail.openId}

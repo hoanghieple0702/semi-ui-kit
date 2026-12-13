@@ -43,8 +43,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <ShowcaseContext.Provider value={value}>
       <AppShell
-        // only the mailbox fills the screen; every other page scrolls as one (§0 Core 10)
-        page={place.id === "inbox" ? "fixed" : "scroll"}
+        // only the mailbox and the assistant workspace fill the screen; every other page scrolls as one (§0 Core 10)
+        page={place.id === "inbox" || place.id === "assistant" ? "fixed" : "scroll"}
         productName="Kho Mây"
         logoIcon="package"
         sections={SECTIONS}

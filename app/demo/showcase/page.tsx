@@ -61,7 +61,7 @@ export default function ShowcaseOverview() {
           <Alert tone="danger" title="Không làm mới được, đang xem số liệu lúc 08:00" action={<Button onClick={retry}>Thử lại</Button>} />
         )}
         <Region n={3}>
-          <div className="grid gap-group @2xl:grid-cols-[2fr_1fr_1fr]">
+          <div className="grid gap-group grid-cols-2 @3xl:grid-cols-4">
             <KpiCard featured label="Doanh thu tuần này" value={`${week.web + week.counter} tr ₫`} sub="+12% so với tuần trước" tone="good" />
             <KpiCard label="Đơn chờ xử lý" value={String(count("pending"))} sub="+2 so với hôm qua" />
             <KpiCard label="Mặt hàng sắp hết" value="3" sub="Cần nhập trong 2 ngày" icon="alert" />
@@ -114,21 +114,14 @@ export default function ShowcaseOverview() {
     <Page
       title="Tổng quan"
       actions={
-        <>
+        <Region n={6} className="flex items-center gap-2">
           <RefreshButton onRefresh={() => new Promise<void>((done) => setTimeout(() => (retry(), toast.success("Đã cập nhật số liệu"), done()), 600))} />
-          <Region n={6}>
-            <Menu
-              label="Trạng thái màn hình"
-              trigger={<Button variant="ghost" iconOnly icon="more" aria-label="Trạng thái màn hình" />}
-              items={STATES.map((s) => ({ label: s.label, checked: state === s.key, onSelect: () => setState(s.key) }))}
-            />
-          </Region>
-          {state !== "empty" && state !== "forbidden" && (
-            <Button variant="inverse" icon="plus" onClick={createOrder}>
-              Tạo đơn
-            </Button>
-          )}
-        </>
+          <Menu
+            label="Trạng thái màn hình"
+            trigger={<Button variant="ghost" iconOnly icon="more" aria-label="Trạng thái màn hình" />}
+            items={STATES.map((s) => ({ label: s.label, checked: state === s.key, onSelect: () => setState(s.key) }))}
+          />
+        </Region>
       }
     >
       <div className="flex flex-col gap-section">{body}</div>

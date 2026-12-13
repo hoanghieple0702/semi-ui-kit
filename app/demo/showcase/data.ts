@@ -16,7 +16,7 @@ export const day = (iso: string) => iso.split("-").reverse().join("/");
 
 export const ORDERS: Order[] = Array.from({ length: 26 }, (_, i) => ({
   id: `KM-${2080 - i}`,
-  customer: CUSTOMERS[i % CUSTOMERS.length],
+  customer: CUSTOMERS[(i + Math.floor(i / 6)) % CUSTOMERS.length],
   phone: `0900 000 ${String(100 + i)}`,
   status: (["pending", "paid", "pending", "shipped", "paid", "refunded"] as const)[i % 6],
   channel: (["web", "counter", "phone"] as const)[i % 3],

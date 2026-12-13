@@ -20,7 +20,7 @@ export const PAGE_RULES: Record<string, Rule[]> = {
     { n: 4, title: "Bảng và chọn hàng", text: "Cột phụ tự gập khi hẹp; bấm một dòng mở hồ sơ; không có cột checkbox khi chưa chọn.", section: "§4d" },
     { n: 5, title: "Hồ sơ chồng lên danh sách", text: "DetailOverlay mở bằng ?open=, Back đóng, ‹ › chuyển; chi tiết nhạy cảm chỉ ở đây.", section: "§4, §9", here: false },
     { n: 6, title: "Bảo vệ theo rủi ro", text: "Xoá đơn (tiền) hỏi trước rồi vẫn cho Hoàn tác; hoàn tất đơn chạy ngay và cho Hoàn tác.", section: "§0 Core 4, §14c", here: false },
-    { n: 7, title: "Biểu mẫu", text: "“Tạo đơn”: lỗi nằm dưới ô, hỏi khi bỏ dở, Huỷ rồi nút chính.", section: "§9b, §14" },
+    { n: 7, title: "Biểu mẫu", text: "Nút “Tạo đơn” ở menu: lỗi nằm dưới ô, hỏi khi bỏ dở, Huỷ rồi nút chính. Một việc chỉ có một lối vào.", section: "§9b, §14", here: false },
   ],
   "/demo/showcase/inbox/": [
     { n: 3, title: "Danh sách và đọc", text: "ListReaderLayout trong Page fixed: mỗi khung cuộn riêng; điện thoại mở thư toàn màn.", section: "§4a" },

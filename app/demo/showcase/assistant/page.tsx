@@ -2,13 +2,16 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ActionConfirmation, AIChat, AssistantMessage, ChatSuggestion, ToolCall, type ChatItem } from "@semi/ui";
+import { ActionConfirmation, AIChat, AssistantMessage, ChatSuggestion, Item, ItemGroup, Page, ToolCall, type ChatItem } from "@semi/ui";
+import { useShowcase } from "../context";
+import { money } from "../data";
 import { Region } from "../Region";
 
 type Answer = "pending" | "approved" | "rejected";
 
 export default function ShowcaseAssistant() {
   const router = useRouter();
+  const { orders } = useShowcase();
   const [messages, setMessages] = useState<ChatItem[]>([]);
   const [draft, setDraft] = useState("");
   const [answer, setAnswer] = useState<Answer>("pending");
@@ -21,8 +24,20 @@ export default function ShowcaseAssistant() {
   };
 
   return (
-    <Region n={3} className="h-[70dvh]">
-      <AIChat
+    <Page fixed title="Trợ lý">
+      {/* a workspace: the assistant docks beside the work (placement="workspace", the whole screen on phones) */}
+      <Region n={3} className="relative min-h-0 flex-1">
+        <div className="max-w-sm">
+          <ItemGroup label="Đơn đang chờ" showLabel>
+            {orders
+              .filter((o) => o.status === "pending")
+              .slice(0, 5)
+              .map((o) => (
+                <Item key={o.id} title={o.id} description={o.customer} meta={money(o.total)} href={`/demo/showcase/orders/?open=${o.id}`} />
+              ))}
+          </ItemGroup>
+        </div>
+        <AIChat
         title="Trợ lý kho"
         placement="workspace"
         widthKey={null}
@@ -57,6 +72,7 @@ export default function ShowcaseAssistant() {
           </AssistantMessage>
         )}
       />
-    </Region>
+      </Region>
+    </Page>
   );
 }

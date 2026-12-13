@@ -27,12 +27,9 @@ const MAILS: Mail[] = Array.from({ length: 18 }, (_, i) => ({
 export default function ShowcaseInbox() {
   const detail = useDetailParam();
   const [mails, setMails] = useState(MAILS);
-  const [fallbackId, setFallbackId] = useState<string | null>(MAILS[0].id);
-  const openId = detail.openId ?? fallbackId;
-  const active = mails.find((m) => m.id === openId) ?? null;
+  const active = mails.find((m) => m.id === detail.openId) ?? null;
 
   const close = () => {
-    setFallbackId(null);
     if (detail.openId) detail.close();
   };
   const archive = (mail: Mail) => {
@@ -62,10 +59,7 @@ export default function ShowcaseInbox() {
                 description={m.from}
                 meta={m.time}
                 selected={active?.id === m.id}
-                onClick={() => {
-                  setFallbackId(m.id);
-                  detail.open(m.id);
-                }}
+                onClick={() => detail.open(m.id)}
               />
             ))}
             reader={

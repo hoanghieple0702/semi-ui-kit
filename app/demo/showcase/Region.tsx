@@ -9,7 +9,7 @@ export function Region({ n, className, children }: { n: number; className?: stri
   return (
     <div data-region={n} className={cn("relative rounded-card outline-focus", className)}>
       {marks && (
-        <span aria-hidden className="pointer-events-none absolute -top-2 -left-2 z-sticky">
+        <span aria-hidden className="pointer-events-none absolute -top-2 -left-4 z-sticky">
           <Badge size="sm">{n}</Badge>
         </span>
       )}
