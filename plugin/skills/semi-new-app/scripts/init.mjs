@@ -196,7 +196,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
       join(group, "loading.tsx"),
       `import { PageSkeleton } from "@semi/ui";
 
-// Shown inside the shell while a page loads: the menu stays, only the content shimmers (§13b).
+// Shown inside the shell while a page loads: the menu stays, only the content pulses (§13b).
 export default function Loading() {
   return <PageSkeleton />;
 }

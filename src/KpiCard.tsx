@@ -37,7 +37,7 @@ export function KpiCard({
   iconTone?: TileTone;
   /** The screen's main number: larger figure, spans two columns of the grid it sits in. Use one per row at most. */
   featured?: boolean;
-  /** Show a shimmer skeleton in place of the value while loading. */
+  /** Show a pulsing skeleton in place of the value while loading. */
   loading?: boolean;
   /** A control that opens or acts on this figure (one icon-only button or link), at the end of the label row. */
   action?: React.ReactNode;
