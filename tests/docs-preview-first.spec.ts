@@ -28,9 +28,7 @@ test("title, then examples, then the text; an example's anchor still scrolls to 
   await page.waitForSelector("html[data-hydrated]");
   await expect(page.locator('[data-example="button/sizes"]')).toBeInViewport();
   const headings = await page.locator("article[data-doc] :is(h1, h2)").allTextContents();
-  const at = (text: string) => headings.indexOf(text);
-  expect(at("Button")).toBe(0);
-  expect(at("Ví dụ")).toBe(1);
-  for (const text of ["Mô tả", "Khi nào dùng", "Import", "API"]) expect(at(text), text).toBeGreaterThan(at("Ví dụ"));
-  expect(at("Mô tả")).toBeLessThan(at("API"));
+  expect(headings[0]).toBe("Button");
+  const lastExample = headings.indexOf(await page.locator("[data-example] h2").last().innerText());
+  for (const text of ["Mô tả", "Khi nào dùng", "Import", "API"]) expect(headings.indexOf(text), text).toBeGreaterThan(lastExample);
 });

@@ -64,8 +64,8 @@ export function ComponentPage({
         <p className="text-ui text-muted truncate">{doc.description}</p>
       </header>
 
+      {/* No "Ví dụ" heading: each example is an h2, and a heading of its own would push the first preview down. */}
       <section className="space-y-6">
-        <h2 className="sr-only">Ví dụ</h2>
         {examples.map((ex, i) => (
           <ExampleBlock
             key={ex.file}
