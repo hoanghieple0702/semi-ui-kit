@@ -172,26 +172,39 @@ test("flex, grid and block scrollers all get a fade as wide as the scroller, flu
 
 // the document-wide resize listener and theme observer exist only while a scroller is bound
 test("no resize listener or theme observer is left when the last scroller is gone", async ({ page }) => {
+  // The fade's pair is told apart from every other resize listener and observer on the page: its theme observer is the
+  // one that watches data-style, and its resize listener the one added just before that.
   await page.addInitScript(() => {
-    const w = window as unknown as { __rs: number; __mo: number };
-    w.__rs = 0;
-    w.__mo = 0;
-    const add = window.addEventListener.bind(window);
-    const rem = window.removeEventListener.bind(window);
-    window.addEventListener = ((t: string, ...a: unknown[]) => { if (t === "resize") w.__rs++; return (add as (...x: unknown[]) => void)(t, ...a); }) as typeof window.addEventListener;
-    window.removeEventListener = ((t: string, ...a: unknown[]) => { if (t === "resize") w.__rs--; return (rem as (...x: unknown[]) => void)(t, ...a); }) as typeof window.removeEventListener;
+    const w = window as unknown as { __fade: { observers: number; resize: unknown; listening: boolean } };
+    w.__fade = { observers: 0, resize: null, listening: false };
+    let last: unknown = null;
+    const add = window.addEventListener.bind(window) as (...x: unknown[]) => void;
+    const rem = window.removeEventListener.bind(window) as (...x: unknown[]) => void;
+    window.addEventListener = ((...a: unknown[]) => { if (a[0] === "resize") { last = a[1]; if (a[1] === w.__fade.resize) w.__fade.listening = true; } add(...a); }) as typeof window.addEventListener;
+    window.removeEventListener = ((...a: unknown[]) => { if (a[0] === "resize" && a[1] === w.__fade.resize) w.__fade.listening = false; rem(...a); }) as typeof window.removeEventListener;
+    const ours = new WeakSet<MutationObserver>();
+    const { observe, disconnect } = MutationObserver.prototype;
+    MutationObserver.prototype.observe = function (target, options) {
+      if (options?.attributeFilter?.includes("data-style") && options.attributeFilter.includes("data-theme") && !ours.has(this)) {
+        ours.add(this);
+        w.__fade.observers++;
+        w.__fade.resize = last;
+        w.__fade.listening = true;
+      }
+      observe.call(this, target, options);
+    };
+    MutationObserver.prototype.disconnect = function () {
+      if (ours.delete(this)) w.__fade.observers--;
+      disconnect.call(this);
+    };
   });
   await open(page);
-  const live = () => page.evaluate(() => (window as unknown as { __rs: number }).__rs);
-  const before = await live();
-  expect(before).toBeGreaterThan(0);
-  // take every scroller out of the page: after the next resize they are all let go
+  const fade = () => page.evaluate(() => { const { observers, listening } = (window as unknown as { __fade: { observers: number; listening: boolean } }).__fade; return { observers, listening }; });
+  expect(await fade()).toEqual({ observers: 1, listening: true });
+  // take every scroller out of the page (the portalled popover too): after the next resize they are all let go
   await page.evaluate(() => { document.querySelector("main")!.remove(); document.querySelectorAll("[data-scroll-fade]").forEach((e) => e.remove()); });
   await page.setViewportSize({ width: 1100, height: 700 });
-  await expect.poll(live).toBeLessThan(before); // not 0: the popover and the app hold resize listeners of their own
-  await page.setViewportSize({ width: 1000, height: 700 });
-  // the popover is portalled: it goes with the page's last scroller
-  await expect.poll(async () => page.evaluate(() => document.querySelectorAll("[data-scroll-fade]").length)).toBe(0);
+  await expect.poll(fade).toEqual({ observers: 0, listening: false });
 });
 
 test("the reader room is the same under reduced motion (the JS fallback --sticky-room for browsers without scroll-driven animations is not covered here)", async ({ page }) => {
@@ -258,3 +271,115 @@ for (const dir of ["ltr", "rtl"] as const) {
     expect(end).toBeLessThanOrEqual(Math.max(r.list[1], r.right) + 1);
   });
 }
+
+// ─── #400: the cases the overlay's own tests left out ────────────────────────────────────────────────────────────
+
+// The fade takes the scroller's ::after while there is more below: an app's utility-layer ::after on the same element
+// gives way and comes back at the end. A scroller that needs both puts its own on a wrapper or a child.
+test("a scroller's own ::after gives way to the fade and comes back at the end of the scroll", async ({ page }) => {
+  await open(page);
+  await page.addStyleTag({ content: '@layer utilities { [data-test="flex"]::after { content: "own"; } }' });
+  const flex = page.locator('[data-test="flex"]');
+  expect((await pseudo(flex)).content).toBe('""');
+  await flex.evaluate((e) => { e.scrollTop = e.scrollHeight; });
+  await expect(flex).not.toHaveAttribute("data-scroll-fade", "");
+  expect((await pseudo(flex)).content).toBe('"own"');
+});
+
+/** The library's own popups and lists bind the fade: made short enough to scroll, they show it. */
+async function fadesWhenShort(scroller: Locator) {
+  await expect(scroller).toBeVisible();
+  await expect(scroller).not.toHaveAttribute("data-scroll-fade", "");
+  await scroller.evaluate((el) => { el.style.maxHeight = "56px"; });
+  await expect(scroller).toHaveAttribute("data-scroll-fade", "");
+  expect((await pseudo(scroller)).bg).toContain("linear-gradient");
+  await scroller.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+  await expect(scroller).not.toHaveAttribute("data-scroll-fade", "");
+}
+const doc = async (page: Page, id: string) => {
+  await page.goto(`/components/${id}/`);
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
+  // a full-screen example's lazy frame takes focus when it loads, which closes a popup
+  await page.locator("iframe").evaluateAll((frames) => frames.forEach((f) => f.remove()));
+};
+
+test("CustomSelect's listbox takes the fade", async ({ page }) => {
+  await doc(page, "select");
+  const trigger = page.locator('[data-example="select/field"] button[aria-haspopup="listbox"]');
+  // any scroll closes the list: bring the button to the middle and let that scroll be over before opening
+  await trigger.evaluate(async (el) => {
+    el.scrollIntoView({ block: "center" });
+    for (let i = 0; i < 2; i++) await new Promise(requestAnimationFrame);
+  });
+  await trigger.click();
+  await fadesWhenShort(page.getByRole("listbox"));
+});
+
+test("Command's list takes the fade", async ({ page }) => {
+  await doc(page, "command");
+  await fadesWhenShort(page.locator('[data-example="command/inline"]').getByRole("listbox"));
+});
+
+test("a Menu's panel takes the fade", async ({ page }) => {
+  await doc(page, "menu");
+  await page.locator('[data-example="menu/row-actions"] button[aria-haspopup="menu"]').click();
+  await fadesWhenShort(page.getByRole("menu"));
+});
+
+// Without scroll-driven animations the reader panel's height is the --sticky-room that src/stickyBar.ts writes per
+// scroll. This browser has them, so CSS still draws the panel: the JS number must agree with what CSS draws.
+test("without scroll-driven animations --sticky-room follows the scroll: the room from the panel to the bottom of the view", async ({ page }) => {
+  await page.addInitScript(() => {
+    const supports = CSS.supports.bind(CSS) as (...a: string[]) => boolean;
+    CSS.supports = ((...a: string[]) => !a[0].startsWith("animation-timeline") && supports(...a)) as typeof CSS.supports;
+  });
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.goto("/demo/sticky-reader/?open=m-1");
+  await page.waitForFunction(() => !!document.getElementById("main")?.style.getPropertyValue("--sticky-room"));
+  const pin = await page.evaluate(() => parseFloat(document.getElementById("main")!.style.getPropertyValue("--sticky-pin")));
+  const off = () =>
+    page.evaluate(() => {
+      const main = document.getElementById("main")!;
+      const pane = document.querySelector("[data-reader-pane]")!.getBoundingClientRect();
+      const view = main.getBoundingClientRect().top + main.clientTop + main.clientHeight;
+      return Math.abs(view - pane.top - parseFloat(main.style.getPropertyValue("--sticky-room")));
+    });
+  const rooms: number[] = [];
+  for (const y of [0, Math.round(pin / 2), pin + 1, pin + 250]) {
+    await page.evaluate((v) => { document.getElementById("main")!.scrollTop = v; }, y);
+    await expect.poll(off, { message: `scrollTop ${y}` }).toBeLessThanOrEqual(1.5);
+    rooms.push(await page.evaluate(() => parseFloat(document.getElementById("main")!.style.getPropertyValue("--sticky-room"))));
+  }
+  expect(rooms[2], "more room once the bar sticks").toBeGreaterThan(rooms[0]);
+});
+
+// Print: no print rule of its own. The fade is a background, which paper leaves out unless the reader asks for
+// backgrounds, so it must not be forced on; it takes no room and hides nothing else.
+test("in print the fade stays a plain background: not forced onto paper, no layout effect", async ({ page }) => {
+  await open(page);
+  await page.emulateMedia({ media: "print" });
+  const flex = page.locator('[data-test="flex"]');
+  await expect(flex).toHaveAttribute("data-scroll-fade", "");
+  expect(await flex.evaluate((e) => getComputedStyle(e, "::after").getPropertyValue("print-color-adjust"))).toBe("economy");
+  const h = await flex.evaluate((e) => e.scrollHeight);
+  await flex.evaluate((e) => e.removeAttribute("data-scroll-fade"));
+  expect(await flex.evaluate((e) => e.scrollHeight)).toBe(h);
+});
+
+// Forced colours: the gradient is kept by the browser, so it must end in the forced surface, not the theme's colour.
+test("forced colours: the fade ends in the system colour of the surface under it", async ({ page }) => {
+  await page.emulateMedia({ forcedColors: "active" });
+  await open(page);
+  for (const el of [popover(page), page.locator('[data-test="flex"]')]) {
+    const c = await el.evaluate((e) => {
+      const probe = document.createElement("div");
+      probe.style.backgroundColor = "Canvas";
+      document.body.append(probe);
+      const canvas = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return { canvas, surface: getComputedStyle(e).backgroundColor, fade: (e as HTMLElement).style.getPropertyValue("--semi-fade-bg") };
+    });
+    expect(c.surface).toBe(c.canvas);
+    expect(c.fade).toBe(c.surface);
+  }
+});

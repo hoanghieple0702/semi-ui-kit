@@ -1,5 +1,5 @@
 // StickyContextBar pin behaviour, pinned BarActions slot, and URL state (#150, #129, #124, #139).
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { PRERENDER_PORT } from "../playwright.config";
 
 const PRERENDER_BASE = `http://127.0.0.1:${PRERENDER_PORT}`;
@@ -655,4 +655,46 @@ test("an action chip runs its command: nothing in the URL, nothing counted as a 
   }
   expect(new URL(page.url()).search).toBe("?action=1");
   await expect(bar.getByRole("button", { name: "Xoá lọc" })).toHaveCount(0);
+});
+
+// #402: under a finger (pointer: coarse) every round control of the phone's sticky bar takes a 44px tap, drawn or not.
+test.describe("coarse pointer", () => {
+  test.use({ viewport: { width: 390, height: 800 }, hasTouch: true, isMobile: true });
+
+  /** A tap 44px across and down around the middle hits the control (a hit area may reach past its box). The corners are
+   * the round ones: (±15, ±15) is inside a 44px circle. */
+  const takes44 = async (control: Locator) => {
+    await expect(control).toBeVisible();
+    await expect
+      .poll(() =>
+        control.evaluate((el) => {
+          const r = el.getBoundingClientRect();
+          const x = r.left + r.width / 2;
+          const y = r.top + r.height / 2;
+          const misses: string[] = [];
+          for (const [dx, dy] of [[0, 0], [-21.5, 0], [21.5, 0], [0, -21.5], [0, 21.5], [-15, -15], [15, -15], [-15, 15], [15, 15]])
+            if (!el.contains(document.elementFromPoint(x + dx, y + dy))) misses.push(`${dx},${dy}`);
+          return misses;
+        }),
+      )
+      .toEqual([]);
+  };
+  const stick = async (page: Page) => {
+    await pinReady(page);
+    expect(await page.evaluate(() => matchMedia("(pointer: coarse)").matches)).toBe(true);
+    await page.evaluate(() => {
+      const m = document.getElementById("main")!;
+      m.scrollTop = parseFloat(m.style.getPropertyValue("--sticky-pin")) + 100;
+    });
+    await expect(page.locator("[data-sticky-bar]")).toHaveAttribute("data-stuck", "");
+  };
+
+  for (const mode of ["", "one", "label"]) {
+    test(`the filters button and ${mode === "" ? "the ••• menu" : mode === "one" ? "a lone action" : "a labelled action"} are 44px targets (#402)`, async ({ page }) => {
+      await page.goto(`/demo/sticky-list/${mode && `?bar=${mode}`}`);
+      await stick(page);
+      await takes44(page.locator("[data-sticky-bar] [data-pill-config]"));
+      await takes44(page.locator("[data-sticky-bar] [data-bar-actions] button"));
+    });
+  }
 });
