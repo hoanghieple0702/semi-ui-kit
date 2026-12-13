@@ -337,7 +337,6 @@ const DECORATIVE_TONES = 3;
 
 /** Warnings of the form kit (§9b): [id, message]. They print, never fail, and stay out of the baseline until a major release. */
 export const WARN = [
-  ["logo-hotlink", "A company's logo is not hotlinked from a logo service: <Logo name> from @semi/ui/logos (find it with `npx semi logos search`, copy its file with `npx semi logos add`, docs/LOGOS.md)."],
   ["form-no-guard", "A form on a page loses typed work when the page is left: call useUnsavedGuard(dirty) (@semi/ui) and keep <FormActions> at the end of the form. A form in a Modal or Drawer is exempt."],
   ["action-order", "Huỷ comes before Lưu / Tạo: right-aligned, ghost Huỷ then the primary, with a destructive action alone on the left. Use <FormActions>."],
   ["toast-for-validation", "A field problem is told under the field (<Field error>), with an Alert summary above FormActions for several, not in a toast that disappears. A toast is for the result of an action."],
@@ -390,6 +389,7 @@ export const WARN = [
   ["text-chrome-pressed", "This app has a text size (dense unless \"textSize\" in semi-lint.json says otherwise; \"legacy\" turns this off), where text-chrome is the meta size (13 on touch): chrome you press (a nav item, a toolbar button, a tab, a segment, a chip) is text-control (1.5.0+, 15); a row, a menu item or a button with a sentence is content, text-ui. A pressed count or time (tabular-nums) stays text-chrome."],
   // Icon sizes (#248): stays a warning, also in a major release.
   ["icon-size", "This app has a text size (dense unless \"textSize\" in semi-lint.json says otherwise; \"legacy\" turns this off): an icon is sized by its role, so it follows the text beside it (1.5.0+, docs/TOKENS.md Icon sizes). Replace the w-* / h-* / size-* class by <Icon size>: xs in a tag or a check · sm chevron, close, in-field, meta · md beside text-ui (nav, button, menu) · md-control beside text-control · lg alone in a bar's button, tab bar (an icon-only action in the content is md) · xl empty state. A hand-written size on purpose: // semi-lint-allow icon-size: <reason>."],
+  ["logo-hotlink", "A company's logo is not hotlinked from a logo service: <Logo name> from @semi/ui/logos (find it with `npx semi logos search`, copy its file with `npx semi logos add`, docs/LOGOS.md)."],
 ];
 /** Hard rules that read a whole JSX tag: [id, message]. */
 export const TAG_HARD = [["card-hover-actions-touch", "<CardActions> needs a label (\"Thao tác với <tên>\"): on a touch screen the ⋯ is the only control, and the label is its name."]];

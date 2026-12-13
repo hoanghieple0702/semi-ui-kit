@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { warnHits } from "../semi-lint.mjs";
 import { addLogos, logos, searchLogos, usedLogos } from "../../cli/logos.mjs";
 
 const read = (p) => readFileSync(new URL(`../../logos/${p}`, import.meta.url), "utf8");
@@ -47,4 +48,12 @@ test("add copies the files (dark version too) and reports unknown ids; --used re
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("logo-hotlink: a logo service's image URL warns; a link to the site and <Logo> do not", () => {
+  const rules = (code) => warnHits(code).map(([r]) => r).filter((r) => r === "logo-hotlink");
+  for (const code of [`const A = "https://logo.clearbit.com/momo.vn";`, `<img src="https://api.vietqr.io/img/VCB.png" alt="" />;`, `const A = "https://cdn.jsdelivr.net/npm/vnlogos@0.8.0/logos/banks/vcb.svg";`])
+    assert.deepEqual(rules(code), ["logo-hotlink"], code);
+  for (const code of [`const A = "https://vnlogos.com/logo/vcb/";`, `const A = "https://img.vietqr.io/image/970436-1-compact.png";`, `<Logo name="vcb" />;`])
+    assert.deepEqual(rules(code), [], code);
 });
