@@ -339,6 +339,24 @@ test("BarActions slot (#378, #355): outside the pill, several actions are one �
   await expect(actionsWrap).toBeVisible();
 });
 
+test("SearchPill config button (#378): a round filters + sort button in the pill below 640px with a count badge, opening the panel; none from 640px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto("/demo/sticky-list/?f.status=done");
+  const config = page.locator("[data-sticky-bar] [data-field-frame] [data-pill-config]");
+  await expect(config).toBeVisible();
+  await expect(config).toHaveAttribute("aria-label", "Bộ lọc và sắp xếp, 1 đang áp dụng");
+  await expect(config).toHaveAttribute("aria-expanded", "false");
+  await expect(config.locator("[data-semi=CountBadge]")).toHaveText("1");
+  const box = await config.boundingBox();
+  expect(Math.abs(box!.width - box!.height)).toBeLessThanOrEqual(1); // round: a circle
+  await config.click();
+  await expect(page.getByRole("dialog", { name: "Bộ lọc" })).toBeVisible();
+  await expect(config).toHaveAttribute("aria-expanded", "true");
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await page.keyboard.press("Escape");
+  await expect(config).toBeHidden();
+});
+
 test("URL state (#129, #124, #139): legacy rewrite, patch single entry, ?sort= sync/reload/Back, and single radio arrow keys", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 820 });
 

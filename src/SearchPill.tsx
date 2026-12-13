@@ -76,11 +76,11 @@ export function BarActions({
       {one ? (
         <Tooltip content={one.label}>
           {one.showLabel ? (
-            <Button size="lg" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} icon={one.icon} className="!h-11 px-4" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect}>
+            <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} icon={one.icon} className="!h-11 px-4" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect}>
               {one.label}
             </Button>
           ) : (
-            <Button size="lg" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} iconOnly icon={one.icon} className="!size-11" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect} />
+            <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} iconOnly icon={one.icon} className="!size-11 [&>svg]:icon-unset-5" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect} />
           )}
         </Tooltip>
       ) : (
@@ -89,7 +89,7 @@ export function BarActions({
           items={all.map((a) => ({ label: a.label, icon: a.icon, disabled: a.disabled, onSelect: a.onSelect }))}
           trigger={
             <Tooltip content={overflowLabel}>
-              <Button size="lg" shape="round" variant="surface" className="!size-11 !p-0" aria-label={overflowLabel}>
+              <Button size="md" shape="round" variant="surface" className="!size-11 !p-0" aria-label={overflowLabel}>
                 <Icon name="more" filled size="lg" className="icon-unset-6" />
               </Button>
             </Tooltip>
@@ -326,7 +326,7 @@ export function SearchPill({
           aria-expanded={config.open ?? false}
           data-pill-config=""
           onClick={config.onClick}
-          className={cn(BAR_ICON, "sm:hidden")}
+          className={cn(BAR_ICON, "shrink-0 sm:hidden")}
         />
       )}
       {trailing}

@@ -166,6 +166,7 @@ export default function StickyListDemoLayout({ children }: { children: React.Rea
                 label="Tìm đơn hàng"
                 focusKey="/"
                 debounce={0}
+                config={{ onClick: () => setPanel(true), badge: f.activeCount, open: panel }}
                 actions={<BarActions actions={barActions} />}
               />
               <FilterChipRow
