@@ -35,7 +35,7 @@ const CHAT_LIST = "flex-1 overflow-y-auto overscroll-contain px-4 py-4 flex flex
 const COMPOSER_BAR = "relative p-3 border-t border-divider shrink-0 max-sm:pb-[max(0.75rem,calc(env(safe-area-inset-bottom)-var(--semi-shell-inset,0px)))]";
 /** The input box around the textarea and its buttons. */
 const COMPOSER_BOX =
-  "flex flex-col gap-1 bg-field border border-field-line rounded-card p-1.5 pl-2 focus-within:border-field-line-focus focus-within:bg-field-focus has-[textarea:focus-visible]:outline-solid has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-focus transition-colors min-w-0";
+  "flex flex-col gap-1 bg-field border border-field-line rounded-card p-1 pl-2 focus-within:border-field-line-focus focus-within:bg-field-focus has-[textarea:focus-visible]:outline-solid has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2 has-[textarea:focus-visible]:outline-focus transition-colors min-w-0";
 /** The question field: grows with the text up to 45% of the screen, then scrolls inside. */
 const COMPOSER_FIELD =
   "flex-1 min-w-0 block resize-none max-h-[45dvh] overflow-y-auto bg-transparent px-1.5 py-1.5 text-ui max-sm:text-input semi-touch:text-input text-strong placeholder:text-muted outline-none disabled:opacity-40";
@@ -323,7 +323,7 @@ export function ChatList({
           aria-label={t.chatJumpToLatest}
           title={t.chatJumpToLatest}
           className={cn(
-            "absolute bottom-3 left-1/2 -translate-x-1/2 w-8 h-8 semi-touch:min-h-(--semi-touch-target) semi-touch:min-w-(--semi-touch-target) rounded-full bg-raised border border-line text-body hover:text-strong shadow-float flex items-center justify-center transition",
+            "absolute bottom-3 left-1/2 -translate-x-1/2 w-control h-control semi-touch:min-h-(--semi-touch-target) semi-touch:min-w-(--semi-touch-target) rounded-full bg-raised border border-line text-body hover:text-strong shadow-float flex items-center justify-center transition",
             FOCUS_RING,
           )}
         >

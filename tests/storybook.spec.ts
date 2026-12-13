@@ -547,13 +547,13 @@ for (const theme of THEMES)
         await expect(nav).toBeEnabled();
       }
       expect(await a11yHits(page)).toEqual([]);
-      // reached with Tab, each draws a ring (box-shadow) it does not have unfocused
+      // reached with Tab, each draws the focus outline (2px, #357) it does not have unfocused
       for (const name of ["Mục trước", "Mục sau"]) {
         const nav = dialog.getByRole("button", { name });
-        const unfocused = await nav.evaluate((el) => getComputedStyle(el).boxShadow);
+        const unfocused = await nav.evaluate((el) => getComputedStyle(el).outlineStyle);
         for (let i = 0; i < 8 && !(await nav.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press("Tab");
         await expect(nav).toBeFocused();
-        expect(await nav.evaluate((el) => getComputedStyle(el).boxShadow)).not.toBe(unfocused);
+        expect(await nav.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe(unfocused);
       }
 
       await open(page, "/components/filter-chip-row/?o.status=new", theme);
@@ -827,7 +827,7 @@ for (const size of ["legacy", ""] as const)
   await expect(tip).toHaveText(/^Hộp thư(Alt\+1|⌥1)$/);
   const [t, b] = [await tip.boundingBox(), await inbox.boundingBox()];
   expect(t!.x).toBeGreaterThan(b!.x + b!.width);
-  expect((await aside.getByRole("link", { name: "Đơn hàng" }).boundingBox())!.width).toBe(32);
+  expect((await aside.getByRole("link", { name: "Đơn hàng" }).boundingBox())!.width).toBe(34); // one control wide (the rail pad follows --spacing-control)
   const create = aside.getByRole("button", { name: "Tạo mới" });
   await create.focus();
   await expect(tip).toHaveText("Tạo mới");
@@ -835,12 +835,12 @@ for (const size of ["legacy", ""] as const)
   await expect(page.getByRole("menu")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(create).toBeFocused();
-  // the bottom row stacks: 32×32 tools one above the other, a count badge, the ••• menu by keyboard
+  // the bottom row stacks: 34×34 tools one above the other, a count badge, the ••• menu by keyboard
   const bell = aside.getByRole("button", { name: "Thông báo 12" });
   const help = aside.getByRole("button", { name: "Trợ giúp" });
   const [bb, hb] = [await bell.boundingBox(), await help.boundingBox()];
-  expect(bb).toMatchObject({ width: 32, height: 32 }); // touch sizes are below 640px only
-  expect(hb!.y).toBe(bb!.y + 32 + 4);
+  expect(bb).toMatchObject({ width: 34, height: 34 }); // touch sizes are below 640px only
+  expect(hb!.y).toBe(bb!.y + 34 + 4);
   await expect(bell.getByText("12")).toBeVisible();
   await help.focus();
   await expect(tip).toHaveText("Trợ giúp");
@@ -924,7 +924,7 @@ for (const size of ["legacy", ""] as const)
   await page.keyboard.press("Escape");
   // nav items: h32, 12px, the active one on item-selected; groups 24px apart with a line
   const active = aside.getByRole("link", { name: "Đơn hàng" });
-  expect((await active.boundingBox())!.height).toBe(32);
+  expect((await active.boundingBox())!.height).toBe(34);
   await expect(active).toHaveCSS("font-size", size ? "12px" : "13px"); // nothing set: dense's text-chrome
   // the expanded nav names the shortcut in the title
   await expect(aside.getByRole("button", { name: "Hộp thư" })).toHaveAttribute("title", /^Hộp thư \((Alt\+1|⌥1)\)$/);
@@ -1476,8 +1476,8 @@ test("DataTable: priority columns fold by the table's own width, the rest scroll
   await expect(box).toHaveAttribute("data-edges", "left"); // scrolled to the end: the line moves to the sticky column's edge
   expect(await name.evaluate((el) => getComputedStyle(el, "::before").width)).toBe("2px");
   await box.focus();
-  const ring = await box.evaluate((el) => getComputedStyle(el).boxShadow);
-  expect(ring).toContain("inset"); // the focus ring is inside the box, whole, next to the edge lines
+  const ring = await box.evaluate((el) => ({ style: getComputedStyle(el).outlineStyle, offset: parseFloat(getComputedStyle(el).outlineOffset) }));
+  expect(ring).toEqual({ style: "solid", offset: -2 }); // the focus outline is inside the box (negative offset), whole, next to the edge lines (#357)
   // wide again: everything unfolds
   await width("Đầy đủ");
   await expect(headers).toHaveCount(8);
@@ -2532,7 +2532,7 @@ test("HintTextarea: @ and / open a listbox; arrows, Enter inserts at the caret, 
 });
 
 for (const size of ["legacy", ""] as const)
-  test(`PillTabs (#147): h30 round pills, sliding item-hover pill, tablist/tabpanel, roving focus, manual activation, guard, ?section= without history spam, overflow at 430 · ${size || "nothing set"}`, async ({ browser }) => {
+  test(`PillTabs (#147): h28 round pills, sliding item-hover pill, tablist/tabpanel, roving focus, manual activation, guard, ?section= without history spam, overflow at 430 · ${size || "nothing set"}`, async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await optOut(page, undefined, size);
   await open(page, "/components/pill-tabs/", "dark");
@@ -2555,7 +2555,7 @@ for (const size of ["legacy", ""] as const)
     const cs = getComputedStyle(el);
     return { h: Math.round(el.getBoundingClientRect().height), r: parseFloat(cs.borderTopLeftRadius), size: cs.fontSize, weight: cs.fontWeight };
   });
-  expect(metrics).toMatchObject({ h: 30, size: size ? "12px" : "13px", weight: "400" }); // nothing set: text-control 13
+  expect(metrics).toMatchObject({ h: 28, size: size ? "12px" : "13px", weight: "400" }); // 34 track − 1px border − p-0.5 (#357: concentric); nothing set: text-control 13
   expect(metrics.r).toBeGreaterThanOrEqual(9999);
 
   // Sliding pill moves with the active tab
@@ -2645,7 +2645,7 @@ for (const size of ["legacy", ""] as const)
 });
 
 for (const size of ["legacy", ""] as const)
-  test(`SegmentedControl (#147): round quiet track h38, h30 items, sliding soft pill in dark & light, counts, radiogroup arrows (←/→/↑/↓/Home/End), manual, guard, 430 overflow · ${size || "nothing set"}`, async ({ browser }) => {
+  test(`SegmentedControl (#147): round quiet track h34, h28 items, sliding soft pill in dark & light, counts, radiogroup arrows (←/→/↑/↓/Home/End), manual, guard, 430 overflow · ${size || "nothing set"}`, async ({ browser }) => {
   for (const theme of THEMES) {
     const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     await optOut(page, undefined, size);
@@ -2661,7 +2661,7 @@ for (const size of ["legacy", ""] as const)
       const cs = getComputedStyle(el);
       return { h: Math.round(el.getBoundingClientRect().height), r: cs.borderTopLeftRadius, bg: cs.backgroundColor };
     });
-    expect(trackMetrics.h).toBe(38);
+    expect(trackMetrics.h).toBe(34);
     expect(parseFloat(trackMetrics.r)).toBeGreaterThanOrEqual(9999);
     expect(trackMetrics.bg).toBe(await group.evaluate((el) => { const probe = el.appendChild(document.createElement("i")); probe.className = "bg-item-hover"; const bg = getComputedStyle(probe).backgroundColor; probe.remove(); return bg; }));
     const pillBg = await pill.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -2671,7 +2671,7 @@ for (const size of ["legacy", ""] as const)
       const cs = getComputedStyle(el);
       return { h: Math.round(el.getBoundingClientRect().height), size: cs.fontSize, weight: cs.fontWeight };
     });
-    expect(itemMetrics).toMatchObject({ h: 30, size: size ? "12px" : "13px", weight: "400" });
+    expect(itemMetrics).toMatchObject({ h: 28, size: size ? "12px" : "13px", weight: "400" }); // 34 track − 1px border − p-0.5 (#357)
 
     // ←/→ and ↑/↓ and Home/End
     await expect(async () => {
@@ -2882,10 +2882,10 @@ for (const size of ["legacy"] as const)
     });
     expect(tm.navPadTop).toBe(20);
     expect(tm.navPadLeft).toBe(10);
-    expect(tm.glHeight).toBe(32);
+    expect(tm.glHeight).toBe(34);
     expect(tm.glSize).toBe(10);
     expect(tm.glWeight).toBe(500);
-    expect(tm.itemHeight).toBe(32);
+    expect(tm.itemHeight).toBe(34);
     expect(tm.itemSize).toBe(12);
     expect(tm.itemWeight).toBe(500);
     expect(tm.itemGap).toBe(2);
@@ -3099,6 +3099,22 @@ test("MinimalHeader without left keeps link and primary right-aligned (ds#344)",
     return { header: header.getBoundingClientRect().right, primary: btn.getBoundingClientRect().right };
   });
   expect(Math.abs(edges.header - edges.primary)).toBeLessThanOrEqual(1);
+});
+
+test("search fields are capsules (#357): SearchPill and the RouteHeaderBanner field are fully round (the banner 34px)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/components/search-pill/");
+  await page.waitForLoadState("networkidle");
+  const pill = page.locator('[data-semi="SearchPill"]').first();
+  await expect(pill).toBeVisible();
+  const radius = await pill.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+  expect(radius).toBeGreaterThanOrEqual(9999);
+  await page.goto("/components/route-header-banner/");
+  await page.waitForLoadState("networkidle");
+  const banner = page.locator('[data-route-banner="header"]').first();
+  await expect(banner).toBeVisible();
+  expect(await banner.evaluate((el) => el.getBoundingClientRect().height)).toBe(34);
+  expect(await banner.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius))).toBeGreaterThanOrEqual(9999);
 });
 
 test("a page with panels in a row (data-panels) keeps 16px to its sides and bottom, one without keeps 24px (#368)", async ({ browser }) => {

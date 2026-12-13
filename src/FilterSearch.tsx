@@ -34,7 +34,7 @@ export function SearchField({ label, className, onKeyDown, onChange, autoFocus =
   // read when the popover's content mounts (client only, after opening)
   const [keyboard] = useState(hasPhysicalKeyboard);
   return (
-    <div className={cn("shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus", className)} {...(autoFocus && !keyboard ? { "data-autofocus": "", tabIndex: -1 } : {})}>
+    <div className={cn("shrink-0 outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-solid", className)} {...(autoFocus && !keyboard ? { "data-autofocus": "", tabIndex: -1 } : {})}>
       <div className="relative">
       <Icon name="search" size="sm" className="text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
       <input
@@ -83,7 +83,7 @@ const Option = React.memo(function Option({ id, index, option, checked, active, 
       onClick={() => onPick(option.value)}
       onPointerMove={() => !active && onActive(index)}
       className={cn(
-        "w-full shrink-0 min-h-8 semi-touch:min-h-(--semi-touch-target) px-2 max-sm:px-2.5 py-[calc((--spacing(8)-1lh)/2)] max-sm:py-1.5 rounded-control text-ui flex items-center gap-1.5 max-sm:gap-2 select-none cursor-pointer [content-visibility:auto] [contain-intrinsic-size:auto_--spacing(8)]",
+        "w-full shrink-0 min-h-control semi-touch:min-h-(--semi-touch-target) px-2 max-sm:px-2.5 py-[calc((--spacing(8)-1lh)/2)] max-sm:py-1.5 rounded-control text-ui flex items-center gap-1.5 max-sm:gap-2 select-none cursor-pointer [content-visibility:auto] [contain-intrinsic-size:auto_--spacing(8)]",
         active ? "bg-item-hover text-strong" : checked ? "text-strong" : "text-body",
       )}
     >

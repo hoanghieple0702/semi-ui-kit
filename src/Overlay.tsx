@@ -278,7 +278,7 @@ function MenuPanel({
   const wrap = useContext(MenuWrapContext);
   const rowCls = (it: MenuItem) =>
     cn(
-      "w-full shrink-0 semi-touch:min-h-(--semi-touch-target) text-left min-h-8 px-2 max-sm:px-3 py-[calc((--spacing(8)-1lh)/2)] max-sm:py-3 rounded-control text-ui flex items-center gap-1.5 max-sm:gap-2 transition-hover outline-none",
+      "w-full shrink-0 semi-touch:min-h-(--semi-touch-target) text-left min-h-control px-2 max-sm:px-3 py-[calc((--spacing(8)-1lh)/2)] max-sm:py-3 rounded-control text-ui flex items-center gap-1.5 max-sm:gap-2 transition-hover outline-none",
       it.disabled ? "opacity-40 cursor-not-allowed" : it.loading ? "cursor-progress" : "cursor-pointer",
       it.danger ? "text-danger-fg hover:bg-danger-bg focus-visible:bg-danger-bg" : "text-body hover:bg-item-hover active:bg-item-hover hover:text-strong focus-visible:bg-item-hover focus-visible:text-strong",
     );
@@ -550,7 +550,7 @@ export function ContextMenu({
       onPointerUp={clearPress}
       onPointerCancel={clearPress}
       onPointerMove={clearPress}
-      className={cn("outline-none focus-visible:ring-2 focus-visible:ring-focus rounded-card", className)}
+      className={cn("outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-solid rounded-card", className)}
     >
       {children}
       {at && <span ref={anchorRef} aria-hidden style={{ position: "fixed", left: at.x, top: at.y, width: 0, height: 0 }} />}
@@ -620,7 +620,7 @@ export function Menubar({ menus, label, className }: { menus: MenubarMenu[]; /**
             e.preventDefault();
             keys[e.key]();
           }}
-          className={cn("h-7 pointer-coarse:max-sm:min-h-11 pointer-coarse:max-sm:min-w-11 semi-touch:min-h-(--semi-touch-target) semi-touch:min-w-(--semi-touch-target) px-2.5 rounded-control text-control font-medium transition-hover outline-none focus-visible:ring-2 focus-visible:ring-focus", open === i ? "bg-item-selected text-strong" : "text-body hover:bg-item-hover hover:text-strong")}
+          className={cn("h-7 pointer-coarse:max-sm:min-h-11 pointer-coarse:max-sm:min-w-11 semi-touch:min-h-(--semi-touch-target) semi-touch:min-w-(--semi-touch-target) px-2.5 rounded-control text-control font-medium transition-hover outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-solid", open === i ? "bg-item-selected text-strong" : "text-body hover:bg-item-hover hover:text-strong")}
         >
           {m.label}
         </button>

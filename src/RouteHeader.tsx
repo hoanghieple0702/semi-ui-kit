@@ -93,7 +93,7 @@ export function AccountMenu({ name, detail, avatarSrc, items = [], onSignOut, th
       }
       trigger={
         <Tooltip content={name}>
-          <button type="button" aria-label={label} className={cn("semi-icon-btn w-8 h-8 max-sm:w-11 max-sm:h-11 semi-touch:size-(--semi-touch-target) shrink-0 rounded-full flex items-center justify-center cursor-pointer", FOCUS_RING)}>
+          <button type="button" aria-label={label} className={cn("semi-icon-btn w-control h-control max-sm:w-11 max-sm:h-11 semi-touch:size-(--semi-touch-target) shrink-0 rounded-full flex items-center justify-center cursor-pointer", FOCUS_RING)}>
             <span aria-hidden className="inline-flex">
               <LetterAvatar name={name} src={avatarSrc} size="md" />
             </span>
@@ -142,7 +142,7 @@ function SlotSkeleton() {
  * the copy covers the whole trail, which stays in the accessibility tree and comes back on keyboard focus. Opacity only.
  */
 function Trail({ crumbs, className, label, hidden, large = null }: { crumbs: RouteCrumb[]; className?: string; label: string; hidden?: boolean; large?: LargeTitleState }) {
-  const fade = large && "motion-safe:transition-opacity motion-safe:duration-150";
+  const fade = large && "motion-safe:[transition:opacity_var(--motion-hover)]";
   // the page's title is on screen: the current page's crumb is not repeated above it
   const titled = !!large && !large.collapsed;
   // the title has scrolled away and the bar draws its copy in the crumb's place

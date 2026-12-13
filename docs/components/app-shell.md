@@ -110,7 +110,7 @@ function StarAction() {
   const [on, setOn] = useState(false);
   return (
     <Tooltip content={on ? "Bỏ ghim trang" : "Ghim trang"}>
-      <Button variant="ghost" iconOnly icon="star" aria-label="Ghim trang" aria-pressed={on} onClick={() => setOn(!on)} className="!w-8 !h-8" />
+      <Button variant="ghost" iconOnly icon="star" aria-label="Ghim trang" aria-pressed={on} onClick={() => setOn(!on)} className="!w-control !h-control" />
     </Tooltip>
   );
 }
@@ -436,7 +436,7 @@ export default function OwnThemeShell({ initialMode = "system", children }: { in
 | `page` | `'scroll' \| 'fixed'` | `"scroll"` | `scroll` (default): the content card scrolls. `fixed`: the card fills the column and does not scroll; the page's panels scroll inside it (list + reader, a pinned bar). Give the page `h-full min-h-0 flex flex-col`. |
 | `flush` | `boolean` | `false` | No centred max-width container and no padding around the page: the page layout decides (T7). |
 | `railBelow` | `number` | `1280` | Below this width (px, at least 1024) the nav starts as the rail while the user has not chosen; from it, expanded. Between md and lg it is always the rail. Default 1280. |
-| `railWidth` | `number` | `72` | Width of the rail in px (default 72; the icons stay 32px, centred). |
+| `railWidth` | `number` | `72` | Width of the rail in px (default 72; the icons are one control wide (34px, 44px on touch), centred). |
 | `shortcuts` | `boolean` | `true` | ⌥ / Alt + 1…9 opens the nth nav item (⌘ / Ctrl + digit in an installed app). Default true. |
 | `mobileNav` | `'drawer' \| 'tabs'` |  | Phone navigation: `drawer` (a full-screen menu from the header's menu button) or `tabs` (MobileTabBar, the items in `mobileTabIds`). Default: `tabs` when `mobileTabIds` is set, else `drawer`. |
 | `mobileTabIds` | `string[]` |  | With `mobileNav="tabs"`: the ids of the items on the tab bar (up to 5; the rest go in its More sheet). |
@@ -498,7 +498,7 @@ then the theme (Light / Dark / System), the app's items and sign-out.
 - Bottom-row tools are named with their count ("Thông báo (12)"); the badge itself is hidden from assistive tech.
 - Nav shortcuts (Alt + digit) click the link, so the router and an unsaved-changes guard run; ignored while composing (IME), in fields and editors, and when the app already took the key.
 - The phone drawer is a modal dialog: focus moves in, Tab stays in, Escape goes back a level or closes, and focus returns to the menu button. Over a non-modal sheet it opens above it (1.5.0+).
-- With a coarse pointer from 640px the rail's items and the bottom-row tools are 44px from centre to centre (12px apart, drawn 32px): four tools fit the open menu's row, a fifth wraps.
+- With a coarse pointer from 640px the rail's items and the bottom-row tools are 44px from centre to centre (12px apart, drawn 34px): four tools fit the open menu's row, a fifth wraps.
 
 ## Notes
 

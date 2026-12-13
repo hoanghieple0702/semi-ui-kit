@@ -97,7 +97,7 @@ test("text size: semi-touch and the bare-field rule are the tokens' touch widths
         places++;
         assert.match(line, /:root:not\(\[data-text-size="?legacy"?\]\)/, `${f}: ${line.trim()}`);
       }
-  assert.equal(places, 5); // semi-touch, the SubNav gap, the field floor, semi-marks, the AppShell rail
+  assert.equal(places, 6); // semi-touch, the SubNav gap, the field floor, semi-marks, the AppShell rail, the round corners of a touch capsule (semi-touch:rounded-full)
   assert.ok(css.includes("--semi-touch-target: 2.75rem;"));
   let classes = 0;
   for (const dir of ["src", "styles"])
@@ -117,7 +117,7 @@ test("text size: semi-touch and the bare-field rule are the tokens' touch widths
 
 test("text size: every truncating label of the components carries semi-marks, and none of them a margin or padding that would replace half of it", () => {
   // boxes that need no room above: their own padding, a fixed height around centred digits, a slot for any content
-  const without = ["pt-2 pb-1 text-chrome font-medium text-muted truncate", "flex-1 min-w-0 truncate\">{left}", "text-section tabular-nums truncate flex-1", "h-9 rounded-control flex items-center justify-center text-ui", "max-w-[150px] truncate"];
+  const without = ["pt-2 pb-1 text-chrome font-medium text-muted truncate", "flex-1 min-w-0 truncate\">{left}", "text-section tabular-nums truncate flex-1", "h-control rounded-control flex items-center justify-center text-ui", "max-w-[150px] truncate"];
   // the one exception (#294): a box that is 44px tall on touch (semi-touch:min-h-(--semi-touch-target)) drops both halves there
   const drop44 = (c) => (/(^|\s)semi-touch:min-h-\(--semi-touch-target\)(?=\s|$)/.test(c) ? c.replace(/(^|\s)semi-touch:pt-0(?=\s|$)/, "$1").replace(/(^|\s)semi-touch:mt-0(?=\s|$)/, "$1") : c);
   // a variant (md:, semi-touch:, hover:) still replaces a half where it applies
