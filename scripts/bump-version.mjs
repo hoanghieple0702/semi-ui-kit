@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // One version for the package and the plugin (AGENTS.md rule 5).
 //   node scripts/bump-version.mjs 0.4.0   write it to every manifest, then rebuild
-//                                         tokens.css (it stamps the version)
+//                                         tokens.css (it stamps the version); moves the
+//                                         changelog.d/ fragments into CHANGELOG.md (#404)
 //   node scripts/bump-version.mjs --check exit 1 when the manifests or the pin disagree (npm run check)
 // The marketplace (`semi`, repo semi-plugins, #320) pins the plugin to the release tag (docs/PLUGIN.md), never to main:
 // push the tag right after the merge, then move the pin there.
@@ -9,6 +10,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
+import { collectChangelog, fragmentErrors } from "./changelog.mjs";
 import { PLUGIN_ID } from "../plugin/skills/semi-sync/scripts/plugin-id.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -39,6 +41,11 @@ if (!arg || arg === "--check") {
     console.error(`version mismatch (package.json is ${expected}):\n${off.map(([p, v]) => `  ${p}: ${v}`).join("\n")}`);
     process.exit(1);
   }
+  const bad = fragmentErrors(root);
+  if (bad.length) {
+    console.error(`changelog.d (#404):\n  ${bad.join("\n  ")}`);
+    process.exit(1);
+  }
   console.log(`versions in sync (${expected})`);
   process.exit(0);
 }
@@ -47,6 +54,8 @@ if (!/^\d+\.\d+\.\d+(-[\w.]+)?$/.test(arg)) {
   console.error(`not a semver version: ${arg}`);
   process.exit(1);
 }
+// First: a bad fragment stops the bump before anything is written.
+console.log(`CHANGELOG.md: ${collectChangelog(root)} fragment(s) moved into "Unreleased"; head it with ${arg} and the date.`);
 for (const [p, , set] of MANIFESTS) {
   const data = read(fileOf(p));
   set(data, arg);

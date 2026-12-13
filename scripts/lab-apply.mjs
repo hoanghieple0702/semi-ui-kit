@@ -71,8 +71,8 @@ function main(argv) {
       "Còn lại (cùng commit, AGENTS.md › Change checklist):",
       ...(rows.some((r) => r.key.startsWith("shape.")) ? ["  - docs/TOKENS.md: bảng shape token"] : []),
       ...(rows.some((r) => r.key.startsWith("type.") || r.key.includes(".sizes.")) ? ["  - docs/DESIGN_SYSTEM.md + docs/QUICK_REF.md: thang chữ; TITLES.type trong scripts/build-tokens.mjs"] : []),
-      ...(paramsChanged ? ["  - CHANGELOG: mọi brand kit đổi màu khi build lại → ghi chú /semi-brand update"] : []),
-      "  - CHANGELOG.md, docs/DECISIONS.md (vì sao đổi)",
+      ...(paramsChanged ? ["  - changelog.d/: mọi brand kit đổi màu khi build lại → ghi chú /semi-brand update"] : []),
+      "  - một file trong changelog.d/, docs/DECISIONS.md (vì sao đổi)",
       "  - npm run build:manifest && npm run check, rồi build:storybook + build:brand-book + test:ui",
     ].join("\n"),
   );
