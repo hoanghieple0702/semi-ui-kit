@@ -4,6 +4,8 @@ import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "no
 import { join } from "node:path";
 
 const HEADING = "## Unreleased";
+// The heading with its line end (LF, CRLF or none at the end of the file) and the blank lines after it.
+const SECTION = /^## Unreleased[^\S\n]*(?:\n[^\S\n]*)*(?:\n|(?![\s\S]))/m;
 const fragmentFiles = (root) => {
   const dir = join(root, "changelog.d");
   if (!existsSync(dir)) return [];
@@ -32,13 +34,16 @@ export function collectChangelog(root) {
   if (!files.length) return 0;
   const path = join(root, "CHANGELOG.md");
   let log = readFileSync(path, "utf8");
-  if (!new RegExp(`^${HEADING}$`, "m").test(log)) {
+  const eol = log.includes("\r\n") ? "\r\n" : "\n";
+  if (!SECTION.test(log)) {
     const at = log.search(/^## /m);
-    log = at < 0 ? `${log.trimEnd()}\n\n${HEADING}\n` : `${log.slice(0, at)}${HEADING}\n\n${log.slice(at)}`;
+    log = at < 0 ? `${log.trimEnd()}${eol}${eol}${HEADING}${eol}` : `${log.slice(0, at)}${HEADING}${eol}${eol}${log.slice(at)}`;
   }
-  const entries = files.map((f) => readFileSync(f, "utf8").trim()).join("\n\n");
-  log = log.replace(new RegExp(`^${HEADING}\n+`, "m"), () => `${HEADING}\n\n${entries}\n\n`);
-  writeFileSync(path, log);
+  const entries = files.map((f) => readFileSync(f, "utf8").trim().replace(/\r?\n/g, eol));
+  const next = log.replace(SECTION, () => `${HEADING}${eol}${eol}${entries.join(eol + eol)}${eol}${eol}`);
+  // The fragments are deleted below: never without their text in the file.
+  if (!entries.every((e) => next.includes(e))) throw new Error(`${path}: could not add the fragments under "${HEADING}"`);
+  writeFileSync(path, next);
   for (const f of files) rmSync(f);
   return files.length;
 }

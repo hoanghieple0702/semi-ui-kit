@@ -118,6 +118,8 @@ test("pull request: only the rebuilt files are committed; skipped when one is op
   assert.match(first.calls, /push .*semi-update\/v9\.0\.0[\s\S]*gh pr create/);
   // Nothing but the listed files is taken from the artifact, also inside dist/: no extra file in the work tree, no
   // other file changed.
+  assert.match(first.log, /::warning::dist\/injected\.js is not in the pull request/);
+  assert.doesNotMatch(first.log, /::warning::dist\/(brand|logo)/);
   assert.match(first.calls, /dirty \n/);
   assert.match(first.calls, /committed AGENTS\.brand\.md BRAND\.md dist\/brand\.css dist\/brand\.json dist\/logo\/mark\.svg package-lock\.json package\.json \n/);
   const already = run(openPr, { PRS: "OPEN", BRANCH_BY: BOT });

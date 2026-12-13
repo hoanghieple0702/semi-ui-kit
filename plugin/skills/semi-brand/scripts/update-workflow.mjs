@@ -134,6 +134,13 @@ jobs:
           rm -rf dist/logo
           if [ -d "$RUNNER_TEMP/kit/dist/logo" ]; then cp -R "$RUNNER_TEMP/kit/dist/logo" dist/logo; fi
           for f in dist/brand.css dist/brand.json BRAND.md AGENTS.brand.md package.json package-lock.json; do cp "$RUNNER_TEMP/kit/$f" "$f"; done
+          # A dist/ file the rebuild changed or added that is not copied above is reported, not taken.
+          (cd "$RUNNER_TEMP/kit" && find dist -type f) | while IFS= read -r f; do
+            case "$f" in
+              dist/brand.css | dist/brand.json | dist/logo/*) ;;
+              *) cmp -s "$RUNNER_TEMP/kit/$f" "$f" || echo "::warning::$f is not in the pull request: the workflow does not take this file. Run /semi-brand update." ;;
+            esac
+          done
           git add -- dist BRAND.md AGENTS.brand.md package.json package-lock.json
           git -c core.hooksPath=/dev/null commit -m "Rebuild with @semi/ui $TAG"
           remote push --force origin "$branch"

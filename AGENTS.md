@@ -17,7 +17,7 @@ This repository (`hoanghuynh296/semi-ui-kit`) is the **single source of truth** 
 9. **Radii and card shadow are shape tokens** (`rounded-chip|control|card|panel`, `shadow-card`; `tokens.json` "shape", `docs/TOKENS.md`): never `rounded-lg/xl/2xl` or `rounded-[Npx]` in `src/` or `styles/` (`radius-token`).
 10. **Contrast:** Shared UI uses themed tokens (`text-strong|body|muted|faint`, `text-*-fg`, `text-tone-*`, `bg-primary` + `text-on-primary`), never fixed `-300/-400` shades or `dark:` pairs; every text/background pair must reach 4.5:1 in both themes.
 11. **The repo is public:** `check:secrets` rejects credentials in every file git would publish, and the words in the `SEMI_FORBIDDEN_WORDS` repository secret (private names and hosts: set it in GitHub, never write them here).
-12. **Conflicts in generated files** (rule 6, `tokens.css`, `plugin/**/vendor/`): never merge by hand. Take either side, resolve the sources, then `npm run build:tokens && npm run sync:vendor && npm run build:manifest`.
+12. **Conflicts in generated files** (rule 6, `tokens.css`, `plugin/**/vendor/`): never merge by hand. Take either side (in `docs/QUICK_REF.md`, which is hand-written, only inside the `generated:components` block), resolve the sources, then `npm run build:tokens && npm run sync:vendor && npm run build:manifest`.
 
 ## Environment facts
 

@@ -2073,7 +2073,7 @@ docs/components/README.md      the index
 1. The component in `src/` with typed props and TSDoc, exported from `src/index.ts`.
 2. `examples/<id>/meta.json` + at least one example (usually 2–4: the default, variants, states, a real composition).
    `when` and `instead` matter most: they are how an agent picks the right component.
-3. Mention it in `docs/DESIGN_SYSTEM.md` (§16 / §17), `CHANGELOG.md`.
+3. Mention it in `docs/DESIGN_SYSTEM.md` (§16 / §17), and add a `changelog.d/` fragment.
 4. `npm run build:manifest && npm run check`, then `npm run build:storybook && npm run test:ui` (every doc page is
    checked for contrast in both themes, axe and phone width).
 

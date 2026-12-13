@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { collectChangelog, fragmentErrors } from "../../scripts/changelog.mjs";
 
 const make = (log, fragments) => {
@@ -33,6 +34,16 @@ test("Unreleased is added above the newest release when missing", () => {
   rmSync(root, { recursive: true });
 });
 
+test("CRLF files and a heading without a line end keep the entries", () => {
+  const crlf = make("# Changelog\r\n\r\n## Unreleased\r\n\r\n- old\r\n", { "1-a.md": "- one\n  more\n" });
+  collectChangelog(crlf);
+  assert.equal(log(crlf), "# Changelog\r\n\r\n## Unreleased\r\n\r\n- one\r\n  more\r\n\r\n- old\r\n");
+  const bare = make("# Changelog\n\n## Unreleased", { "1-a.md": "- one\n" });
+  collectChangelog(bare);
+  assert.equal(log(bare), "# Changelog\n\n## Unreleased\n\n- one\n\n");
+  for (const root of [crlf, bare]) rmSync(root, { recursive: true });
+});
+
 test("a fragment with a heading or no bullet is rejected and nothing is written", () => {
   for (const bad of ["## 2.0.0\n- x\n", "- x\n\n## more\n", "just text\n"]) {
     const root = make("## Unreleased\n", { "1-a.md": "- ok\n", "2-b.md": bad });
@@ -45,5 +56,5 @@ test("a fragment with a heading or no bullet is rejected and nothing is written"
 });
 
 test("the repo's own fragments are valid", () => {
-  assert.deepEqual(fragmentErrors(new URL("../..", import.meta.url).pathname), []);
+  assert.deepEqual(fragmentErrors(fileURLToPath(new URL("../..", import.meta.url))), []);
 });

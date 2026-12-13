@@ -46,6 +46,18 @@ jobs:
       - name: Run verification checks
         run: npm run check
 
+      - name: Forbidden words (public repo)
+        env:
+          SEMI_FORBIDDEN_WORDS: ${{ secrets.SEMI_FORBIDDEN_WORDS }}
+        run: npm run check:secrets
+
+      # #404: a release tag must not leave changelog.d/ fragments out of CHANGELOG.md (npm run bump moves them).
+      - name: No CHANGELOG fragments left on a release tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          left=$(ls changelog.d | grep -vx README.md || true)
+          if [ -n "$left" ]; then echo "::error::changelog.d/ fragments not in CHANGELOG.md: $left"; exit 1; fi
+
       - name: Read the version
         id: version
         run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"

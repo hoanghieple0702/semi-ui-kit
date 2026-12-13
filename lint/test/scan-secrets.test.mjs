@@ -24,9 +24,10 @@ test("each kind of credential is found; look-alikes are not", () => {
     "sk" + `-ant-${x(20)}`,
     "sk" + `_live_${x(12)}`,
     "postgres://app:" + "hunter2hunter2@db.example.com/x",
+    "postgres://app:" + "ab$cd{ef*gh@db.example.com/x",
   ];
   for (const line of bad) assert.equal(scanText(line).length, 1, line.slice(0, 6));
-  for (const line of ["task-list-" + x(20), "ghp_test", "npm_config_cache", "https://${user}:${token}@github.com/a", "http://localhost:3000/@semi/ui"]) assert.deepEqual(scanText(line), [], line);
+  for (const line of ["task-list-" + x(20), "ghp_test", "npm_config_cache", "https://${user}:${token}@github.com/a", "https://user:$TOKEN@github.com/a", "https://user:********@github.com/a", "http://localhost:3000/@semi/ui"]) assert.deepEqual(scanText(line), [], line);
 });
 
 test("forbidden words come from the environment, any case, and are never printed", () => {
@@ -41,6 +42,11 @@ test("forbidden words come from the environment, any case, and are never printed
   const hit = run("quokka");
   assert.equal(hit.status, 1);
   assert.equal(hit.stderr, "a.md:2: forbidden word #1\n");
-  assert.equal(run("").status, 0);
+  const none = run("");
+  assert.equal(none.status, 0);
+  assert.match(none.stdout, /^::warning::No forbidden words checked/);
+  assert.doesNotMatch(run("zebra").stdout, /::warning::/);
+  writeFileSync(join(dir, "for-Quokka.md"), "fine\n");
+  assert.equal(run("quokka").stderr, "a.md:2: forbidden word #1\nfor-***.md:0: forbidden word #1\n");
   rmSync(dir, { recursive: true });
 });
