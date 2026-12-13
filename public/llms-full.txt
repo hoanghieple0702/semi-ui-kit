@@ -8,13 +8,14 @@ In a project with the package installed, ask the docs instead of reading files: 
 
 ## Machine-readable
 
-- [components.json](./components.json): all 189 components, hooks and constants with props, summaries and their doc page
+- [components.json](./components.json): all 190 components, hooks and constants with props, summaries and their doc page
 - [docs/components/README.md](./docs/components/README.md): every component doc by group, with when to use it
 - [QUICK_REF.md](./docs/QUICK_REF.md): Quick reference: the rules and imports to read before any UI change
 - [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md): Full design system rules (layout, colour, components, accessibility, anti-patterns)
 - [COMPONENT_DOCS.md](./docs/COMPONENT_DOCS.md): How the component docs are built (examples/, meta.json, generated API) and how agents should use them
 - [AGENT_TOOLS.md](./docs/AGENT_TOOLS.md): Agent tools: the semi CLI (search, docs, example, add) and the MCP server, and the page blocks
 - [ICONS.md](./docs/ICONS.md): Semantic icon guide: which icon means what
+- [LOGOS.md](./docs/LOGOS.md): Logos of banks, merchants and tech products: find the id, <Logo>, copy the files, trademarks
 - [BRANDS.md](./docs/BRANDS.md): Brands: brand kits (brand.json → brand.css), the step-by-step flow from a new brand to its first product, which command when
 - [MIGRATION-1.0.md](./docs/MIGRATION-1.0.md): Migrating an app from 0.x to 1.0: what each 1.0 ticket changed, the migrations, the hand fixes and which stand-ins an app deletes
 - [TOOL_APPS.md](./docs/TOOL_APPS.md): Extension: layout of a tool app (an editor around a canvas or 3D view)
@@ -131,6 +132,7 @@ In a project with the package installed, ask the docs instead of reading files: 
 - [Item](./components/item/) ([markdown](./docs/components/item.md)): A list row — leading icon / avatar / image, title and description, meta on the right, actions — and ItemGroup, which stacks rows in a card with dividers. Components: Item, ItemGroup.
 - [Kbd](./components/kbd/) ([markdown](./docs/components/kbd.md)): A key or a shortcut (⌘ K, Ctrl Enter) as key caps, for menus, tooltips, the command palette and help text. Components: Kbd.
 - [KPI card](./components/kpi-card/) ([markdown](./docs/components/kpi-card.md)): A metric card: label, a large tabular figure in the style's figure font, a sub line coloured good / danger. One featured card leads the row; icons are optional and neutral. Components: KpiCard.
+- [Logo](./components/logo/) ([markdown](./docs/components/logo.md)): Logos of Vietnamese banks, merchant brands and tech products (1431, from vnlogos), by id like Icon. The files are not in the JS bundle: copy the ones the app shows into public/logos with `npx semi logos add <id…>`. Each logo is its owner's trademark: identification only. Components: Logo.
 - [Markdown](./components/markdown/) ([markdown](./docs/components/markdown.md)): Renders AI or user text safely: paragraphs, lists, bold, inline code and links (as ExternalLink). No HTML. Components: Markdown.
 - [Media card](./components/media-card/) ([markdown](./docs/components/media-card.md)): A card for a gallery or discovery rail: 16:9 media (image, video or any node) at the card radius, a 14 / 500 caption, an optional meta line in the overline style, and two optional slots over the media (top left, bottom right) that take any node. The whole card is one link or one button. Components: MediaCard.
 - [QR code](./components/qr-code/) ([markdown](./docs/components/qr-code.md)): A scannable QR code as one SVG: VietQR / EMVCo payment payloads, receipts (print variant), links. Fixed black modules on white with a 4-module quiet zone in both themes, four error-correction levels, optional caption and copy button. Components: QRCode.
@@ -215,6 +217,8 @@ drawer; never a hand-made slide-over. `mobileNav="tabs"` keeps `MobileTabBar`, w
 *CSS:* one `app/globals.css` (`@import "tailwindcss"` + `@semi/ui/tokens.css` + `@semi/ui/base.css` + `@source`). An existing app moving to Semi in stages, with legacy screens on their own Tailwind build: `@semi/ui/scoped.css` (Semi's theme and utilities in a `semi` layer after `utilities`) from a sheet linked only by the migrated routes, every file rendered there `@source`d in it; transitional, back to one `globals.css` after the last legacy screen (`docs/BRANDS.md`, "Migrating an app in stages").
 
 *Theme:* `<html suppressHydrationWarning>` + `<ThemeScript />` in `<head>` (no flash) + `<ThemeProvider defaultTheme="dark">` (same options); `<ThemeSwitcher />` (Sáng · Tối · Hệ thống, settings / sidebar footer), `<ThemeSwitcher variant="menu" />` (one icon button + Menu: headers), the account avatar menu of the route header (the default place), `useThemeUtility()` (the same in AppShell `tools`, for an app without an account) or `<ThemeToggle />` (one-tap dark/light), or `const { theme, resolvedTheme, mounted, setTheme } = useTheme()`. `data-theme="system"` follows the OS.
+
+**Logos:** a bank, merchant or tech product is `<Logo name>` from `@semi/ui/logos` (id from `semi logos search`, files from `semi logos add`, `docs/LOGOS.md`); never drawn or hotlinked.
 
 **Colour:** neutral everywhere; the brand fill (Semi default `#00AE42`; a product gets its own from its brand kit, never in its own CSS) only on the main button and attention marks (`bg-primary`). Status tokens carry meaning only: success = online/done · warning = busy/paused · danger = error/destructive · info = news/cost. Category tints on tags, tiles and dots: `<Badge tone>`, `TONAL_SURFACE`, `text-tone-<hue>` (§3). Nav menu: grey 16px icons, no count badges on items, active = `bg-item-selected text-strong`.
 Chips (`Chip`, `chipClass(active)`): `rounded-full h-control px-3.5`, no border; off = `bg-subtle-button`, on = `bg-raised` (or the tone's tint) + a leading check (`CHIP_CHECK`); 44px on a phone. Tags (`TAG`, `<Badge>`) have no border; `<Badge tone="overlay">` only on images / video. Colour only on a
@@ -310,7 +314,7 @@ frame that stands for a whole screen (preview, sample app); `data-density-skip="
 ## Component inventory
 
 <!-- generated:components:start (scripts/build-manifest.mjs) -->
-**Components (189)** — full props / summaries in `node_modules/@semi/ui/components.json`:
+**Components (190)** — full props / summaries in `node_modules/@semi/ui/components.json`:
 
 - `Agent`: `Reasoning`, `ToolCall`, `Sources`, `Citation`, `TaskList`, `ActionConfirmation`, `FileTree`, `ContextMeter`
 - `AppHeader`: `AppHeader`
@@ -414,9 +418,10 @@ frame that stands for a whole screen (preview, sample app); `data-density-skip="
 - `confirmDialog`: `ConfirmHost`
 - `formValidation`: `FormErrorSummary`
 - `locale`: `SemiLocaleProvider`
+- `logos/Logo`: `Logo`
 - `matchText`: `MatchText`
 
-**Hooks:** `useAppShell`, `useHotkey`, `useRegisterCommands`, `useDetailParam`, `useField`, `useListSelection`, `useFilterParams`, `useCoarsePointer`, `useRecordCrumb`, `useTheme`, `useOptionalTheme`, `useThemeChoices`, `useThemeUtility`, `useScrollLock`, `useBackdropClose`, `useFocusTrap`, `useDialog`, `useAnchoredPosition`, `useFormValidation`, `useSemiLocale`, `useScrollEdges`, `useTabParam`, `useUnsavedGuard` · **Functions:** `navScript`, `isoDay`, `parseDay`, `chipClass`, `chipIconClass`, `filterCommands`, `openCommandPalette`, `openDetail`, `pageWindow`, `startTask`, `themeChoices`, `themeScript`, `updateToast`, `dismissToast`, `focusFirstField`, `ensureFocusModality`, `normalizeHex`, `hexToHsl`, `hslToHex`, `confirmDialog`, `confirmDelete`, `kindAttrs`, `readFilterValues`, `readFilters`, `writeFilters`, `clearFilters`, `activeFilterCount`, `toQueryString`, `parseSort`, `formatSort`, `readSort`, `writeSort`, `composeRefs`, `cloneTrigger`, `normalizeSearch`, `searchRows`, `sortRows`, `matchRange`, `currentSearch`, `resultsSearch`, `navigationApi`, `subscribeUrl`, `holdPending`, `flushPending`, `writeSearch`, `patchSearch`, `replaceFilters`, `cn`
+**Hooks:** `useAppShell`, `useHotkey`, `useRegisterCommands`, `useDetailParam`, `useField`, `useListSelection`, `useFilterParams`, `useCoarsePointer`, `useRecordCrumb`, `useTheme`, `useOptionalTheme`, `useThemeChoices`, `useThemeUtility`, `useScrollLock`, `useBackdropClose`, `useFocusTrap`, `useDialog`, `useAnchoredPosition`, `useFormValidation`, `useSemiLocale`, `useScrollEdges`, `useTabParam`, `useUnsavedGuard` · **Functions:** `navScript`, `isoDay`, `parseDay`, `chipClass`, `chipIconClass`, `filterCommands`, `openCommandPalette`, `openDetail`, `pageWindow`, `startTask`, `themeChoices`, `themeScript`, `updateToast`, `dismissToast`, `focusFirstField`, `ensureFocusModality`, `normalizeHex`, `hexToHsl`, `hslToHex`, `confirmDialog`, `confirmDelete`, `kindAttrs`, `readFilterValues`, `readFilters`, `writeFilters`, `clearFilters`, `activeFilterCount`, `toQueryString`, `parseSort`, `formatSort`, `readSort`, `writeSort`, `composeRefs`, `cloneTrigger`, `normalizeSearch`, `searchRows`, `sortRows`, `isLogoName`, `logoSrc`, `matchRange`, `currentSearch`, `resultsSearch`, `navigationApi`, `subscribeUrl`, `holdPending`, `flushPending`, `writeSearch`, `patchSearch`, `replaceFilters`, `cn`
 <!-- generated:components:end -->
 
 
@@ -1620,6 +1625,10 @@ empty state); an icon-only action in the content (a card's `⋯`, a message's co
 text, toasts or buttons: use `<Icon name="close" />`, `check`, etc. An app-only icon (a product logo) lives in the app
 and is listed in `semi-lint.json` → `skip.inline-svg-path`.
 
+**Company logos** are not icons: `<Logo name="vcb" />` from `@semi/ui/logos` (banks, merchant brands, tech products;
+[`LOGOS.md`](LOGOS.md)). Find the id (`npx semi logos search`, MCP `semi_logo`), then `npx semi logos add <id…>`. Keep the
+name in text beside it; never draw, recolour or hotlink a logo, and a company outside the set is shown as text.
+
 ## 16. Shared building blocks (`@semi/ui`)
 
 | Import | Exports |
@@ -1967,6 +1976,7 @@ catches and what it must not:
   - **`icon-size`** (#248): unless the app set `"textSize": "legacy"` (1.6.0+), warns on a hand-written size (`w-*`, `h-*`, `size-*`, 12 to 28px, also in a `cn()`, a ternary or a template) in the `className` of Semi's `<Icon>` (imported from `@semi/ui`): `<Icon size>` takes the role. Always a warning. With `legacy` nothing is said: the role and the class draw the same. Not checked: a class constant, a lookup or a computed size, a size no role has (a 10px mark, a 32px illustration), `em`, `full` and variables, a brand mark (`name="shopee"`), an icon in a tile or a picture's placeholder of the app (a square of 28px and up, or one that fills its frame, that nobody presses), other icon libraries, an app's `<svg>`; `import * as` and a default import beside the names (`import S, { Icon }`); a variant that names its parent (`[.dark_&]:w-4`); an icon after an apostrophe or a URL's `//` in text on the same line, or after a backtick or a `/*` in JSX text (the string reader loses its place there).
   - **`control-size-mixed`** (#383, warning until 1.0, C-021): a `size="sm"` Button beside a field, select, segmented control or tabs of one bar; give the region one size (`data-control-size="small"` or `controlSize`, docs/TOKENS.md "Control size tiers"). Not said when `semi-lint.json` makes small the product default (`"controlSize": "small"`, or compact density). Not checked: the value of a computed `data-control-size={x}` / `controlSize={x}`, its region counts as small.
   - **`height-token`, `focus-style`, `motion-raw`** (#357, warnings until 1.0, C-021): a control you press with a raw `h-8…h-12` (not `h-control` / `h-field`), a `focus-visible:ring-*` focus instead of the one outline look, and `transition-all` or a raw `duration-*` / `ease-*` instead of the motion tokens. Allow an owner-approved exception per line with `// semi-lint-allow <rule>: <reason>` (rule = `height-token`, `focus-style` or `motion-raw`; e.g. a touch-first key or row: `// semi-lint-allow height-token: <reason>`).
+  - **`logo-hotlink`** (#420): warns on an image URL of a logo service (`logo.clearbit.com`, `api.vietqr.io/img/`, `vnlogos` on a package CDN): use `<Logo name>` (`docs/LOGOS.md`).
   - **`filter-under-search`** (#401, a warning only): a file with a `SearchPill` and a `FilterChipRow` and no `StickyContextBar` leaves the filters stacked under the search on wide screens (§4e "Same row"). File level: a bar drawn by another file is not seen (allow it with a reason).
   - **`removed-token`:** warns on tokens, classes, CSS variables and style attributes removed in 1.0 (`bg-accent-subtle`, `border-accent-line`, `text-accent-fg`, `text-contrast`, `text-caption`, `text-label`, `text-title*`, `text-heading*`, `text-kpi`, `z-keypad`, `data-style`, `@semi/ui/styles.json`), naming the 1.0 replacement from `docs/MIGRATION-1.0.md`.
   - **`one-large-button` (#189):** warns on a second `<Button size="lg">` (or `SplitButton`) inside the same page header (`RouteHeader`, `AppHeader`, `WorkspaceHeader`, `MinimalHeader`, `ReaderHeader`, `PageHeader` or a `<header>`: its props such as `actions={…}` and its children). `lg` is the one call to action; give the other actions `md`. Mutually exclusive branches count once; `lg` outside a header is not checked.
@@ -2124,6 +2134,7 @@ the docs, which ship inside `@semi/ui` and so always match the installed version
 | What props does an export take? | `semi_props { name }` | `semi props <Component>` |
 | What exists, by group? | `semi_list { group? }` | `semi list [--group AI]` |
 | A whole page? | `semi_block { id? }` | `semi blocks`, `semi add <id> [--out path] [--force]` |
+| Which logo is this bank, merchant or product? | `semi_logo { query, kind?, limit? }` | `semi logos search <words>`, `semi logos add <id…>` |
 | How does this app's brand write, use colour, place its logo? | `semi_brand { topic? }` (`voice`, `color`, `logo`, `brief`, `tokens`; none = BRAND.md) | `semi brand [topic]` |
 
 **Search** takes plain words in Vietnamese or English ("bảng có sắp xếp và chọn dòng", "agent asks before sending
@@ -2732,6 +2743,67 @@ Nếu một dự án mới thực sự cần một icon mới chưa có trong da
 Hình học các icon Lucide-derived lấy từ [Lucide](https://lucide.dev) (ISC), vẽ lại cùng lưới 24 của Semi (nét theo vai trò, mặc định 2); vài icon vẽ riêng cho cùng lưới (`textColor`, `horizontalRule`, `pageBreak`, `footnote`, `quote`, `table`, `tableDeleteRow`, `tableDeleteColumn`, `tableDelete`, `tableHeaderRow`). `hourglass`, `circleX`, `equal`, `globe`, `thumbsUp`, `thumbsDown` là hình Lucide (ISC); vòng tròn của `circleX` và `globe` thu về bán kính 9 như `clock`, `block`. Bộ soạn thảo (§2.12) đối chiếu thêm với Material Symbols (`format_*`), Tabler, Phosphor, Font Awesome và thanh công cụ của Tiptap, TinyMCE, CKEditor 5, Quill, Lexical, Google Docs, Notion để chọn đủ tên; chỉ hình học Lucide (ISC / MIT) được sao chép. Icon bắt nguồn từ Feather (`italic`, `type`→`fontFamily`, `link`→`hyperlink`, `smile`→`emoji`, `at-sign`→`mention`, `code`, `search`…) theo giấy phép MIT.
 
 > Lucide: ISC License, Copyright (c) 2026 Lucide Icons and Contributors. Feather: MIT License, Copyright (c) 2013-present Cole Bemis. Permission to use, copy, modify, and/or distribute these icons is granted provided that the above copyright notices and the licence permission notices (ISC and MIT) are retained in all copies; the icons are provided "as is", without warranty.
+
+
+---
+
+<!-- docs/LOGOS.md -->
+
+# Logos
+
+1431 logos by id: Vietnamese banks (48), merchant brands (375, with construction, telecom, universities and more) and
+tech products (1008), from [vnlogos](https://github.com/RinNguyens/vnlogos). Gallery: the docs site's **Logos** page.
+
+## Use
+
+```bash
+npx semi logos search "circle k"        # the id, by name, statement spelling or id (--kind bank|brand|tech; MCP: semi_logo)
+npx semi logos add vcb momo circle-k    # copy the files into public/logos, then commit them
+```
+
+```tsx
+import { Logo } from "@semi/ui/logos";
+
+<Logo name="vcb" title="Vietcombank" />
+```
+
+- `name` is typed, like `Icon`: a wrong id fails the type check. A bank or merchant code from data goes through
+  `isLogoName(code)` first; show your own fallback (`Avatar`, the name) when it is not in the set.
+- A file that is not in `public/logos` shows the id's first two letters, and in development the console says which
+  command to run.
+- `semi logos add --used` copies the ids written as `<Logo name="…">` or `logoSrc("…")` in files that import
+  `@semi/ui/logos`. It cannot see ids that come from data: add those by name, or `--banks`, `--brands`, `--tech`, `--all`.
+  Run it from the app's folder (`--dir` for another place), and again after an update of `@semi/ui`.
+- Sizes `sm | md | lg | xl` are 24 / 32 / 40 / 48px high. A bank wordmark sits on a white plate 2.5 times as wide, in
+  both themes; the others are square. Tech logos with a version for dark grounds switch with the theme.
+- An app under a base path sets `NEXT_PUBLIC_SEMI_LOGOS=/base/logos`. `logoSrc(name)` gives the URL itself.
+- Data: `import logos from "@semi/ui/logos.json"` (id, kind, name, brand colour, statement spellings `aliases`,
+  category, website; banks also `accent` and the NAPAS `bin`). Banks have no statement spellings upstream, so a full
+  Vietnamese bank name ("Ngân hàng Quân đội") finds nothing: search the short name ("MB").
+
+## Cost
+
+An app that does not import `@semi/ui/logos` gets no logo code or file in its bundle. One that does gets the ids (about
+20 KB of JSON before compression) and only the files it copied. The installed package carries all files, 5.7 MB.
+
+## Trademarks
+
+Every logo is its owner's trademark and no licence to it is granted. Use it to identify that bank, merchant or
+product, unchanged, never as your own identity or to suggest a partnership. vnlogos' code and data are MIT. The
+notices that ship with the files are `logos/NOTICE.md` (with how an owner asks for removal) and vnlogos' `logos/TRADEMARKS.md`.
+
+## Re-sync (maintainers)
+
+```bash
+git clone https://github.com/RinNguyens/vnlogos <dir>
+node scripts/sync-logos.mjs <dir>      # needs cwebp (brew install webp)
+npm run build:manifest && npm run check
+```
+
+It rewrites `logos/` and `src/logos/names.ts`, records the commit in `logos/source.json`, resizes brand tiles to 128px
+WebP, keeps no letter-tile placeholders, one-colour (`-mono`) files, dishes or line icons, and drops ids in upstream `data/removed.json`. An id
+that disappears is a breaking change for apps that name it: check the diff of `names.ts` and note it in the CHANGELOG.
+To remove a logo here before upstream does, delete it upstream-side in your clone's `data/removed.json` and re-sync.
 
 
 ---
@@ -3807,16 +3879,16 @@ Under `prefers-reduced-motion: reduce` every entrance is opacity only (no transl
 <!-- semi-design-system:start -->
 # Semi Design System — UI Rules
 
-Web UI here follows the **Semi Design System** (`@semi/ui`, repo `https://github.com/hoanghuynh296/semi-ui-kit`). `semi-lint` (also run after each edit) checks what it can; these rules are mostly what it cannot.
+Web UI follows the **Semi Design System** (`@semi/ui`, repo `https://github.com/hoanghuynh296/semi-ui-kit`). `semi-lint` (also run after each edit) checks what it can; these rules are mostly the rest.
 
 **Before any UI work load the `semi-ui` skill** (no plugin: `node_modules/@semi/ui/plugin/skills/semi-ui/SKILL.md`: shell, layouts, buttons, tabs, forms, recipes). Then ask Semi for each need: MCP `semi_search` → `semi_docs` → `semi_example` (`semi_block` for pages), or `npx semi search|docs|example`. Details: `node_modules/@semi/ui/docs/`.
 
 ## Compose
-- Import from `@semi/ui` and `@semi/ui/styles`: no local wrappers or look-alikes, other UI / icon kits, raw controls, inline `<svg>`.
+- Import from `@semi/ui` and `@semi/ui/styles`: no local wrappers or look-alikes, other UI / icon kits, raw controls, inline `<svg>`; a company's logo is `<Logo>`.
 - Every AI conversation is `AIChat`; agent work uses `Reasoning`, `ToolCall`, `TaskList`, `Terminal`, `Sources`. An outward-facing, paid or irreversible agent action waits for `ActionConfirmation`.
 
 ## Principles (they beat habit; judge each case from the project)
-- As little text as possible: an icon, image or chart where it says it (with an accessible name). A good screen is understood at a glance, with no explanation.
+- As little text as possible: an icon, image or chart where it says it (with an accessible name). A good screen is understood at a glance.
 - A list or table shows only what is needed to find, compare and act on a row; sensitive or unneeded data stays in the detail view (show presence, not the value).
 - A thing never blends into what it sits on, never repeats what is already visible, and never offers a control it does not need (no mark column without a selection).
 - One scroll; at most one sticky layer. Group by space and alignment before boxes and lines; truncate last.
@@ -16531,6 +16603,107 @@ export default function KpiCardRow() {
 - hint becomes the card's title (tooltip); the figure uses tabular-nums.
 
 <!-- GENERATED by scripts/build-docs.mjs from examples/kpi-card/ and the types in src/ -->
+
+
+---
+
+<!-- docs/components/logo.md -->
+
+# Logo
+
+Logos of Vietnamese banks, merchant brands and tech products (1431, from vnlogos), by id like Icon. The files are not in the JS bundle: copy the ones the app shows into public/logos with `npx semi logos add <id…>`. Each logo is its owner's trademark: identification only.
+
+## When to use
+
+- Showing which bank, merchant, e-wallet or tech product a row, card, transaction or choice is: find the id with `npx semi logos search <words>` (MCP semi_logo), never guess it (Vietcombank is `vcb`).
+- Then run `npx semi logos add <id…>` in the app (or `--used` for the ids written in the code, `--banks` when the bank comes from data), and commit public/logos.
+
+## Use something else when
+
+| Need | Use |
+|---|---|
+| A company that is not in the set | its name as text, or Avatar with initials; never draw a logo, inline one as <svg> or hotlink a logo service |
+| A semantic UI icon (card, bank, wallet) | Icon |
+| This product's own logo | the brand kit's files (semi brand logo) |
+
+## Import
+
+```tsx
+import { Logo, LOGO_NAMES, isLogoName, logoSrc } from "@semi/ui/logos";
+```
+
+## Examples
+
+### Banks, brands and tech
+
+```tsx
+import { Logo } from "@semi/ui/logos";
+
+export default function LogoBasic() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Logo name="vcb" title="Vietcombank" />
+      <Logo name="tcb" title="Techcombank" />
+      <Logo name="momo" title="MoMo" />
+      <Logo name="highlands" title="Highlands Coffee" />
+      <Logo name="react" title="React" />
+      <Logo name="github" size="lg" title="GitHub" />
+    </div>
+  );
+}
+```
+
+### Beside a transaction
+
+The name stays in text; an id from data is checked first.
+
+```tsx
+import { Avatar } from "@semi/ui";
+import { Logo, isLogoName } from "@semi/ui/logos";
+
+const ROWS = [
+  { code: "circle-k", name: "Circle K", amount: "45.000 ₫" },
+  { code: "gs25", name: "GS25", amount: "32.000 ₫" },
+  { code: "local-shop", name: "Tạp hoá Cô Ba", amount: "18.000 ₫" },
+];
+
+export default function LogoTransactions() {
+  return (
+    <ul className="w-full max-w-sm divide-y divide-divider">
+      {ROWS.map((r) => (
+        <li key={r.code} className="flex items-center gap-3 py-2">
+          {isLogoName(r.code) ? <Logo name={r.code} /> : <Avatar name={r.name} />}
+          <span className="min-w-0 flex-1 truncate text-ui text-strong">{r.name}</span>
+          <span className="text-ui text-body tabular-nums">{r.amount}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+## API
+
+### Logo
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `name` * | `LogoName` |  | The logo's id (`vcb`, `momo`, `react`): find it with `npx semi logos search <words>`. |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `"md"` | Height 24 / 32 / 40 / 48px. A bank wordmark is 2.5 times as wide, the others are square. |
+| `title` | `string` |  | The accessible name. Pass it when no text beside the logo names the owner; else the logo is decorative. |
+| `className` | `string` |  |  |
+
+## Accessibility
+
+- Decorative by default: keep the name in text beside it. A logo alone needs title.
+
+## Notes
+
+- Never recolour, crop or combine a logo, and never use one to suggest a partnership (node_modules/@semi/ui/logos/NOTICE.md).
+- An app served under a base path sets NEXT_PUBLIC_SEMI_LOGOS=/base/logos.
+- A bank code from your data: check it with isLogoName(code) before passing it as name. Names, colours, statement spellings and NAPAS BINs: import from "@semi/ui/logos.json".
+
+<!-- GENERATED by scripts/build-docs.mjs from examples/logo/ and the types in src/ -->
 
 
 ---

@@ -9,7 +9,7 @@ import { a11yHits, lowContrast } from "./contrast";
 import { densityAudit } from "../lint/density.mjs";
 
 const DOC_PAGES = docs.map((d) => `/components/${d.id}/`);
-const PAGES = ["/", "/components/", "/foundations/", "/foundations/text-size/", "/icons/", "/demo/app-shell/", ...DOC_PAGES];
+const PAGES = ["/", "/components/", "/foundations/", "/foundations/text-size/", "/icons/", "/logos/", "/demo/app-shell/", ...DOC_PAGES];
 /** Pages checked at phone width: the gallery shows one example of every doc. */
 const THEMES = ["dark", "light"] as const;
 const example = (page: Page, id: string) => page.locator(`[data-example="${id}"]`);
@@ -200,7 +200,7 @@ for (const d of docs) {
     await expect(page).toHaveTitle(`${d.title} — Semi Design System`);
     expect(await page.locator("[data-example]").count()).toBeGreaterThan(0);
     if (d.components.length) {
-      await expect(page.locator("article").getByText(/^import \{ \w.*\} from "@semi\/ui";$/)).toBeVisible();
+      await expect(page.locator("article").getByText(/^import \{ \w.*\} from "@semi\/ui(\/logos)?";$/)).toBeVisible();
       await expect(page.getByRole("heading", { name: "API" })).toBeVisible();
     } else await expect(page.getByRole("heading", { name: "Import" })).toHaveCount(0); // a pattern page (agent-run)
     expect((await request.get(`/docs/components/${d.id}.md`)).status()).toBe(200);
@@ -3049,4 +3049,12 @@ test("panels in a row: stays 16px in one pane and on a phone, nothing bleeds pas
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   }
   await page.close();
+});
+
+test("logos gallery: the build copies the logo files, and they load (#420)", async ({ page }) => {
+  await open(page, "/logos/", "light");
+  const loaded = () => page.locator('[data-semi="Logo"] img').first().evaluate((i: HTMLImageElement) => i.naturalWidth);
+  await expect.poll(loaded).toBeGreaterThan(0);
+  await page.getByRole("radio", { name: "Thương hiệu" }).click();
+  await expect.poll(loaded).toBeGreaterThan(0);
 });

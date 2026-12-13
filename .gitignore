@@ -8,4 +8,5 @@ test-results/
 playwright-report/
 .brand-book/
 out-brand/
+public/logos/
 tests/prerender-app/next-env.d.ts
