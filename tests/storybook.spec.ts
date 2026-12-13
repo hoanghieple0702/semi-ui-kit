@@ -191,7 +191,7 @@ for (const d of docs) {
     await expect(page).toHaveTitle(`${d.title} — Semi Design System`);
     expect(await page.locator("[data-example]").count()).toBeGreaterThan(0);
     if (d.components.length) {
-      await expect(page.locator("article").getByText(/^import \{ \w.*\} from "@semi\/ui";$/)).toBeVisible();
+      await expect(page.locator("article").getByText(/^import \{ \w.*\} from "@semi\/ui(\/logos)?";$/)).toBeVisible();
       await expect(page.getByRole("heading", { name: "API" })).toBeVisible();
     } else await expect(page.getByRole("heading", { name: "Import" })).toHaveCount(0); // a pattern page (agent-run)
     expect((await request.get(`/docs/components/${d.id}.md`)).status()).toBe(200);
