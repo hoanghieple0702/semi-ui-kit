@@ -139,6 +139,30 @@ for (const t of [
   });
 }
 
+// content wider than the reserve (long labels) takes its own row: the chips never go under 10rem and nothing is cut (#401)
+test("long bulk and sort labels near the threshold: the chips keep 10rem, nothing passes the bar", async ({ page }) => {
+  await open(page, "/demo/sticky-list/", 1440);
+  const bar = page.locator(BAR);
+  await bar.locator("[data-field-frame]").waitFor();
+  await bar.getByRole("button", { name: "Chọn", exact: true }).click();
+  const selection = bar.locator("[data-selection-bar]");
+  await expect(selection).toBeVisible();
+  // as long as an app's own bulk labels
+  await selection.evaluate((el) => {
+    const button = el.querySelector("button")!;
+    button.append(" và báo cho khách hàng");
+  });
+  const stacked = new Set<boolean>();
+  for (const width of [760, 900, 1000, 1100, 1200, 1300]) {
+    await bar.evaluate((el, w) => ((el as HTMLElement).style.width = `${w}px`), width);
+    const g = await geometry(page);
+    expectInside(g);
+    for (const w of g.chips) expect(w, `${width}px`).toBeGreaterThanOrEqual(10 * 16 - 1);
+    stacked.add(g.rest[0].y > g.first.bottom - 1);
+  }
+  expect(stacked.size).toBe(2); // both layouts measured
+});
+
 test("the stuck bar keeps the one row: the search and the slot keep their place", async ({ page }) => {
   await open(page, "/demo/sticky-list/", 1280, 600);
   const before = await geometry(page);
