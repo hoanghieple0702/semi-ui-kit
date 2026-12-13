@@ -87,7 +87,8 @@ for (const path of PAGES) {
     await open(page, path, "dark");
     const hits = await page.evaluate(densityAudit, { scope: "main" });
     // The audit skips a box that is the whole page by height (≥ 90% of the viewport); at 720px AppShell's content
-    // column is just under that, so a dashboard's title, figures and card headings count as one box (#371 report).
+    // column is just under that, so a dashboard's title, figures and card headings count as one box (#428: fix the audit,
+    // then drop this exemption).
     expect(hits.filter((h) => !(path === "/demo/showcase/" && h.rule === "type-mix" && h.where === "main#main"))).toEqual([]);
   });
 

@@ -14,6 +14,7 @@ import {
   FilterPanel,
   Item,
   ItemGroup,
+  Menu,
   Page,
   PhoneFilterBar,
   SearchPill,
@@ -33,6 +34,8 @@ import { CHANNEL, day, money, STATUS, type Order } from "../data";
 import { Region } from "../Region";
 
 type View = "open" | "done" | "all";
+/** What can still be shipped: not one that is on its way or refunded. */
+const canShip = (o: Order) => o.status === "pending" || o.status === "paid";
 const IN_VIEW: Record<View, (o: Order) => boolean> = {
   open: (o) => o.status === "pending",
   done: (o) => o.status !== "pending",
@@ -94,18 +97,17 @@ export default function ShowcaseOrders() {
   // a record linked from elsewhere (overview, palette) opens even when the current view hides it
   const openOrder = orders.find((o) => o.id === detail.openId) ?? null;
 
-  /** Not dangerous (no data or money lost): runs at once and offers undo (§14c). Only a pending order can be shipped. */
+  /** Not dangerous (no data or money lost): runs at once and offers undo (§14c). Only a pending or paid order can be shipped. */
   const complete = (ids: string[]) => {
-    const picked = new Set(orders.filter((o) => ids.includes(o.id) && o.status === "pending").map((o) => o.id));
+    const picked = new Map(orders.filter((o) => ids.includes(o.id) && canShip(o)).map((o) => [o.id, o.status]));
     sel.exit();
     if (!picked.size) {
-      toast.info("Không có đơn nào đang chờ giao");
+      toast.info("Không có đơn nào giao được");
       return;
     }
-    const setStatus = (status: Order["status"]) => setOrders((list) => list.map((o) => (picked.has(o.id) ? { ...o, status } : o)));
-    setStatus("shipped");
-    // undo touches only these orders: what changed in between stays
-    toast.undo(`Đã chuyển ${picked.size} đơn sang giao hàng`, () => setStatus("pending"));
+    setOrders((list) => list.map((o) => (picked.has(o.id) ? { ...o, status: "shipped" } : o)));
+    // undo touches only these orders, each back to its own status: what changed in between stays
+    toast.undo(`Đã chuyển ${picked.size} đơn sang giao hàng`, () => setOrders((list) => list.map((o) => ({ ...o, status: picked.get(o.id) ?? o.status }))));
   };
   /** Dangerous (money): asks first, and still offers undo. */
   const remove = async (ids: string[]) => {
@@ -220,6 +222,19 @@ export default function ShowcaseOrders() {
         total={openIndex >= 0 ? rows.length : undefined}
         onPrev={openIndex > 0 ? () => detail.show(rows[openIndex - 1].id) : undefined}
         onNext={openIndex >= 0 && openIndex < rows.length - 1 ? () => detail.show(rows[openIndex + 1].id) : undefined}
+        // one main action and ⋯ (DESIGN_SYSTEM G12)
+        side={
+          openOrder && (
+            <div className="flex items-center gap-2">
+              {canShip(openOrder) && (
+                <Button variant="primary" icon="truck" onClick={() => complete([openOrder.id])}>
+                  Giao hàng
+                </Button>
+              )}
+              <Menu label={`Thao tác khác với ${openOrder.id}`} items={[{ label: "Xoá đơn", icon: "trash", danger: true, onSelect: () => void remove([openOrder.id]) }]} />
+            </div>
+          )
+        }
       >
         {openOrder && (
           <div className="flex flex-col gap-group">
@@ -234,20 +249,11 @@ export default function ShowcaseOrders() {
               <DescriptionItem term="Số kiện" numeric>
                 {openOrder.items}
               </DescriptionItem>
+              {openOrder.note && <DescriptionItem term="Ghi chú">{openOrder.note}</DescriptionItem>}
               <DescriptionItem term="Tổng" numeric>
                 {money(openOrder.total)}
               </DescriptionItem>
             </DescriptionList>
-            <div className="flex flex-wrap gap-2">
-              {openOrder.status === "pending" && (
-                <Button variant="inverse" icon="truck" onClick={() => complete([openOrder.id])}>
-                  Giao hàng
-                </Button>
-              )}
-              <Button variant="ghost" icon="trash" onClick={() => void remove([openOrder.id])}>
-                Xoá đơn
-              </Button>
-            </div>
           </div>
         )}
       </DetailOverlay>

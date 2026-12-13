@@ -30,7 +30,8 @@ export function Legend({ open, onClose, route, marks, onMarks }: { open: boolean
             </>
           }
           onClick={
-            r.n > SHELL_RULES.length && r.here !== false
+            // only while the region is on the page: a state preview, an unsent chat or another tab has none
+            open && typeof document !== "undefined" && document.querySelector(`[data-region="${r.n}"]`)
               ? () => {
                   onClose();
                   // after the drawer has left and given focus back

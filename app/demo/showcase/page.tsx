@@ -56,7 +56,13 @@ export default function ShowcaseOverview() {
   else if (state === "empty" || (state === "data" && orders.length === 0))
     body = <EmptyState variant="first-use" icon="bag" title="Chưa có đơn hàng nào" action={<Button variant="primary" icon="plus" onClick={createOrder}>Tạo đơn đầu tiên</Button>} />;
   else if (state === "error") body = <ErrorState title="Không tải được số liệu" onRetry={retry} />;
-  else if (state === "forbidden") body = <Forbidden homeHref="/demo/showcase/" />;
+  else if (state === "forbidden")
+    // "home" is this very page: the link also ends the preview
+    body = (
+      <div onClickCapture={(e) => (e.target as Element).closest("a") && retry()}>
+        <Forbidden homeHref="/demo/showcase/" headingLevel={2} />
+      </div>
+    );
   else
     body = (
       <>

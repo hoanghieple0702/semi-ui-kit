@@ -1,6 +1,6 @@
 // Invented sample data of the showcase product "Kho Mây" (a wholesale stock app). No real company or person.
 export type OrderStatus = "pending" | "paid" | "shipped" | "refunded";
-export type Order = { id: string; customer: string; phone: string; status: OrderStatus; channel: "web" | "counter" | "phone"; total: number; date: string; items: number; delivery?: string };
+export type Order = { id: string; customer: string; phone: string; status: OrderStatus; channel: "web" | "counter" | "phone"; total: number; date: string; items: number; delivery?: string; note?: string };
 
 export const STATUS: Record<OrderStatus, { label: string; tone: "amber" | "emerald" | "sky" | "rose" }> = {
   pending: { label: "Chờ xử lý", tone: "amber" },

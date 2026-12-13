@@ -36,7 +36,8 @@ export default function ShowcaseAssistant() {
     <Page fixed title="Trợ lý">
       {/* a workspace: the assistant docks beside the work (placement="workspace", the whole screen on phones) */}
       <Region n={3} className="relative min-h-0 flex-1">
-        <div className="max-w-sm">
+        {/* room for the 380px chat panel, which lies over the workspace from sm up */}
+        <div className="max-w-sm sm:max-w-[min(24rem,calc(100%-396px))]">
           <ItemGroup label="Đơn đang chờ" showLabel>
             {orders
               .filter((o) => o.status === "pending")

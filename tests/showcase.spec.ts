@@ -12,7 +12,8 @@ async function open(page: Page, path: string) {
 /** Deletes the order of one table row through its record, confirming the question. */
 async function remove(page: Page, id: string) {
   await page.getByRole("cell", { name: id }).click();
-  await page.getByRole("button", { name: "Xoá đơn" }).click();
+  await page.getByRole("button", { name: /^Thao tác khác với/ }).click();
+  await page.getByRole("menuitem", { name: "Xoá đơn" }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Xoá" }).click();
   await expect(page.getByRole("cell", { name: id })).toHaveCount(0);
 }

@@ -28,7 +28,7 @@ export function CreateOrder({ open, onClose, onCreate, nextId }: { open: boolean
   const save = () => {
     if (!form.validate()) return;
     const items = Number(values.items);
-    onCreate({ id: nextId, customer: values.customer, phone: values.phone, status: "pending", channel: "phone", total: items * 185_000, date: "2026-12-13", delivery: values.date || undefined, items });
+    onCreate({ id: nextId, customer: values.customer, phone: values.phone, status: "pending", channel: "phone", total: items * 185_000, date: "2026-12-13", delivery: values.date || undefined, note: values.note.trim() || undefined, items });
     toast.success(`Đã tạo đơn ${nextId}`);
     reset();
   };
