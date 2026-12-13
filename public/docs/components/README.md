@@ -113,6 +113,7 @@ example, keep its imports from `@semi/ui`. Generated from `examples/` and the ty
 | [Item](item.md) | `Item`, `ItemGroup` | Settings lists, files, members, notifications, linked records. |
 | [Kbd](kbd.md) | `Kbd` | Show the shortcut of an action next to it. |
 | [KPI card](kpi-card.md) | `KpiCard` | The metric row at the top of a dashboard (2–4 per row), with the screen's main number as the featured card. |
+| [Logo](logo.md) | `Logo` | Showing which bank, merchant, e-wallet or tech product a row, card, transaction or choice is: find the id with `npx semi logos search <words>` (MCP semi_logo), never guess it (Vietcombank is `vcb`). |
 | [Markdown](markdown.md) | `Markdown` | Answers of an AI assistant, release notes, short rich text. |
 | [Media card](media-card.md) | `MediaCard` | Galleries and discovery sections: videos, templates, collections, articles with a cover image. |
 | [QR code](qr-code.md) | `QRCode` | Show a payment QR (VietQR) in a payment dialog, or print one on a receipt. |

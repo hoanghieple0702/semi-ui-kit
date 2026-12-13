@@ -55,6 +55,10 @@ Full rules: `node_modules/@semi/ui/docs/DESIGN_SYSTEM.md` (§0 first).
   `children` (closed until the parent is chosen, optional grey icon, no colour or count; when
   `useAppShell().submenuVisible` is false, add a page picker). A detail page names its record with
   `useRecordCrumb(label)`; never draw a breadcrumb of your own at the top.
+- **A company's logo** (a bank, a merchant, an e-wallet, a tech product): look it up first (`semi_logo`, or
+  `npx semi logos search <words>`), use `<Logo name>` from `@semi/ui/logos`, then `npx semi logos add <id…>` (`--banks`
+  when the bank comes from data) and commit `public/logos`. Not in the set: the name as text or `Avatar`
+  (`docs/LOGOS.md`).
 - **Which button** (`DESIGN_SYSTEM.md` §9): `subtle` (default) for ordinary actions, `surface` for toolbar actions,
   `inverse` for a card's or a list title row's main action (`size="xs" shape="round"` for the pill), `outline` beside
   it, `ghost` for icon buttons, `primary` / `secondary` (the brand fills; `secondary` is the primary when the brand has

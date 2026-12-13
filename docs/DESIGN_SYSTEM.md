@@ -1183,6 +1183,10 @@ empty state); an icon-only action in the content (a card's `⋯`, a message's co
 text, toasts or buttons: use `<Icon name="close" />`, `check`, etc. An app-only icon (a product logo) lives in the app
 and is listed in `semi-lint.json` → `skip.inline-svg-path`.
 
+**Company logos** are not icons: `<Logo name="vcb" />` from `@semi/ui/logos` (banks, merchant brands, tech products;
+[`LOGOS.md`](LOGOS.md)). Find the id (`npx semi logos search`, MCP `semi_logo`), then `npx semi logos add <id…>`. Keep the
+name in text beside it; never draw, recolour or hotlink a logo, and a company outside the set is shown as text.
+
 ## 16. Shared building blocks (`@semi/ui`)
 
 | Import | Exports |

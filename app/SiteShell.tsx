@@ -24,6 +24,7 @@ const START: ShellNavSection[] = [
       { id: "components", label: "Tất cả component", shortLabel: "UI", icon: "grid", href: "/components/" },
       { id: "foundations", label: "Foundations", shortLabel: "Tokens", icon: "palette", href: "/foundations/" },
       { id: "icons", label: "Icons", shortLabel: "Icons", icon: "shapes", href: "/icons/" },
+      { id: "logos", label: "Logos", shortLabel: "Logos", icon: "tag", href: "/logos/" },
       { id: "brand", label: "Brand preview", shortLabel: "Brand", icon: "palette", href: "/brand/" },
       { id: "lab", label: "Design Lab", shortLabel: "Lab", icon: "sliders", href: "/lab/" },
     ],
