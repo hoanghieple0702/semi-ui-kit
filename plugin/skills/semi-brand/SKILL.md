@@ -20,7 +20,7 @@ and `/semi-sync`.
    (`package.json` with `next` / `react`), stop: brands live in their own repo.
 2. **Brief first, then choices** (`AskUserQuestion`, at most 4 per call). A designer decides from a brief, so ask it
    before any colour, and use the answers to recommend (say why) instead of asking blind. If the user pasted a
-   brand.json (the docs site's Brand preview copies one with "Copy lệnh cho agent"), save it to a file, create with
+   brand.json, save it to a file, create with
    `--from <file>` and ask only what is missing.
    - **Brief:** what the product is, who uses it (age, context: phone in a hurry, desk all day), 3 personality words
      ("nhanh, vui vẻ, đáng tin"), and a one-line tagline if they have one. Stored as `product`, `audience`,

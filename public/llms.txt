@@ -17,6 +17,7 @@ In a project with the package installed, ask the docs instead of reading files: 
 - [ICONS.md](./docs/ICONS.md): Semantic icon guide: which icon means what
 - [BRANDS.md](./docs/BRANDS.md): Brands: brand kits (brand.json → brand.css), the step-by-step flow from a new brand to its first product, which command when
 - [MIGRATION-1.0.md](./docs/MIGRATION-1.0.md): Migrating an app from 0.x to 1.0: what each 1.0 ticket changed, the migrations, the hand fixes and which stand-ins an app deletes
+- [TOOL_APPS.md](./docs/TOOL_APPS.md): Extension: layout of a tool app (an editor around a canvas or 3D view)
 - [TOKENS.md](./docs/TOKENS.md): Tokens: surfaces, text tiers, lines and fills, brand fills, type scale, fonts, shape, motion (final 1.0 names)
 - [agent-rules.md](./docs/agent-rules.md): Rules block for a consumer app's AGENTS.md / CLAUDE.md
 - [tokens.css](./docs/tokens.css): Generated design tokens (CSS variables for both themes)
@@ -27,7 +28,6 @@ In a project with the package installed, ask the docs instead of reading files: 
 - [Introduction](./): what Semi is, install, resources for agents
 - [Components](./components/): every component with a live example
 - [Foundations](./foundations/): surface tokens, type scale, icon registry
-- [Brand preview](./brand/): preview a brand on every page before creating its kit
 
 ## Components
 

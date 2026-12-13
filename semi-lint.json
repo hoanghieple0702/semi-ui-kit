@@ -54,9 +54,7 @@
       "src/"
     ],
     "inline-style-value": {
-      "src/Chart.tsx": "data colours: series colours of the chart",
-      "app/brand/page.tsx": "data colours: the brand's swatches",
-      "app/lab/ColorPanel.tsx": "data colours: the generated scale swatches of the Design Lab"
+      "src/Chart.tsx": "data colours: series colours of the chart"
     },
     "raw-pill-button": [
       "src/",

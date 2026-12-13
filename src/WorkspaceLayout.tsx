@@ -98,7 +98,7 @@ export function WorkspaceHeader({
 }: {
   /** The tool or record name ("YC-014 Tiêu đen cho Seoul Spice"). The page's h1 by default. */
   title: React.ReactNode;
-  /** One muted line under the title (due date, owner). */
+  /** One muted line under the title, only for data the screen shows nowhere else (due date, owner). */
   description?: React.ReactNode;
   /** Where the round back button goes (a `next/link`). */
   backHref?: string;

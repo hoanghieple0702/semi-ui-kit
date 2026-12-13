@@ -107,8 +107,8 @@ Chỉ để lên bản mới: cập nhật brand kit (nếu có) và `@semi/ui` 
 ```
 Semi là bộ kit gốc cho nhiều thương hiệu: **Semi core → brand kit (một repo / thương hiệu) → sản phẩm**. Bạn chỉ quyết
 vài thứ một lần trong repo brand; sản phẩm chỉ cài kit, không tự chọn màu hay font (`brand-override` chặn).
-`/semi-sync` ở sản phẩm cập nhật cả `@semi/ui` lẫn brand kit (đổi màu thương hiệu thấy rõ thì hỏi trước). Xem thử
-thương hiệu trước khi tạo kit: trang **Brand preview** của docs; sau khi tạo: brand book của kit (`npm run preview` trong repo brand). **Ví dụ từng bước 3D Noobs → app Manager và bảng "lệnh nào khi
+`/semi-sync` ở sản phẩm cập nhật cả `@semi/ui` lẫn brand kit (đổi màu thương hiệu thấy rõ thì hỏi trước). Xem một
+thương hiệu trên mọi component: brand book của kit (`npm run preview` trong repo brand). **Ví dụ từng bước 3D Noobs → app Manager và bảng "lệnh nào khi
 nào": [docs/BRANDS.md](docs/BRANDS.md).**
 
 ### Một diện mạo
@@ -220,9 +220,7 @@ import { ConfirmHost, ThemeProvider, ThemeScript, ToastHost } from "@semi/ui";
 
 ## 4. Quy trình phát hành phiên bản mới (Maintainers)
 
-1. Sửa token tại `tokens/tokens.json` → chạy `npm run build:tokens` để cập nhật `tokens/tokens.css`. Muốn thử trước
-   (cỡ chữ, font, bo góc, density, tham số bộ sinh màu): trang **Design Lab** của docs, rồi `npm run lab:apply` ghi patch
-   vào đúng file nguồn ([docs/LAB.md](docs/LAB.md)).
+1. Sửa token tại `tokens/tokens.json` → chạy `npm run build:tokens` để cập nhật `tokens/tokens.css`.
 2. Nếu thêm/sửa quy tắc UI: cập nhật đồng thời `docs/DESIGN_SYSTEM.md`, `docs/QUICK_REF.md`, `docs/DECISIONS.md` và `lint/semi-lint.mjs`.
 3. Chạy kiểm tra:
    ```bash
