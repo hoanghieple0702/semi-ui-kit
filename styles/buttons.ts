@@ -49,13 +49,13 @@ export const BTN_ICON = "semi-icon-btn w-control !px-0 pointer-coarse:max-sm:min
 export const BTN_SM = "!h-control-sm !px-2.5 !text-control";
 
 /** Smallest (24px, text-control 12px): the inverse pill of a list title row, chips of actions. Add to any BTN_* constant. */
-export const BTN_XS = "!h-6 !px-2 !text-control";
+export const BTN_XS = "!h-[24px] !px-2 !text-control";
 
 /** Large CTA (40px, 14px / 500, the control radius): the one call to action of a page header (#189; lint `one-large-button`). Add to any BTN_* constant. */
 export const BTN_LG = "!h-control-lg !px-4 !text-ui";
 
 /** Small pill CTA (24px, text-control 12px / 500, fully rounded) (#189). Add to any BTN_* constant. */
-export const BTN_PILL = "!h-6 !px-2.5 !text-control !rounded-full";
+export const BTN_PILL = "!h-[24px] !px-2.5 !text-control !rounded-full";
 
 /** Dialog / full-width commit: 44px and 15px text on phones, h-control from sm. */
 const MODAL_BASE = `${CORE} max-sm:h-11 semi-touch:min-h-(--semi-touch-target) sm:h-control px-4 sm:px-3 max-sm:text-lead text-ui gap-2`;
@@ -106,7 +106,7 @@ const MODAL: Record<ButtonVariantName, string> = {
 /** The size classes added to a variant's md constant. */
 const SIZE: Record<Exclude<ButtonSizeName, "md" | "modal">, string> = { pill: BTN_PILL, xs: BTN_XS, sm: BTN_SM, lg: BTN_LG };
 /** Icon-only width per size (square; pill is a circle), and the size TOUCH_ROW spaces it for (#250). */
-const ICON_W: Partial<Record<ButtonSizeName, string>> = { pill: "semi-icon-btn-xs !w-6", xs: "semi-icon-btn-xs !w-6", sm: "semi-icon-btn-sm !w-control-sm", lg: "!w-control-lg" };
+const ICON_W: Partial<Record<ButtonSizeName, string>> = { pill: "semi-icon-btn-xs !w-[24px]", xs: "semi-icon-btn-xs !w-[24px]", sm: "semi-icon-btn-sm !w-control-sm", lg: "!w-control-lg" };
 /** A className that positions the button itself (then it is already a containing block: no `relative`). */
 const POSITIONED = /(^|\s)(?:[\w-]+:)*(absolute|fixed|sticky)(?=\s|$)/;
 

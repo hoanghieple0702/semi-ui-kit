@@ -50,6 +50,20 @@ function Loading() {
   );
 }
 
+// an option more arrives while the chips are on screen
+function Growing() {
+  const [count, setCount] = useState(8);
+  const f = useFilterParams([{ key: "grow", label: "Thêm", options: list(count, "Mục") }], { prefix: "grow." });
+  return (
+    <section data-testid="grow" className="min-w-0">
+      <FilterChipRow inline filters={f.filters} onChange={f.onChange} />
+      <button type="button" onClick={() => setCount(9)}>
+        Nhiều hơn
+      </button>
+    </section>
+  );
+}
+
 function Case({ id, spec, sort, select }: (typeof CASES)[number]) {
   const f = useFilterParams([spec], { prefix: `${id}.`, sort: sort ? { param: `${id}-sort`, defaultSort: { key: "id", dir: "asc" }, options: [{ value: "id.asc", label: "Mã đơn" }, { value: "total.desc", label: "Giá trị cao" }] } : undefined });
   const sel = useListSelection();
@@ -81,6 +95,7 @@ export default function InlineFilterPage() {
       ))}
       <Plain />
       <Loading />
+      <Growing />
     </main>
   );
 }

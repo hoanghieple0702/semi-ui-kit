@@ -34,6 +34,12 @@ export default function Page() {
   return (
     <main className="flex flex-col gap-group p-4">
       <Bar id="unset" />
+      {/* the two 24px sizes: fixed px under every density (#406) */}
+      <div data-testid="mini" className="flex items-center gap-2">
+        <Button size="xs">Mini</Button>
+        <Button size="pill">Viên</Button>
+        <Button size="xs" iconOnly icon="edit" aria-label="Sửa mini" />
+      </div>
       {(["small", "regular", "large"] as const).map((size) => (
         <div key={size} data-control-size={size}>
           <Bar id={size} />
