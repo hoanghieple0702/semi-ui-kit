@@ -10,8 +10,8 @@ import { cn } from "../styles/utils";
 
 export const TABLE = "w-full text-ui border-collapse";
 export const TABLE_HEAD_CELL = "h-9 px-3 text-left text-chrome font-medium text-muted whitespace-nowrap";
-/** A body cell: 44px, scaled by density, never under the touch target on touch inside a text size (`h-11-touch`, #279). */
-export const TABLE_CELL = "h-11 h-11-touch px-3 py-2 text-body whitespace-nowrap";
+/** A body cell: the row height of the region's control size tier (36 small, 44 regular, 52 large; #383), never under the touch target on touch inside a text size. A small region pads it 4px, so a small row action keeps the row at 36. */
+export const TABLE_CELL = "h-11-row px-3 py-2-row text-body whitespace-nowrap";
 /** A clickable row: the hover fill, also while pressed (touch screens have no hover); a row never shrinks (#218). */
 export const TABLE_ROW_HOVER = "hover:bg-item-hover active:bg-item-hover transition-hover";
 

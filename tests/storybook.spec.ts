@@ -284,6 +284,17 @@ test("Design Lab: every value it edits reaches the utility apps use (no value is
   }
 });
 
+test("Design Lab: a control size draft reaches a regular density and a pinned popup (#383)", async ({ page }) => {
+  await open(page, `/components/#lab=${labHash({ shape: { "spacing-control": "36px", "spacing-field": "38px", "spacing-row": "48px" } })}`, "dark");
+  await expect(page.getByText("Design Lab", { exact: true })).toBeVisible();
+  for (const attrs of [{ "data-density": "regular" }, { "data-density": "airy" }, { "data-control-size": "regular" }] as Record<string, string>[]) {
+    await expect.poll(() => probe(page, attrs, "h-control", "height"), { message: JSON.stringify(attrs) }).toBe("36px");
+    expect(await probe(page, attrs, "h-field", "height"), JSON.stringify(attrs)).toBe("38px");
+    expect(await probe(page, attrs, "h-row", "height"), JSON.stringify(attrs)).toBe("48px");
+  }
+  expect(await probe(page, { "data-control-size": "small" }, "h-control", "height")).toBe("28px"); // the other tiers are not shape tokens
+});
+
 // The opt-out only (#287): the Lab draft is read against v1.4.0's type values (compact keeps its own 13px); with nothing set
 // compact text-ui is dense's own 14 on desktop.
 test("Design Lab: a draft follows every page, keeps each density its own values, pauses, and its tabs pass AA", async ({ page }) => {

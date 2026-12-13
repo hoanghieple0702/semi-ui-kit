@@ -298,7 +298,7 @@ export function CommandDialog({
   );
   if (!open || !mounted) return null;
   return createPortal(
-    <div data-semi="CommandDialog" className="fixed inset-0 z-dialog flex items-start justify-center p-4 pt-[12vh]">
+    <div data-semi="CommandDialog" data-control-size="regular" className="fixed inset-0 z-dialog flex items-start justify-center p-4 pt-[12vh]">
       <div className="absolute inset-0 bg-overlay backdrop-blur-sm" onClick={() => onOpenChange(false)} aria-hidden />
       <div
         ref={ref}
@@ -418,7 +418,7 @@ export function CommandPalette({
     </span>
   );
   return createPortal(
-    <div data-semi="CommandPalette" className="fixed inset-0 z-dialog flex items-start justify-center p-3 sm:p-4 pt-[8vh] sm:pt-[12vh]">
+    <div data-semi="CommandPalette" data-control-size="regular" className="fixed inset-0 z-dialog flex items-start justify-center p-3 sm:p-4 pt-[8vh] sm:pt-[12vh]">
       <div className="absolute inset-0 bg-overlay backdrop-blur-sm" onClick={() => setOpen(false)} aria-hidden />
       <div
         ref={ref}

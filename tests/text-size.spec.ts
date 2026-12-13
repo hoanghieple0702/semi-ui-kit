@@ -149,8 +149,17 @@ const control34 = (name: string, v: string, k: string) =>
     : name === "VIEWPORT_TOOLBAR" && +/^\d+/.exec(k)![0] >= 640 // 1.13 (#357): its padding is p-1 from 640px (was sm:p-1.5, a sm: step): 4px less there; below 640px it was p-1 already
       ? v.replace(/ h 38$/, " h 34").replace(/ h 36\.8$/, " h 33.2")
       : v;
+/**
+ * 1.13 (#383): control size tiers. Compact density defaults to the small tier (34 -> 28), and BTN_SM / BTN_LG are plain px
+ * that density no longer scales (compact 25.2 -> 28, 36 / 39.6 -> 40). `k` ends with the density.
+ */
+function tier383(name: string, v: string, k: string): string {
+  if (!k.endsWith(" compact") || !/^(BTN_(?!XS|PILL)|MODAL_BTN_|MODAL_CLOSE|FIELD_INPUT|HEADER_ICON_BTN|HEADER_PILL|buttonClass)/.test(name)) return v;
+  if (/^(BTN_LG$|buttonClass lg)/.test(name)) return v.replace(/ h (36|39\.6)(?=$| )/, " h 40");
+  return v.replace(/ h (25\.2|34)(?=$| )/, " h 28");
+}
 function control112(name: string, rows: Record<string, string>, k: string): string {
-  return control34(name, field34(name, control112Was(name, rows, k)), k);
+  return tier383(name, control34(name, field34(name, control112Was(name, rows, k)), k), k);
 }
 function control112Was(name: string, rows: Record<string, string>, k: string): string {
   const [, v, rest] = /^(1180 touch|\d+ mouse|\d+) (.*)$/.exec(k)!;
@@ -529,7 +538,10 @@ test("text size · the opt-out on <html>: every class constant (buttons, fields,
     const [, v, density] = /^(.*) (\S+)$/.exec(k)!;
     if (!isTouch(device(v))) then.HIT_AREA[k] = then.HIT_AREA[`1440 ${density}`];
   }
-  for (const [name, sizes] of Object.entries(then)) expect.soft(now[name], name).toEqual(name === "FIELD_INPUT" || name === "MODAL_CLOSE" || name === "VIEWPORT_TOOLBAR" ? Object.fromEntries(Object.entries(sizes as Record<string, string>).map(([k, v]) => [k, control34(name, field34(name, v), k)])) : sizes);
+  for (const [name, sizes] of Object.entries(then))
+    expect.soft(now[name], name).toEqual(
+      Object.fromEntries(Object.entries(sizes as Record<string, string>).map(([k, v]) => [k, tier383(name, /^(FIELD_INPUT|MODAL_CLOSE|VIEWPORT_TOOLBAR)$/.test(name) ? control34(name, field34(name, v), k) : v, k)])),
+    );
 });
 
 for (const entry of ["base", "scoped"] as const)

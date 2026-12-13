@@ -102,6 +102,7 @@ export function OptionSheet({
 
   return (
     <Drawer
+      controlSize="regular"
       open={open}
       onClose={onClose}
       title={title}

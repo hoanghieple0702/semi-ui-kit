@@ -355,7 +355,7 @@ export function MultiCombobox({
         pos &&
         createPortal(
           <div
-            {...FLOATING_LAYER}
+            {...FLOATING_LAYER} data-control-size="regular"
             ref={popRef}
             id={popId}
             role="dialog"

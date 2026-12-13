@@ -151,7 +151,7 @@ export function MegaMenu({
   };
 
   return createPortal(
-    <div data-semi="MegaMenu"
+    <div data-semi="MegaMenu" data-control-size="regular"
       {...FLOATING_LAYER}
       ref={panelRef}
       role="dialog"

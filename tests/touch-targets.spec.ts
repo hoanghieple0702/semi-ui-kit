@@ -291,8 +291,9 @@ for (const [width, height] of [[390, 844], [820, 1180], [1180, 820]])
       await pill.locator("input").fill("abc");
       const clear = pill.locator("button").first();
       const box = await hitBox(clear);
-      expect.soft(box.drawn, where).toEqual(big ? [44, 44] : [34, 34]); // w-control h-control (#357): 34 with a mouse, 44 on a phone under a text size
-      expect.soft(Math.min(box.w, box.h), `${where} clear`).toBeGreaterThanOrEqual(big ? 43.9 : density ? 28.7 : 32);
+      const drawn = density ? 28 : 34; // w-control h-control: the control size tier (#383), compact is small
+      expect.soft(box.drawn, where).toEqual(big ? [44, 44] : [drawn, drawn]);
+      expect.soft(Math.min(box.w, box.h), `${where} clear`).toBeGreaterThanOrEqual(big ? 43.9 : density ? 28 : 32);
       expect.soft(box.lands, `${where} clear`).toBe(true);
 
       await open("chat-messages");
@@ -307,7 +308,7 @@ for (const [width, height] of [[390, 844], [820, 1180], [1180, 820]])
       await expect(jump).toBeVisible();
       const j = await jump.evaluate((el) => [(el as HTMLElement).offsetWidth, (el as HTMLElement).offsetHeight]);
       if (big) expect.soft(Math.min(...j), `${where} jump`).toBeGreaterThanOrEqual(44);
-      else expect.soft(j, where).toEqual([34, 34]);
+      else expect.soft(j, where).toEqual(density ? [28, 28] : [34, 34]);
       await page.close();
     }
   });

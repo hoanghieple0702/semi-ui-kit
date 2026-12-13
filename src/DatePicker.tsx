@@ -100,7 +100,7 @@ export function DatePicker({
         pos &&
         createPortal(
           <div
-            {...FLOATING_LAYER}
+            {...FLOATING_LAYER} data-control-size="regular"
             ref={popRef}
             role="dialog"
             aria-label={ariaLabel ?? t.selectDate}

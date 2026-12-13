@@ -154,7 +154,7 @@ export function Modal({
   if (!open || !mounted) return null;
 
   return createPortal(
-    <div data-semi="Modal" className={MODAL_BACKDROP} {...backdrop}>
+    <div data-semi="Modal" data-control-size="regular" className={MODAL_BACKDROP} {...backdrop}>
       <div
         ref={panelRef}
         role={role}

@@ -95,7 +95,7 @@ export function Popover({
         createPortal(
           <div
             {...FLOATING_LAYER}
-            data-semi="Popover"
+            data-semi="Popover" data-control-size="regular"
             ref={panelRef}
             id={id}
             role="dialog"
@@ -180,7 +180,7 @@ export function HoverCard({
         createPortal(
           <div
             {...FLOATING_LAYER}
-            data-semi="HoverCard"
+            data-semi="HoverCard" data-control-size="regular"
             id={id}
             role="tooltip"
             onPointerEnter={() => later(true, 0)}

@@ -288,6 +288,7 @@ function MenuPanel({
       <div
         {...FLOATING_LAYER}
         data-semi="Menu"
+        data-control-size="regular"
         ref={panelRef}
         {...(header ? {} : menuRole)}
         style={{ left: pos.left, top: pos.top, bottom: pos.bottom, minWidth: pos.minWidth, maxHeight: pos.maxHeight }}

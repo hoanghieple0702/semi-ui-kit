@@ -183,7 +183,7 @@ export function NumPadPopup({ label, unit, initial, integer, allowPercent, onCom
   );
 
   return createPortal(
-    <div data-semi="NumPadPopup"
+    <div data-semi="NumPadPopup" data-control-size="regular"
       className="fixed inset-0 z-sheet bg-overlay backdrop-blur-lg flex items-end sm:items-center justify-center p-3"
       {...backdrop}
     >
