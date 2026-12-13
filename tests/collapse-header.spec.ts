@@ -55,12 +55,14 @@ test("it opens when no panel scrolls any more: a search that leaves a short list
   await expect(collapsed(page)).toHaveCount(0);
 });
 
-test("keyboard: Shift+Tab from the first control of the body opens it and lands in the header; ArrowUp at the top opens it", async ({ page }) => {
+test("keyboard: Shift+Tab from the first stop of the body (the show-header button) opens it and lands in the header; ArrowUp at the top opens it", async ({ page }) => {
   await load(page);
   await wheel(page, 200);
   await expect(collapsed(page)).toHaveCount(1);
   await settle(page);
-  const first = page.locator("[data-page-body] input, [data-page-body] button, [data-page-body] a[href], [data-page-body] [tabindex='0']").first();
+  // collapsed, the first stop of the body is the show-header button; the control after it is the search field
+  const first = page.locator("[data-page-reveal]");
+  await expect(first).toBeAttached();
   await first.focus();
   await page.locator("[data-reader-list]").evaluate((el) => (el.scrollTop = 0));
   await page.keyboard.press("Shift+Tab");
