@@ -5,6 +5,7 @@
   "import": {
     "components": "@semi/ui",
     "styles": "@semi/ui/styles",
+    "logos": "@semi/ui/logos",
     "css": [
       "@semi/ui/tokens.css",
       "@semi/ui/base.css"
@@ -3525,6 +3526,20 @@
       "doc": "docs/components/locale.md"
     },
     {
+      "name": "Logo",
+      "kind": "component",
+      "module": "src/logos/Logo.tsx",
+      "client": true,
+      "summary": "Logos of Vietnamese banks, merchant brands and tech products (docs/LOGOS.md).",
+      "props": [
+        "name",
+        "size",
+        "title",
+        "className"
+      ],
+      "doc": "docs/components/logo.md"
+    },
+    {
       "name": "MatchText",
       "kind": "component",
       "module": "src/matchText.tsx",
@@ -3961,6 +3976,20 @@
       "summary": "The rows in DataTable's order for `sort`: numbers by value, text in Vietnamese order with numbers inside compared as numbers (\"SO-9\" before \"SO-10\"), empty values (`null` / `undefined`) last in both directions, ties in their input order. No sort, or a key no column has, returns `rows` itself."
     },
     {
+      "name": "isLogoName",
+      "kind": "function",
+      "module": "src/logos/Logo.tsx",
+      "client": true,
+      "summary": "Is this string (a bank code from the database, say) an id of the set?"
+    },
+    {
+      "name": "logoSrc",
+      "kind": "function",
+      "module": "src/logos/Logo.tsx",
+      "client": true,
+      "summary": "The URL `<Logo>` loads, for places that take a URL (a chart, an email). `dark`: the version for dark grounds."
+    },
+    {
       "name": "matchRange",
       "kind": "function",
       "module": "src/matchText.tsx",
@@ -4297,6 +4326,13 @@
       "module": "src/locale.tsx",
       "client": true,
       "summary": ""
+    },
+    {
+      "name": "LOGO_NAMES",
+      "kind": "constant",
+      "module": "src/logos/Logo.tsx",
+      "client": true,
+      "summary": "Every logo id by kind, for pickers and lists. Names, colours and spellings: `@semi/ui/logos.json`."
     },
     {
       "name": "viewParams",

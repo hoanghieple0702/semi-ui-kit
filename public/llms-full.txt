@@ -8,15 +8,17 @@ In a project with the package installed, ask the docs instead of reading files: 
 
 ## Machine-readable
 
-- [components.json](./components.json): all 189 components, hooks and constants with props, summaries and their doc page
+- [components.json](./components.json): all 190 components, hooks and constants with props, summaries and their doc page
 - [docs/components/README.md](./docs/components/README.md): every component doc by group, with when to use it
 - [QUICK_REF.md](./docs/QUICK_REF.md): Quick reference: the rules and imports to read before any UI change
 - [DESIGN_SYSTEM.md](./docs/DESIGN_SYSTEM.md): Full design system rules (layout, colour, components, accessibility, anti-patterns)
 - [COMPONENT_DOCS.md](./docs/COMPONENT_DOCS.md): How the component docs are built (examples/, meta.json, generated API) and how agents should use them
 - [AGENT_TOOLS.md](./docs/AGENT_TOOLS.md): Agent tools: the semi CLI (search, docs, example, add) and the MCP server, and the page blocks
 - [ICONS.md](./docs/ICONS.md): Semantic icon guide: which icon means what
+- [LOGOS.md](./docs/LOGOS.md): Logos of banks, merchants and tech products: find the id, <Logo>, copy the files, trademarks
 - [BRANDS.md](./docs/BRANDS.md): Brands: brand kits (brand.json → brand.css), the step-by-step flow from a new brand to its first product, which command when
 - [MIGRATION-1.0.md](./docs/MIGRATION-1.0.md): Migrating an app from 0.x to 1.0: what each 1.0 ticket changed, the migrations, the hand fixes and which stand-ins an app deletes
+- [TOOL_APPS.md](./docs/TOOL_APPS.md): Extension: layout of a tool app (an editor around a canvas or 3D view)
 - [TOKENS.md](./docs/TOKENS.md): Tokens: surfaces, text tiers, lines and fills, brand fills, type scale, fonts, shape, motion (final 1.0 names)
 - [agent-rules.md](./docs/agent-rules.md): Rules block for a consumer app's AGENTS.md / CLAUDE.md
 - [tokens.css](./docs/tokens.css): Generated design tokens (CSS variables for both themes)
@@ -27,7 +29,6 @@ In a project with the package installed, ask the docs instead of reading files: 
 - [Introduction](./): what Semi is, install, resources for agents
 - [Components](./components/): every component with a live example
 - [Foundations](./foundations/): surface tokens, type scale, icon registry
-- [Brand preview](./brand/): preview a brand on every page before creating its kit
 
 ## Components
 
@@ -131,6 +132,7 @@ In a project with the package installed, ask the docs instead of reading files: 
 - [Item](./components/item/) ([markdown](./docs/components/item.md)): A list row — leading icon / avatar / image, title and description, meta on the right, actions — and ItemGroup, which stacks rows in a card with dividers. Components: Item, ItemGroup.
 - [Kbd](./components/kbd/) ([markdown](./docs/components/kbd.md)): A key or a shortcut (⌘ K, Ctrl Enter) as key caps, for menus, tooltips, the command palette and help text. Components: Kbd.
 - [KPI card](./components/kpi-card/) ([markdown](./docs/components/kpi-card.md)): A metric card: label, a large tabular figure in the style's figure font, a sub line coloured good / danger. One featured card leads the row; icons are optional and neutral. Components: KpiCard.
+- [Logo](./components/logo/) ([markdown](./docs/components/logo.md)): Logos of Vietnamese banks, merchant brands and tech products (1431, from vnlogos), by id like Icon. The files are not in the JS bundle: copy the ones the app shows into public/logos with `npx semi logos add <id…>`. Each logo is its owner's trademark: identification only. Components: Logo.
 - [Markdown](./components/markdown/) ([markdown](./docs/components/markdown.md)): Renders AI or user text safely: paragraphs, lists, bold, inline code and links (as ExternalLink). No HTML. Components: Markdown.
 - [Media card](./components/media-card/) ([markdown](./docs/components/media-card.md)): A card for a gallery or discovery rail: 16:9 media (image, video or any node) at the card radius, a 14 / 500 caption, an optional meta line in the overline style, and two optional slots over the media (top left, bottom right) that take any node. The whole card is one link or one button. Components: MediaCard.
 - [QR code](./components/qr-code/) ([markdown](./docs/components/qr-code.md)): A scannable QR code as one SVG: VietQR / EMVCo payment payloads, receipts (print variant), links. Fixed black modules on white with a 4-module quiet zone in both themes, four error-correction levels, optional caption and copy button. Components: QRCode.
@@ -215,6 +217,8 @@ drawer; never a hand-made slide-over. `mobileNav="tabs"` keeps `MobileTabBar`, w
 *CSS:* one `app/globals.css` (`@import "tailwindcss"` + `@semi/ui/tokens.css` + `@semi/ui/base.css` + `@source`). An existing app moving to Semi in stages, with legacy screens on their own Tailwind build: `@semi/ui/scoped.css` (Semi's theme and utilities in a `semi` layer after `utilities`) from a sheet linked only by the migrated routes, every file rendered there `@source`d in it; transitional, back to one `globals.css` after the last legacy screen (`docs/BRANDS.md`, "Migrating an app in stages").
 
 *Theme:* `<html suppressHydrationWarning>` + `<ThemeScript />` in `<head>` (no flash) + `<ThemeProvider defaultTheme="dark">` (same options); `<ThemeSwitcher />` (Sáng · Tối · Hệ thống, settings / sidebar footer), `<ThemeSwitcher variant="menu" />` (one icon button + Menu: headers), the account avatar menu of the route header (the default place), `useThemeUtility()` (the same in AppShell `tools`, for an app without an account) or `<ThemeToggle />` (one-tap dark/light), or `const { theme, resolvedTheme, mounted, setTheme } = useTheme()`. `data-theme="system"` follows the OS.
+
+**Logos:** a bank, merchant or tech product is `<Logo name>` from `@semi/ui/logos` (id from `semi logos search`, files from `semi logos add`, `docs/LOGOS.md`); never drawn or hotlinked.
 
 **Colour:** neutral everywhere; the brand fill (Semi default `#00AE42`; a product gets its own from its brand kit, never in its own CSS) only on the main button and attention marks (`bg-primary`). Status tokens carry meaning only: success = online/done · warning = busy/paused · danger = error/destructive · info = news/cost. Category tints on tags, tiles and dots: `<Badge tone>`, `TONAL_SURFACE`, `text-tone-<hue>` (§3). Nav menu: grey 16px icons, no count badges on items, active = `bg-item-selected text-strong`.
 Chips (`Chip`, `chipClass(active)`): `rounded-full h-control px-3.5`, no border; off = `bg-subtle-button`, on = `bg-raised` (or the tone's tint) + a leading check (`CHIP_CHECK`); 44px on a phone. Tags (`TAG`, `<Badge>`) have no border; `<Badge tone="overlay">` only on images / video. Colour only on a
@@ -310,7 +314,7 @@ frame that stands for a whole screen (preview, sample app); `data-density-skip="
 ## Component inventory
 
 <!-- generated:components:start (scripts/build-manifest.mjs) -->
-**Components (189)** — full props / summaries in `node_modules/@semi/ui/components.json`:
+**Components (190)** — full props / summaries in `node_modules/@semi/ui/components.json`:
 
 - `Agent`: `Reasoning`, `ToolCall`, `Sources`, `Citation`, `TaskList`, `ActionConfirmation`, `FileTree`, `ContextMeter`
 - `AppHeader`: `AppHeader`
@@ -414,9 +418,10 @@ frame that stands for a whole screen (preview, sample app); `data-density-skip="
 - `confirmDialog`: `ConfirmHost`
 - `formValidation`: `FormErrorSummary`
 - `locale`: `SemiLocaleProvider`
+- `logos/Logo`: `Logo`
 - `matchText`: `MatchText`
 
-**Hooks:** `useAppShell`, `useHotkey`, `useRegisterCommands`, `useDetailParam`, `useField`, `useListSelection`, `useFilterParams`, `useCoarsePointer`, `useRecordCrumb`, `useTheme`, `useOptionalTheme`, `useThemeChoices`, `useThemeUtility`, `useScrollLock`, `useBackdropClose`, `useFocusTrap`, `useDialog`, `useAnchoredPosition`, `useFormValidation`, `useSemiLocale`, `useScrollEdges`, `useTabParam`, `useUnsavedGuard` · **Functions:** `navScript`, `isoDay`, `parseDay`, `chipClass`, `chipIconClass`, `filterCommands`, `openCommandPalette`, `openDetail`, `pageWindow`, `startTask`, `themeChoices`, `themeScript`, `updateToast`, `dismissToast`, `focusFirstField`, `ensureFocusModality`, `normalizeHex`, `hexToHsl`, `hslToHex`, `confirmDialog`, `confirmDelete`, `kindAttrs`, `readFilterValues`, `readFilters`, `writeFilters`, `clearFilters`, `activeFilterCount`, `toQueryString`, `parseSort`, `formatSort`, `readSort`, `writeSort`, `composeRefs`, `cloneTrigger`, `normalizeSearch`, `searchRows`, `sortRows`, `matchRange`, `currentSearch`, `resultsSearch`, `navigationApi`, `subscribeUrl`, `holdPending`, `flushPending`, `writeSearch`, `patchSearch`, `replaceFilters`, `cn`
+**Hooks:** `useAppShell`, `useHotkey`, `useRegisterCommands`, `useDetailParam`, `useField`, `useListSelection`, `useFilterParams`, `useCoarsePointer`, `useRecordCrumb`, `useTheme`, `useOptionalTheme`, `useThemeChoices`, `useThemeUtility`, `useScrollLock`, `useBackdropClose`, `useFocusTrap`, `useDialog`, `useAnchoredPosition`, `useFormValidation`, `useSemiLocale`, `useScrollEdges`, `useTabParam`, `useUnsavedGuard` · **Functions:** `navScript`, `isoDay`, `parseDay`, `chipClass`, `chipIconClass`, `filterCommands`, `openCommandPalette`, `openDetail`, `pageWindow`, `startTask`, `themeChoices`, `themeScript`, `updateToast`, `dismissToast`, `focusFirstField`, `ensureFocusModality`, `normalizeHex`, `hexToHsl`, `hslToHex`, `confirmDialog`, `confirmDelete`, `kindAttrs`, `readFilterValues`, `readFilters`, `writeFilters`, `clearFilters`, `activeFilterCount`, `toQueryString`, `parseSort`, `formatSort`, `readSort`, `writeSort`, `composeRefs`, `cloneTrigger`, `normalizeSearch`, `searchRows`, `sortRows`, `isLogoName`, `logoSrc`, `matchRange`, `currentSearch`, `resultsSearch`, `navigationApi`, `subscribeUrl`, `holdPending`, `flushPending`, `writeSearch`, `patchSearch`, `replaceFilters`, `cn`
 <!-- generated:components:end -->
 
 
@@ -926,12 +931,8 @@ the right. Props: `title`, `productName` (home bar), `logo` / `logoIcon`, `homeH
   screen (a panel's own action is `BTN_SUBTLE`).
 - **There is no Home button.** Clicking the logo + title returns home in the same tab; pass `onHome` when leaving needs
   a confirmation. The bar is full width, `h-13`, `bg-app/95 backdrop-blur-xl border-b border-divider`, sticky.
-- Tool apps (an editor around a canvas / 3D view): left `SidePanel` (320 px, collapses to a rail with the sidebar
-  icon), sections `p-3 sm:p-3.5 border-b border-divider`, labels `text-ui font-medium text-muted`, rarely used
-  options under a collapsed "Tuỳ chọn khác". Floating canvas controls come from `@semi/ui/styles` (`VIEWPORT_TOOLBAR`
-  top centre, `VIEWPORT_PILL` undo/redo bottom centre, `VIEWPORT_ROUND_BTN` bottom left, `VIEWPORT_BADGE` bottom
-  right). Phones: canvas on top, settings in a bottom sheet titled with the app name. No file open: a start screen
-  whose heading is the app's name and whose big tile is the app's icon in its tone.
+- Tool apps (an editor around a canvas / 3D view, with `SidePanel` and the floating canvas controls) are an extension:
+  [`TOOL_APPS.md`](./TOOL_APPS.md).
 
 ## 4c. Density & hierarchy budgets
 
@@ -1000,7 +1001,7 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
   clear the row's filter). With a `selection`, ticking a row (keep the rows' checkboxes shown) enters selection and the
   bar ("n đã chọn", `•••`, the bulk button, "Xong") takes the choices' place on the same line, at the same height.
   The "Tất cả" that is not counted is the `clearValue` option, also when it is a default view. `inline` does nothing
-  beside `leading` views; while the options are still loading the row holds its height and shows none. Labels too long for this, more than 10 options, two or more
+  beside `leading` views; while the options are still loading the row holds its height and shows none. There is no loading or error state: after a failed or empty load pass `inline={false}` or leave the row out. A long bulk label is cut on a phone; a change in the number of options does not scroll the row. Labels too long for this, more than 10 options, two or more
   filter groups (page views count as one): leave `inline` off, so a chip with its popover (`searchable` when long), on
   phones the config button's sheet.
 - **1.0 list calm & selection (#149, #173):** no result-count row: the list sits
@@ -1035,7 +1036,7 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
 
 ## 4e. StickyContextBar behaviour
 
-- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden` (except a `FilterChipRow inline`, which stays, §4d). A search alone stays full width. Test: `tests/same-row.spec.ts`.
+- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height while the slot's content fits the reserve. Longer labels (a bulk action such as "Mark as shipped", long sort names) can make the content wider than the reserve just above a threshold: the slot then takes its own row, nothing is cut and the chips keep at least 10rem. It is CSS only, so a change of content needs no recompute. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden` (except a `FilterChipRow inline`, which stays, §4d). A search alone stays full width. Test: `tests/same-row.spec.ts`.
 - **One scroller.** `StickyContextBar` (`pin={true}` by default) is `position: sticky` in the content card's own scroller,
   so the content keeps moving under it (wheel, trackpad, touch): sticking never stalls. An upward mouse-wheel or trackpad
   scroll over the page never unpins it, however hard: the bar applies it by its delta and stops at the pin (nothing paints
@@ -1059,9 +1060,9 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
   the bar; it does not while the table scrolls sideways. Tab bars have `sticky` for pages where nothing else holds the
   top (§4h).
 - **Under a sticky `RouteHeader` in the document scroller (1.5.0+, #246).** The bar sticks at the top of the scroller, so there it goes under the header: the frame sets the header's height in its style attribute. The header is 56px, 60 from `lg`, so the value is a variable of the frame's own: `style={{ "--semi-bar-top": "var(--bar)" }} className="[--bar:3.5rem] lg:[--bar:3.75rem]"` (`--semi-bar-top` itself in an inline style, not a class; on the frame, not on `<html>`, or the bars of other scrollers move too). Then every `StickyContextBar` inside sticks under it, except in a `Page fixed`. Unset: at the top, as before. `AppShell` needs none: its header is outside the scroller.
-- **Actions when pinned (`BarActions`).** Pass `<BarActions actions={…} menu={…} />` in `SearchPill`'s `actions` prop (outside the pill, at its right; the pill and the actions are one row). While pinned and not searching (`[data-stuck]:not([data-searching])`) the title row's actions appear there: **one action is its own round button, more than one are all in one round `•••` menu button** (filled dots; the `primary` first, then the others in order, then `menu`; the menu is a bottom sheet on phones). The buttons are 44px, as high as the pill (#355: they no longer fill the pill and overflow its border); the lone button is `inverse` for the `primary` (or `primary` only if the title row itself uses the brand button), `surface` otherwise, and icon-only: the label is its accessible name and tooltip, kept visible only with `showLabel`, where the icon alone is unclear, could be mistaken for another or several buttons look alike. Hidden while unpinned or while the search field has focus (150ms fade, opacity-only under reduced motion, out of flow and out of the accessibility tree: the pill takes the whole row, `"/"` never shifts). BarActions left in `trailing` (inside the pill, before 1.13.0) still renders there, but its 44px buttons overflow the pill's border (#355) and it logs a development warning: move it to `actions`.
+- **Actions when pinned (`BarActions`).** Pass `<BarActions actions={…} menu={…} />` in `SearchPill`'s `actions` prop (outside the pill, at its right; the pill and the actions are one row). While pinned and not searching (`[data-stuck]:not([data-searching])`) the title row's actions appear there: **one action is its own round button, more than one are all in one round `•••` menu button** (filled dots; the `primary` first, then the others in order, then `menu`; the menu is a bottom sheet on phones). The buttons are 44px, as high as the pill (#355: they no longer fill the pill and overflow its border); the lone button is `inverse` for the `primary` (or `primary` only if the title row itself uses the brand button), `surface` otherwise, and icon-only: the label is its accessible name and tooltip, kept visible only with `showLabel`, where the icon alone is unclear, could be mistaken for another or several buttons look alike. Hidden while unpinned or while the search field has focus (150ms fade, opacity-only under reduced motion, out of flow and out of the accessibility tree: the pill takes the whole row, `"/"` never shifts). BarActions left in `trailing` (inside the pill, before 1.13.0) still renders there, but its 44px buttons overflow the pill's border (#355) and it logs a development warning: move it to `actions`. A `showLabel` button is at most 24rem wide: a longer label is cut with an ellipsis, the tooltip and the accessible name have it all.
 - **Phone config button (`SearchPill config`).** Below 640px the filter row is replaced by ONE round button at the right end of the pill (`config={{ onClick, badge, open }}`; a 36px round button inside the pill, sliders icon, `aria-haspopup="dialog"`, its touch area an invisible 44px): filters and sort in one panel (`FilterSheet`, a bottom sheet, or the full-screen `FilterPanel`; no search field in the panel: the pill is the search). The badge is the number of filter groups with a selection, plus 1 when the sort is not the default (0 hides it); its accessible name says the count. The page keeps `FilterChipRow` (`max-sm:hidden`) for 640px and up. A page with views or a selection mode still uses `PhoneFilterBar`. Exception: with `FilterChipRow inline` (§4d) the row stays on phones, with its selection, and `config` holds only the sort.
-- **Phone bottom sheets (`FilterSheet`, `OptionSheet`, 1.13.0+, #379).** On a phone the config button opens `FilterSheet`: a bottom sheet (`Drawer side="bottom"`, detents medium and large, no X, footer "Xoá lọc" · "Xem N kết quả") with one iOS row per filter group and the sort (the current value + a chevron; a switch is a toggle in its row). A row opens that group's `OptionSheet` on top: check rows (`CheckRow`: a radio for a `single` group, a checkbox for a `multi` one; the group's `kind` decides, there is no product default), footer "Bỏ chọn" · "Xong". A `single` pick closes the sheet; a `multi` pick keeps it open. Only above 5 options the sheet gets a search field (marks ignored, the match in bold) and "Gợi ý" (the options flagged `suggested`); a sheet with a search opens at large, except a list of more than 12 options (it always has a search): that one opens at medium and grows to large when its body scrolls (`Drawer onBodyScroll`); a short list stays at medium. The rows are one tab stop (roving tabindex): ↓ ↑ Home End move between them, ↓ in the search field enters the list, and the number of matches is spoken after a search. Every sheet owns one history entry (`Drawer history`): the back swipe closes the top sheet only and the filters changed meanwhile stay in the URL (`FilterSheet` writes them with `replace`; a filter an app writes with `push` while a sheet is open is undone by one Back before the sheet closes, and closing by hand pops it all). A `CustomSelect` sheet has `history` on too, so on a phone Back closes it; a sheet whose open state is in the URL (`useDetailParam`) must not use it. A sheet must not be opened at a route that is left while it is open without being closed: its entry is then stepped over by Back. Form selects follow: below 640px every `CustomSelect` is the same `OptionSheet` (`sheet={false}` keeps the popover); from 640px up the popover. All options are rendered: a windowed list is a follow-up for lists above about 200 options. iPhone behaviour (keyboard, back swipe, touch) is unverified until tested on a device.
+- **Phone bottom sheets (`FilterSheet`, `OptionSheet`, 1.13.0+, #379).** On a phone the config button opens `FilterSheet`: a bottom sheet (`Drawer side="bottom"`, detents medium and large, no X, footer "Xoá lọc" · "Xem N kết quả") with one iOS row per filter group and the sort (the current value + a chevron; a switch is a toggle in its row). A row opens that group's `OptionSheet` on top: check rows (`CheckRow`: a radio for a `single` group, a checkbox for a `multi` one; the group's `kind` decides, there is no product default), footer "Bỏ chọn" · "Xong". A `single` pick closes the sheet; a `multi` pick keeps it open. Only above 5 options the sheet gets a search field (marks ignored, the match in bold) and "Gợi ý" (the options flagged `suggested`); a sheet with a search opens at large, except a list of more than 12 options (it always has a search): that one opens at medium and grows to large when its body scrolls (`Drawer onBodyScroll`); a short list stays at medium. The rows are one tab stop (roving tabindex): ↓ ↑ Home End move between them, ↓ in the search field enters the list, and the number of matches is spoken after a search. Every sheet owns one history entry (`Drawer history`): the back swipe closes the top sheet only and the filters changed meanwhile stay in the URL (`FilterSheet` writes them with `replace`; a filter an app writes with `push` while a sheet is open is undone by one Back before the sheet closes and Forward puts it back, and closing by hand pops it all). A `CustomSelect` sheet has `history` on too, so on a phone Back closes it; a sheet whose open state is in the URL (`useDetailParam`) must not use it. A sheet must not be opened at a route that is left while it is open without being closed: its entry is then stepped over by Back. Form selects follow: below 640px every `CustomSelect` is the same `OptionSheet` (`sheet={false}` keeps the popover); from 640px up the popover. All options are rendered: a windowed list is a follow-up for lists above about 200 options. iPhone behaviour (keyboard, back swipe, touch) is unverified until tested on a device.
 - **URL state (`useFilterParams`, `filterParams`, `urlState`).** `useFilterParams(specs, { prefix, legacy, sort })` supports `legacy` (rewritten once after hydration via `replaceState`, zero extra history entries), `patch(values, mode)` (change several filters in one history entry), and URL-backed `?sort=key.dir` (`sort`, `setSort`, `sortDef` shared by `FilterChipRow`, `PhoneFilterBar`, `FilterPanel` and `DataTable`, plus pure helpers `readSort`, `writeSort`, `parseSort`, `formatSort`, `SORT_PARAM`). Outside the hook, use `replaceFilters` and `writeSearch`. `DataTable` reports its searched + sorted rows via `onResultsChange` (alongside pure `sortRows` / `searchRows`) so a `DetailOverlay`'s ‹ › walks the table's exact order. In `FilterPanel`, `single` radio groups have an accessible name directly on `role="radiogroup"` and write with `"replace"` so arrowing adds no history entries; a `single` `FilterChip` with no options is disabled.
 
 ## 4f. Workspace pages
@@ -1071,7 +1072,8 @@ with a preview) is a `WorkspaceLayout`: a `bg-panel-3 rounded-panel` control pan
 scrolls inside) and the result on the right, side by side from **832px of the layout's own width** (panel + 16px gap + a
 result of at least 436px; a container query, not the window: the shell's menu, a `SubNav` or a narrow pane count;
 1.5.0+, before: from a 1024px window). Top of the panel: the tool's parts as a full-width `ToggleGroup`, then
-`WorkspaceHeader` (round back link named by where it goes, the tool name as the page `h1`, one muted line). Then
+`WorkspaceHeader` (round back link named by where it goes, the tool name as the page `h1`, an optional muted line only for data the screen shows nowhere else, such as a due date
+or owner). Then
 `WorkspaceSection`s (a `text-overline` label, a counter "3/8", a small text action); inside, cards of lines with a
 `Stepper`, a `DropZone`, a `HintTextarea`. The **main action** is pinned to the panel's bottom (one primary
 `fullWidth`, a secondary beside it at most). Narrower than that, the panel stacks above the result and its action stays at the
@@ -1583,7 +1585,8 @@ are the app's); the parts draw it and report `onSend` / `onStop` / `onRetry` / `
   status badge: pending / running / done / error / awaiting; opens to the input and output as JSON), `TaskList` (the
   plan: step marks + "2/5 bước"; the running step is `aria-current`), `ActionConfirmation` (human in the loop: every
   outward-facing, paid or irreversible action waits for Cho phép / Từ chối, and the outcome stays in the log; `danger`
-  for what cannot be undone), `Terminal` (command + streamed output, follows the end unless scrolled up, exit code),
+  for what cannot be undone; stricter than the two levels for a person's own actions (§14c): an agent's such action is
+  never left to its own risk judgment), `Terminal` (command + streamed output, follows the end unless scrolled up, exit code),
   `FileTree` (keyboard tree with A / M / D change marks), `Sources` + `Citation` (numbered links that match),
   `ContextMeter` (context window ring in the composer `toolbar`; amber from 80%, red from 95%). Details stay behind
   disclosures and are never live regions: only the answer is announced. Example to copy: the *Agent workspace* block (`semi add agent-run`).
@@ -1599,8 +1602,21 @@ are the app's); the parts draw it and report `onSend` / `onStop` / `onRetry` / `
 **Semantic Icon Guide** in `docs/ICONS.md`: every icon has an explicit purpose, do's & don'ts, and canonical action mapping
 (e.g. `trash` for delete, `close` for dialog dismiss, `refresh` for sync, `sliders` for process parameters, `user` for profile, `filter` for search filters).
 
-Round caps and joins. **Outline by default**, beside text, in lists and toolbars. **Filled** (`<Icon filled>`) for emphasis: status marks (also a grey status), the selected item, tab bars, swipe actions; a glyph without a filled twin stays
-outline. **The stroke follows the text beside it**: the role's own under a text size (TOKENS.md), 2 without one, thicker
+Round caps and joins. **Outline by default**, beside text, in lists and toolbars. **Filled** (`<Icon filled>`) for
+emphasis, and only where the glyph says a state (Apple's SF Symbols `.fill` practice). A name has a twin
+(`src/iconFilled.ts`, shown on `/icons/`) when it is one of:
+
+| Group | When to fill | Examples |
+|---|---|---|
+| Status | the mark of a state, also a grey one (a grey `Badge` with a category icon stays outline; `Alert` and a status tone always fill) | `check`, `alert`, `clock`, `block`, `packageCheck` |
+| Selection and toggle | on, chosen, active (off stays outline) | `heart`, `star`, `thumbsUp`, `thumbsDown`, `pin`, `bell`, `lock`, `filter`, `mic` |
+| Navigation destination | the selected tab or rail item | `home`, `grid`, `user`, `inbox`, `cart`, `settings` |
+| Swipe action | the glyph on the coloured surface | `trash`, `pin`, `mail` |
+| Media transport | playback controls | `play`, `pause`, `stop`, `skipForward` |
+
+Plain verbs and shapes (`plus`, `close`, `search`, `refresh`, chevrons, arrows, `more`, the editor set, brand marks) have
+none and stay outline; `filled` on them (or on an unknown name) draws the outline. A new twin is one original even-odd
+path in the 24 box, as large as the outline with its stroke, legible at 16px. **The stroke follows the text beside it**: the role's own under a text size (TOKENS.md), 2 without one, thicker
 beside semibold and bold text. Never write `strokeWidth` (`thick-stroke`). One size, one stroke and optical alignment in
 one list. Size by role (1.5.0+): `<Icon size="xs|sm|md|md-control|lg|xl">`
 (a tag or check · chevron, close, in-field, meta · beside `text-ui` · beside `text-control` · icon-only bar button, tab bar ·
@@ -1608,6 +1624,10 @@ empty state); an icon-only action in the content (a card's `⋯`, a message's co
 (TOKENS.md, "Icon sizes"). A `w-*` / `h-*` / `size-*` class or `strokeWidth` wins; `w-4 h-4` without either. No emoji or unicode pictograms (✕ ✓ ✗ ⚠) in UI
 text, toasts or buttons: use `<Icon name="close" />`, `check`, etc. An app-only icon (a product logo) lives in the app
 and is listed in `semi-lint.json` → `skip.inline-svg-path`.
+
+**Company logos** are not icons: `<Logo name="vcb" />` from `@semi/ui/logos` (banks, merchant brands, tech products;
+[`LOGOS.md`](LOGOS.md)). Find the id (`npx semi logos search`, MCP `semi_logo`), then `npx semi logos add <id…>`. Keep the
+name in text beside it; never draw, recolour or hotlink a logo, and a company outside the set is shown as text.
 
 ## 16. Shared building blocks (`@semi/ui`)
 
@@ -1956,6 +1976,8 @@ catches and what it must not:
   - **`icon-size`** (#248): unless the app set `"textSize": "legacy"` (1.6.0+), warns on a hand-written size (`w-*`, `h-*`, `size-*`, 12 to 28px, also in a `cn()`, a ternary or a template) in the `className` of Semi's `<Icon>` (imported from `@semi/ui`): `<Icon size>` takes the role. Always a warning. With `legacy` nothing is said: the role and the class draw the same. Not checked: a class constant, a lookup or a computed size, a size no role has (a 10px mark, a 32px illustration), `em`, `full` and variables, a brand mark (`name="shopee"`), an icon in a tile or a picture's placeholder of the app (a square of 28px and up, or one that fills its frame, that nobody presses), other icon libraries, an app's `<svg>`; `import * as` and a default import beside the names (`import S, { Icon }`); a variant that names its parent (`[.dark_&]:w-4`); an icon after an apostrophe or a URL's `//` in text on the same line, or after a backtick or a `/*` in JSX text (the string reader loses its place there).
   - **`control-size-mixed`** (#383, warning until 1.0, C-021): a `size="sm"` Button beside a field, select, segmented control or tabs of one bar; give the region one size (`data-control-size="small"` or `controlSize`, docs/TOKENS.md "Control size tiers"). Not said when `semi-lint.json` makes small the product default (`"controlSize": "small"`, or compact density). Not checked: the value of a computed `data-control-size={x}` / `controlSize={x}`, its region counts as small.
   - **`height-token`, `focus-style`, `motion-raw`** (#357, warnings until 1.0, C-021): a control you press with a raw `h-8…h-12` (not `h-control` / `h-field`), a `focus-visible:ring-*` focus instead of the one outline look, and `transition-all` or a raw `duration-*` / `ease-*` instead of the motion tokens. Allow an owner-approved exception per line with `// semi-lint-allow <rule>: <reason>` (rule = `height-token`, `focus-style` or `motion-raw`; e.g. a touch-first key or row: `// semi-lint-allow height-token: <reason>`).
+  - **`logo-hotlink`** (#420): warns on an image URL of a logo service (`logo.clearbit.com`, `api.vietqr.io/img/`, `vnlogos` on a package CDN): use `<Logo name>` (`docs/LOGOS.md`).
+  - **`filter-under-search`** (#401, a warning only): a file with a `SearchPill` and a `FilterChipRow` and no `StickyContextBar` leaves the filters stacked under the search on wide screens (§4e "Same row"). File level: a bar drawn by another file is not seen (allow it with a reason).
   - **`removed-token`:** warns on tokens, classes, CSS variables and style attributes removed in 1.0 (`bg-accent-subtle`, `border-accent-line`, `text-accent-fg`, `text-contrast`, `text-caption`, `text-label`, `text-title*`, `text-heading*`, `text-kpi`, `z-keypad`, `data-style`, `@semi/ui/styles.json`), naming the 1.0 replacement from `docs/MIGRATION-1.0.md`.
   - **`one-large-button` (#189):** warns on a second `<Button size="lg">` (or `SplitButton`) inside the same page header (`RouteHeader`, `AppHeader`, `WorkspaceHeader`, `MinimalHeader`, `ReaderHeader`, `PageHeader` or a `<header>`: its props such as `actions={…}` and its children). `lg` is the one call to action; give the other actions `md`. Mutually exclusive branches count once; `lg` outside a header is not checked.
   - **`heading-weight`:** warns on `font-semibold` / `font-bold` (≥ 600; a `text-lead` title is 600) on `<h1>`–`<h6>`, `PageTitle`, or heading/display utilities (`text-hero`, `text-title-xl`, `text-tab-xl`, `text-section`), and `font-medium`+ on big `TextTabs` (`text-tab-xl`, which Semi draws at 700). `text-overline` headings are exempt.
@@ -2029,7 +2051,10 @@ Every Semi component is documented the same way, for people and agents at once, 
 4. Check with `npx semi-lint`.
 
 The same pages are on the docs site (`/components/<id>/`, with live previews and a "Copy page" button that copies the
-markdown) and in `llms.txt` / `llms-full.txt`. `components.json` links each component to its page (`doc`).
+markdown) and in `llms.txt` / `llms-full.txt`. The site shows visuals first (#422): the title, one line of the
+description and the examples, then the text (description, when to use, import, API, accessibility, notes); the agent
+markdown keeps its own order, with the text before the examples. So give the first example of a `meta.json` the one
+that shows the component best. `components.json` links each component to its page (`doc`).
 
 ## For maintainers: how they are built
 
@@ -2074,7 +2099,7 @@ docs/components/README.md      the index
 1. The component in `src/` with typed props and TSDoc, exported from `src/index.ts`.
 2. `examples/<id>/meta.json` + at least one example (usually 2–4: the default, variants, states, a real composition).
    `when` and `instead` matter most: they are how an agent picks the right component.
-3. Mention it in `docs/DESIGN_SYSTEM.md` (§16 / §17), `CHANGELOG.md`.
+3. Mention it in `docs/DESIGN_SYSTEM.md` (§16 / §17), and add a `changelog.d/` fragment.
 4. `npm run build:manifest && npm run check`, then `npm run build:storybook && npm run test:ui` (every doc page is
    checked for contrast in both themes, axe and phone width).
 
@@ -2109,6 +2134,7 @@ the docs, which ship inside `@semi/ui` and so always match the installed version
 | What props does an export take? | `semi_props { name }` | `semi props <Component>` |
 | What exists, by group? | `semi_list { group? }` | `semi list [--group AI]` |
 | A whole page? | `semi_block { id? }` | `semi blocks`, `semi add <id> [--out path] [--force]` |
+| Which logo is this bank, merchant or product? | `semi_logo { query, kind?, limit? }` | `semi logos search <words>`, `semi logos add <id…>` |
 | How does this app's brand write, use colour, place its logo? | `semi_brand { topic? }` (`voice`, `color`, `logo`, `brief`, `tokens`; none = BRAND.md) | `semi brand [topic]` |
 
 **Search** takes plain words in Vietnamese or English ("bảng có sắp xếp và chọn dòng", "agent asks before sending
@@ -2178,7 +2204,7 @@ Mọi dự án web thuộc Semi (bao gồm `3D Noobs Studio`, `auton`, `iot`, `b
 1. **Một component duy nhất:** Sử dụng `<Icon name="..." />` hoặc `<IconTile name="..." tone="..." />` từ `@semi/ui`.
 2. **Không dùng inline SVG:** Không được copy `<svg><path ... /></svg>` vào file giao diện.
 3. **Không dùng Unicode Glyphs:** Không dùng `✓`, `✕`, `✗`, `⚠`, `☑`, `☒` — luôn dùng `check`, `close`, `alert`.
-4. **Chuẩn đồ hoạ:** ViewBox `0 0 24 24`, `stroke="currentColor"`, `fill="none"`. Mặc định là nét viền (outline); bản tô đặc (`filled`) để nhấn: trạng thái, mục đang chọn, thanh tab, hành động vuốt. Nét đi cùng độ đậm của chữ bên cạnh (token): 2 khi `data-text-size="legacy"`; dưới một cỡ chữ là 1.75 đến 2.4 tuỳ vai trò (`icon-xs` 2.4 · `icon-sm` 2.1 · `icon-md`, `icon-md-control` 2 · `icon-lg` 1.8 · `icon-xl` 1.75; `docs/TOKENS.md`, "Icon sizes"). Không tự đặt `strokeWidth` (`thick-stroke`).
+4. **Chuẩn đồ hoạ:** ViewBox `0 0 24 24`, `stroke="currentColor"`, `fill="none"`. Mặc định là nét viền (outline); bản tô đặc (`filled`) để nhấn, chỉ khi icon nói một trạng thái: trạng thái, lựa chọn / bật tắt, mục điều hướng đang chọn, hành động vuốt, điều khiển phát (bảng ở `DESIGN_SYSTEM.md` §15, danh sách ở trang `/icons/`). Icon không có bản tô đặc thì vẫn vẽ nét viền. Nét đi cùng độ đậm của chữ bên cạnh (token): 2 khi `data-text-size="legacy"`; dưới một cỡ chữ là 1.75 đến 2.4 tuỳ vai trò (`icon-xs` 2.4 · `icon-sm` 2.1 · `icon-md`, `icon-md-control` 2 · `icon-lg` 1.8 · `icon-xl` 1.75; `docs/TOKENS.md`, "Icon sizes"). Không tự đặt `strokeWidth` (`thick-stroke`).
 5. **Cỡ theo vai trò (1.5.0+):** `<Icon size="xs|sm|md|md-control|lg|xl">`, chọn theo chỗ đứng: trong tag, dấu chọn `xs` · mũi tên, nút đóng, trong ô nhập, meta `sm` · cạnh chữ `text-ui` `md` · cạnh chữ `text-control` `md-control` · nút chỉ có icon trên một thanh, thanh tab `lg` · trạng thái rỗng `xl`. Thao tác trong nội dung (⋯ của thẻ, nút copy của tin nhắn) là `md`. Không viết `w-* h-* size-*` lên icon: class đó thắng vai trò nên icon không còn theo chữ (`icon-size` cảnh báo trong app có `textSize`).
 6. **Dùng đúng ngữ nghĩa (Semantic consistency):** Mỗi icon được chỉ định rõ ràng cho một mục đích cụ thể. Không dùng sai ngữ cảnh (ví dụ: dùng `close` để xoá dữ liệu là vi phạm nghiêm trọng).
 
@@ -2721,6 +2747,67 @@ Hình học các icon Lucide-derived lấy từ [Lucide](https://lucide.dev) (IS
 
 ---
 
+<!-- docs/LOGOS.md -->
+
+# Logos
+
+1431 logos by id: Vietnamese banks (48), merchant brands (375, with construction, telecom, universities and more) and
+tech products (1008), from [vnlogos](https://github.com/RinNguyens/vnlogos). Gallery: the docs site's **Logos** page.
+
+## Use
+
+```bash
+npx semi logos search "circle k"        # the id, by name, statement spelling or id (--kind bank|brand|tech; MCP: semi_logo)
+npx semi logos add vcb momo circle-k    # copy the files into public/logos, then commit them
+```
+
+```tsx
+import { Logo } from "@semi/ui/logos";
+
+<Logo name="vcb" title="Vietcombank" />
+```
+
+- `name` is typed, like `Icon`: a wrong id fails the type check. A bank or merchant code from data goes through
+  `isLogoName(code)` first; show your own fallback (`Avatar`, the name) when it is not in the set.
+- A file that is not in `public/logos` shows the id's first two letters, and in development the console says which
+  command to run.
+- `semi logos add --used` copies the ids written as `<Logo name="…">` or `logoSrc("…")` in files that import
+  `@semi/ui/logos`. It cannot see ids that come from data: add those by name, or `--banks`, `--brands`, `--tech`, `--all`.
+  Run it from the app's folder (`--dir` for another place), and again after an update of `@semi/ui`.
+- Sizes `sm | md | lg | xl` are 24 / 32 / 40 / 48px high. A bank wordmark sits on a white plate 2.5 times as wide, in
+  both themes; the others are square. Tech logos with a version for dark grounds switch with the theme.
+- An app under a base path sets `NEXT_PUBLIC_SEMI_LOGOS=/base/logos`. `logoSrc(name)` gives the URL itself.
+- Data: `import logos from "@semi/ui/logos.json"` (id, kind, name, brand colour, statement spellings `aliases`,
+  category, website; banks also `accent` and the NAPAS `bin`). Banks have no statement spellings upstream, so a full
+  Vietnamese bank name ("Ngân hàng Quân đội") finds nothing: search the short name ("MB").
+
+## Cost
+
+An app that does not import `@semi/ui/logos` gets no logo code or file in its bundle. One that does gets the ids (about
+20 KB of JSON before compression) and only the files it copied. The installed package carries all files, 5.7 MB.
+
+## Trademarks
+
+Every logo is its owner's trademark and no licence to it is granted. Use it to identify that bank, merchant or
+product, unchanged, never as your own identity or to suggest a partnership. vnlogos' code and data are MIT. The
+notices that ship with the files are `logos/NOTICE.md` (with how an owner asks for removal) and vnlogos' `logos/TRADEMARKS.md`.
+
+## Re-sync (maintainers)
+
+```bash
+git clone https://github.com/RinNguyens/vnlogos <dir>
+node scripts/sync-logos.mjs <dir>      # needs cwebp (brew install webp)
+npm run build:manifest && npm run check
+```
+
+It rewrites `logos/` and `src/logos/names.ts`, records the commit in `logos/source.json`, resizes brand tiles to 128px
+WebP, keeps no letter-tile placeholders, one-colour (`-mono`) files, dishes or line icons, and drops ids in upstream `data/removed.json`. An id
+that disappears is a breaking change for apps that name it: check the diff of `names.ts` and note it in the CHANGELOG.
+To remove a logo here before upstream does, delete it upstream-side in your clone's `data/removed.json` and re-sync.
+
+
+---
+
 <!-- docs/BRANDS.md -->
 
 # Thương hiệu trên Semi (brand kit)
@@ -2785,7 +2872,7 @@ Mở thư mục đó bằng Claude Code (hoặc agent có plugin `ui-kit`).
 | Font | Geist (+ Montserrat Alternates cho hero, tab lớn) | Font giao diện bắt buộc; font hiển thị tuỳ chọn (không có thì dùng font giao diện). Chọn trong danh sách, hoặc tên một Google Font có tiếng Việt |
 | Giọng văn | Thân thiện · gọi "bạn" · không emoji | Agent soạn nháp 2 nên / 2 không nên và câu mẫu cho nút, lỗi, trạng thái trống để bạn sửa |
 
-Đã có `brand.json` (vd. copy từ trang Brand preview của docs bằng "Copy lệnh cho agent")? Dán vào `/semi-brand`: agent
+Đã có `brand.json` (vd. của một kit khác)? Dán vào `/semi-brand`: agent
 lấy mọi lựa chọn trong đó và chỉ hỏi phần còn thiếu.
 
 👉 *Bạn làm:* chọn. *Agent làm:* tạo repo kit (`package.json`, `brand.json`, workflow GitHub Pages), cài `@semi/ui`
@@ -3067,7 +3154,7 @@ tag mới): `brand.css` cũ đặt các biến mà 1.0 không còn đọc (`--se
 theo style).
 
 Con số duy nhất của cách sinh (`hoverStep`) nằm ở `brand/params.mjs`, giống nhau cho mọi thương hiệu. Người bảo trì Semi
-thử nó trên trang **Design Lab** của docs, kèm so sánh trên các brand mẫu, trước khi đổi ([LAB.md](LAB.md)); đổi nó là
+kiểm nó trên các brand mẫu (`semi-brand compare --params <file>`) trước khi đổi; đổi nó là
 thay đổi core: mọi kit đổi màu hover khi build lại.
 
 Chi tiết kỹ thuật: bộ sinh màu nằm ở `@semi/ui/brand` (`generateBrand`), lệnh trong kit là `semi-brand build | check`
@@ -3387,6 +3474,23 @@ local code. All T1–T9 replacements ship in `1.0.0`.
 | `semi-pending/BarActions.tsx`, `semi-pending/stickyBar.ts` | `StickyContextBar` pinning and `BarActions` | T8 (merged, in 1.0.0) |
 | globals tail: `.bar-actions`, `[data-page]` scroll rules, `.content-card [role="search"]` | `StickyContextBar` | T8 (merged, in 1.0.0) |
 | `app/semi-pending-motion.css`, `PageEnter` | motion tokens and `PageEnter` / `<Page enter>` | T9 (merged, in 1.0.0) |
+
+
+---
+
+<!-- docs/TOOL_APPS.md -->
+
+# Tool apps (extension)
+
+Layout for an editor around a canvas or 3D view. It builds on `DESIGN_SYSTEM.md` (§4b for the header) and never
+contradicts it; other apps do not need it.
+
+- Left `SidePanel` (320 px, collapses to a rail with the sidebar
+  icon), sections `p-3 sm:p-3.5 border-b border-divider`, labels `text-ui font-medium text-muted`, rarely used
+  options under a collapsed "Tuỳ chọn khác". Floating canvas controls come from `@semi/ui/styles` (`VIEWPORT_TOOLBAR`
+  top centre, `VIEWPORT_PILL` undo/redo bottom centre, `VIEWPORT_ROUND_BTN` bottom left, `VIEWPORT_BADGE` bottom
+  right). Phones: canvas on top, settings in a bottom sheet titled with the app name. No file open: a start screen
+  whose heading is the app's name and whose big tile is the app's icon in its tone.
 
 
 ---
@@ -3775,16 +3879,16 @@ Under `prefers-reduced-motion: reduce` every entrance is opacity only (no transl
 <!-- semi-design-system:start -->
 # Semi Design System — UI Rules
 
-Web UI here follows the **Semi Design System** (`@semi/ui`, repo `https://github.com/hoanghuynh296/semi-ui-kit`). `semi-lint` (also run after each edit) checks what it can; these rules are mostly what it cannot.
+Web UI follows the **Semi Design System** (`@semi/ui`, repo `https://github.com/hoanghuynh296/semi-ui-kit`). `semi-lint` (also run after each edit) checks what it can; these rules are mostly the rest.
 
 **Before any UI work load the `semi-ui` skill** (no plugin: `node_modules/@semi/ui/plugin/skills/semi-ui/SKILL.md`: shell, layouts, buttons, tabs, forms, recipes). Then ask Semi for each need: MCP `semi_search` → `semi_docs` → `semi_example` (`semi_block` for pages), or `npx semi search|docs|example`. Details: `node_modules/@semi/ui/docs/`.
 
 ## Compose
-- Import from `@semi/ui` and `@semi/ui/styles`: no local wrappers or look-alikes, other UI / icon kits, raw controls, inline `<svg>`.
+- Import from `@semi/ui` and `@semi/ui/styles`: no local wrappers or look-alikes, other UI / icon kits, raw controls, inline `<svg>`; a company's logo is `<Logo>`.
 - Every AI conversation is `AIChat`; agent work uses `Reasoning`, `ToolCall`, `TaskList`, `Terminal`, `Sources`. An outward-facing, paid or irreversible agent action waits for `ActionConfirmation`.
 
 ## Principles (they beat habit; judge each case from the project)
-- As little text as possible: an icon, image or chart where it says it (with an accessible name). A good screen is understood at a glance, with no explanation.
+- As little text as possible: an icon, image or chart where it says it (with an accessible name). A good screen is understood at a glance.
 - A list or table shows only what is needed to find, compare and act on a row; sensitive or unneeded data stays in the detail view (show presence, not the value).
 - A thing never blends into what it sits on, never repeats what is already visible, and never offers a control it does not need (no mark column without a selection).
 - One scroll; at most one sticky layer. Group by space and alignment before boxes and lines; truncate last.
@@ -6216,7 +6320,7 @@ at the right end.
 | `sort` | `SortDef` |  | Sort menu at the right end of the filter row. |
 | `selection` | `ListSelection` |  | Selection mode ("Chọn") and bulk actions replacing the right side at the same height (zero list shift). |
 | `label` | `string` |  | Accessible name of the chip group (default "Bộ lọc"; with `inline` in effect, the filter's label). |
-| `inline` | `boolean` | `false` | Show every option of the page's one filter on the row, one tap each, instead of a chip with a popover. It takes effect when `filters` holds exactly one `multi` or `single` filter with at most 10 options and there is no `leading`: a single filter with a `clearValue` option and up to 5 others is a SegmentedControl, else one toggle chip per option. The `clearValue` option is not counted, also when it is a default view rather than "All" (up to 6 segments or 11 chips then). With more options, more filters, another kind or `leading` views the row is as without it; while the options are still empty (loading) the row holds its height and shows none. Leave it off where the labels are too long for one row. While in effect, keep the row on phones (no `max-sm:hidden`, no PhoneFilterBar): it scrolls sideways; below 640px `sort`, "Chọn" and `trailing` are hidden (the sort goes to SearchPill `config`), and so is "Xoá lọc" beside a SegmentedControl ("All" does it). A `selection` is then entered by ticking a row (keep the rows' checkboxes shown), and its bar takes the place of the choices on the same line. |
+| `inline` | `boolean` | `false` | Show every option of the page's one filter on the row, one tap each, instead of a chip with a popover. It takes effect when `filters` holds exactly one `multi` or `single` filter with at most 10 options and there is no `leading`: a single filter with a `clearValue` option and up to 5 others is a SegmentedControl, else one toggle chip per option. The `clearValue` option is not counted, also when it is a default view rather than "All" (up to 6 segments or 11 chips then). With more options, more filters, another kind or `leading` views the row is as without it; while the options are still empty (loading) the row holds its height and shows none; there is no loading or error state, so when a load failed or came back empty, pass `inline={false}` (the usual chip, disabled for a single filter) or leave the row out, else its place stays blank. Leave it off where the labels are too long for one row. While in effect, keep the row on phones (no `max-sm:hidden`, no PhoneFilterBar): it scrolls sideways; below 640px `sort`, "Chọn" and `trailing` are hidden (the sort goes to SearchPill `config`), and so is "Xoá lọc" beside a SegmentedControl ("All" does it). A `selection` is then entered by ticking a row (keep the rows' checkboxes shown), and its bar takes the place of the choices on the same line. |
 | `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
 | `className` | `string` |  |  |
 
@@ -6254,7 +6358,7 @@ field sits above it: ↑/↓ walk the field and the boxes; Escape clears the que
 
 ## Notes
 
-- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden` (except a row with `inline` in effect, which stays: see the next note). A search alone stays full width. Test: `tests/same-row.spec.ts`.
+- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height while the slot's content fits the reserve. Longer labels (a bulk action such as "Mark as shipped", long sort names) can make the content wider than the reserve just above a threshold: the slot then takes its own row, nothing is cut and the chips keep at least 10rem. It is CSS only, so a change of content needs no recompute. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden` (except a row with `inline` in effect, which stays: see the next note). A search alone stays full width. Test: `tests/same-row.spec.ts`.
 - **One filter, few options (#385).** A screen with a search and exactly one filter with at most 10 options (the “All” state not counted) shows them all on the row: `inline`. One of up to 5 (a `single` filter with `clearValue`) is a SegmentedControl, one of 6 to 10 a single-select chip row, a `multi` filter toggle chips; URL state, “Xoá lọc” and the same-row layout stay as for any filter. A count is the trigger but fit has the last word: wide screens must show the set in one row (it never wraps); on phones the row scrolls sideways with its edge fade, and below 640px `sort`, “Chọn”, `trailing` and the “Xoá lọc” beside a segmented control are hidden. The phone page renders that one row (no PhoneFilterBar): the sort in SearchPill `config` (a sort-only OptionSheet); a `selection` starts by ticking a row (keep the rows’ checkboxes shown) and its bar takes the choices’ place on the same line. Labels too long for that, more than 10 options, two or more filters, or page views beside the filter: leave `inline` off (a chip with its popover; on phones the config button's sheet).
 - One line, never wrapping rows of chips (C-032 L3); more than one row → this row.
 - A single filter has one value in the URL (?f.box=sales) and none while its clearValue is in effect: selected is [] then (not an active filter, “Xoá lọc” resets it), so read it as selected[0] ?? clearValue. Without clearValue nothing is checked until a value is picked.
@@ -7835,7 +7939,7 @@ openDetail during the debounce sends the pending text first, so the query stays 
 
 ## Notes
 
-- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden`. A search alone stays full width. Test: `tests/same-row.spec.ts`.
+- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height while the slot's content fits the reserve. Longer labels (a bulk action such as "Mark as shipped", long sort names) can make the content wider than the reserve just above a threshold: the slot then takes its own row, nothing is cut and the chips keep at least 10rem. It is CSS only, so a change of content needs no recompute. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden` (except a `FilterChipRow inline`, which stays). A search alone stays full width. Test: `tests/same-row.spec.ts`.
 - `config` is the phone's one filters-and-sort button (below 640px; the panel has no search field, the pill is the search): its badge counts the filter groups with a selection, plus 1 when the sort is not the default. From 640px the page shows FilterChipRow instead.
 - `actions` takes `<BarActions />`: outside the pill at its right, only while the bar is stuck and the field has no focus. One action is a round button, several are one round `•••` menu; the primary is first and icon-only on phones unless its `showLabel` is set (where the icon alone is unclear, could be mistaken or several look alike).
 - Controlled: keep the query in the URL (?q=) so a reload or a shared link keeps it; the field shows a value changed from outside (Back, Xoá lọc).
@@ -10055,7 +10159,7 @@ matching part of the label. At least 44px high.
 
 ## Notes
 
-- More than 5 options: the search field and "Gợi ý" (the options with suggested: true, listed again at the top while the search is empty). 5 or fewer: check rows only. With a search the sheet opens at large; a list of more than 12 options opens at medium and grows to large when scrolled; a short list stays at medium. All options are rendered: above about 200, a windowed list is a follow-up.
+- More than 5 options: the search field and "Gợi ý" (the options with suggested: true, listed again at the top while the search is empty). 5 or fewer: check rows only. With a search the sheet opens at large; a list of more than 12 options opens at medium and grows to large when scrolled; a short list stays at medium. All options are rendered: above about 200, a windowed list is a follow-up. The height is chosen when the sheet opens: one opened while its options still load stays at medium when they arrive (on purpose, so it never jumps under the finger; a long list still grows to large on scroll).
 - Owner to confirm: what "suggestions" are. The kit only shows what the app flags (suggested: true); it never ranks.
 - single: onChange gets [value], or [] for the clearValue; the sheet closes. Without a clearValue "Bỏ chọn" gives []; pass clearable={false} when a value is always needed (a sort, a form select).
 
@@ -13806,7 +13910,7 @@ Pin behaviour (#150):
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` * | `React.ReactNode` |  | The search (SearchPill), then the filters slot: FilterChipRow, or for a page with one filter of few options its choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row when the bar has room for a 16rem search and the width reserved for the slot: 30rem for a FilterChipRow (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); wider content counts as it is. The reserve does not depend on selection mode or the labels, so they do not change the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. Below 1024px they stack (the pill has `config`, the filters slot is `max-sm:hidden`, except a `FilterChipRow inline`). The list sits 16px under the bar. |
+| `children` * | `React.ReactNode` |  | The search (SearchPill), then the filters slot: FilterChipRow, or for a page with one filter of few options its choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row when the bar has room for a 16rem search and the width reserved for the slot: 30rem for a FilterChipRow (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); wider content counts as it is. The reserve does not depend on selection mode or the labels, so they do not change the bar's height while the slot's content fits the reserve. In a narrower bar the filters drop to their own row and the search fills the first. Below 1024px they stack (the pill has `config`, the filters slot is `max-sm:hidden`, except a `FilterChipRow inline`). The list sits 16px under the bar. |
 | `label` | `string` |  | Accessible name of the region ("Tìm và lọc khách hàng"); leave it out when the bar holds only a search. |
 | `pin` | `boolean` | `true` | Enable the sticky position, focus-pin and `data-stuck` / `data-searching` state (default `true`). |
 | `className` | `string` |  |  |
@@ -13834,10 +13938,10 @@ One action (and no `menu`) is its own round button; more than one are all in a s
 
 ## Notes
 
-- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden`. A search alone stays full width. Test: `tests/same-row.spec.ts`.
+- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height while the slot's content fits the reserve. Longer labels (a bulk action such as "Mark as shipped", long sort names) can make the content wider than the reserve just above a threshold: the slot then takes its own row, nothing is cut and the chips keep at least 10rem. It is CSS only, so a change of content needs no recompute. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden` (except a `FilterChipRow inline`, which stays). A search alone stays full width. Test: `tests/same-row.spec.ts`.
 - One per page, right under the page heading: PageTitle with `actions` (the page's one `inverse` or `primary` action + `•••` / RefreshButton) or TextTabs. Pass `<BarActions actions={…} menu={…} />` in SearchPill's `actions` prop so the page actions appear at the right of the pill, outside it, when the title row scrolls out of view: one action is a round button, several are one round `•••` menu (primary first). On phones give SearchPill `config` (one round filters-and-sort button in the pill that opens FilterSheet, badge = filter groups with a selection + 1 when the sort is not the default) instead of a PhoneFilterBar row.
 - 1.0 list pages have no result-count row: the list sits 16px under the filter row, and `sort` + `selection` ("Chọn", managed with `useListSelection`) live on FilterChipRow / PhoneFilterBar.
-- Desktop and iPad show FilterChipRow (max-sm:hidden), phones SearchPill `config` + FilterSheet: same filters, same state. Only a page with views or selection shows PhoneFilterBar (md:hidden) instead, its FilterChipRow then max-md:hidden.
+- Desktop and iPad show FilterChipRow (max-sm:hidden), phones SearchPill `config` + FilterSheet: same filters, same state. With FilterChipRow `inline` (one short filter) the row stays on phones too (no max-sm:hidden). Only a page with views or selection shows PhoneFilterBar (md:hidden) instead, its FilterChipRow then max-md:hidden.
 - The page's views (Đang mở · Đã đóng · Tất cả) are `SegmentedControl` in FilterChipRow `leading` on md+ and PhoneFilterBar `typeItems` (radio items) on phones: same state, usually a plain param (?view=) written with useFilterParams().setParams. The default view may be other than “all”; leave it out of the URL.
 - Phone chrome: at most 2 rows (search + PhoneFilterBar), under 25% of the viewport (P1); with SearchPill `config` the bar is one row.
 - Under a sticky RouteHeader in the document scroller, the frame sets `--semi-bar-top` (the header's height: 56px, 60 from lg, so `style={{ "--semi-bar-top": "var(--bar)" }}` with `className="[--bar:3.5rem] lg:[--bar:3.75rem]"`) in its style attribute, and the bar sticks under the header (1.5.0+). Nothing set: at the top. Not needed in AppShell.
@@ -14618,7 +14722,7 @@ Back + tool name (+ one meta line) at the top of the workspace panel; `tabs` (a 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` * | `React.ReactNode` |  | The tool or record name ("YC-014 Tiêu đen cho Seoul Spice"). The page's h1 by default. |
-| `description` | `React.ReactNode` |  | One muted line under the title (due date, owner). |
+| `description` | `React.ReactNode` |  | One muted line under the title, only for data the screen shows nowhere else (due date, owner). |
 | `backHref` | `string` |  | Where the round back button goes (a `next/link`). |
 | `onBack` | `() => void` |  | Back without a URL (closes the tool); ignored when `backHref` is set. |
 | `backLabel` | `string` |  | Accessible name of the back button: where it goes ("Về Mua hàng"). Default "Quay lại". |
@@ -15068,7 +15172,7 @@ themes. `tone="overlay"` is the only filled one, on media.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `tone` | `SemanticTone \| "overlay"` | `"gray"` | Status tone: a coloured icon + neutral text, no fill or border. `"gray"` (default) is a neutral category label: muted text, no icon unless given. `"overlay"`: only for text on an image or video (grey at 55% + 12px backdrop blur, strong text); never on a page or card surface. |
-| `icon` | `IconName` |  | Icon from the Semi registry; replaces the tone's default icon. |
+| `icon` | `IconName` |  | Icon from the Semi registry; replaces the tone's default icon. Filled on a status tone; on `"gray"` only a status mark is. |
 | `dot` | `boolean` |  |  |
 | `children` * | `React.ReactNode` |  |  |
 | `className` | `string` | `""` |  |
@@ -16230,7 +16334,7 @@ export default function IconRoles() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `name` * | `IconName` |  |  |
-| `filled` | `boolean` | `false` | Draw the filled glyph (status marks) when the name has one; else the outline. |
+| `filled` | `boolean` | `false` | Draw the filled twin (status, selection, tab bar, swipe action) when the name has one; else the outline. |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| 'md-control'` |  | Its role: `xs` in a tag or a check · `sm` chevron, close, in-field, meta · `md` beside `text-ui` (nav, button, menu) · `md-control` beside `text-control` · `lg` icon-only bar button, tab bar · `xl` empty state. The size follows the text size of the app (12 / 14 / 16 / 16 / 20 / 24px without one). A `w-* h-*` or `size-*` class wins. Without `size` and `className` the icon is 16px. |
 | `className` | `string` |  |  |
 | `strokeWidth` | `number` |  | In the 24 box. Default: 1.75, or the role's own under a text size. |
@@ -16316,7 +16420,6 @@ export default function ItemLocked() {
           title="Bài 1"
           description="Làm quen với màu sắc và tương phản"
           meta={<Badge size="sm">Đã học</Badge>}
-          aria-label="Bài 1, đã học: Làm quen với màu sắc và tương phản"
           onClick={() => setOpened("Bài 1")}
         />
         <Item icon="block" title="Bài 2" description="Bố cục trang" aria-disabled disabledReason="Làm xong bài tập của Bài 1 để mở." onClick={() => setOpened("Bài 2")} />
@@ -16325,7 +16428,6 @@ export default function ItemLocked() {
           title="Bài 3"
           description="Chữ"
           meta={<Badge size="sm">Gói Pro</Badge>}
-          aria-label="Bài 3: Chữ"
           aria-disabled
           disabledReason="Có trong gói Pro."
           href="#lesson-3"
@@ -16501,6 +16603,107 @@ export default function KpiCardRow() {
 - hint becomes the card's title (tooltip); the figure uses tabular-nums.
 
 <!-- GENERATED by scripts/build-docs.mjs from examples/kpi-card/ and the types in src/ -->
+
+
+---
+
+<!-- docs/components/logo.md -->
+
+# Logo
+
+Logos of Vietnamese banks, merchant brands and tech products (1431, from vnlogos), by id like Icon. The files are not in the JS bundle: copy the ones the app shows into public/logos with `npx semi logos add <id…>`. Each logo is its owner's trademark: identification only.
+
+## When to use
+
+- Showing which bank, merchant, e-wallet or tech product a row, card, transaction or choice is: find the id with `npx semi logos search <words>` (MCP semi_logo), never guess it (Vietcombank is `vcb`).
+- Then run `npx semi logos add <id…>` in the app (or `--used` for the ids written in the code, `--banks` when the bank comes from data), and commit public/logos.
+
+## Use something else when
+
+| Need | Use |
+|---|---|
+| A company that is not in the set | its name as text, or Avatar with initials; never draw a logo, inline one as <svg> or hotlink a logo service |
+| A semantic UI icon (card, bank, wallet) | Icon |
+| This product's own logo | the brand kit's files (semi brand logo) |
+
+## Import
+
+```tsx
+import { Logo, LOGO_NAMES, isLogoName, logoSrc } from "@semi/ui/logos";
+```
+
+## Examples
+
+### Banks, brands and tech
+
+```tsx
+import { Logo } from "@semi/ui/logos";
+
+export default function LogoBasic() {
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Logo name="vcb" title="Vietcombank" />
+      <Logo name="tcb" title="Techcombank" />
+      <Logo name="momo" title="MoMo" />
+      <Logo name="highlands" title="Highlands Coffee" />
+      <Logo name="react" title="React" />
+      <Logo name="github" size="lg" title="GitHub" />
+    </div>
+  );
+}
+```
+
+### Beside a transaction
+
+The name stays in text; an id from data is checked first.
+
+```tsx
+import { Avatar } from "@semi/ui";
+import { Logo, isLogoName } from "@semi/ui/logos";
+
+const ROWS = [
+  { code: "circle-k", name: "Circle K", amount: "45.000 ₫" },
+  { code: "gs25", name: "GS25", amount: "32.000 ₫" },
+  { code: "local-shop", name: "Tạp hoá Cô Ba", amount: "18.000 ₫" },
+];
+
+export default function LogoTransactions() {
+  return (
+    <ul className="w-full max-w-sm divide-y divide-divider">
+      {ROWS.map((r) => (
+        <li key={r.code} className="flex items-center gap-3 py-2">
+          {isLogoName(r.code) ? <Logo name={r.code} /> : <Avatar name={r.name} />}
+          <span className="min-w-0 flex-1 truncate text-ui text-strong">{r.name}</span>
+          <span className="text-ui text-body tabular-nums">{r.amount}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+## API
+
+### Logo
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `name` * | `LogoName` |  | The logo's id (`vcb`, `momo`, `react`): find it with `npx semi logos search <words>`. |
+| `size` | `'sm' \| 'md' \| 'lg' \| 'xl'` | `"md"` | Height 24 / 32 / 40 / 48px. A bank wordmark is 2.5 times as wide, the others are square. |
+| `title` | `string` |  | The accessible name. Pass it when no text beside the logo names the owner; else the logo is decorative. |
+| `className` | `string` |  |  |
+
+## Accessibility
+
+- Decorative by default: keep the name in text beside it. A logo alone needs title.
+
+## Notes
+
+- Never recolour, crop or combine a logo, and never use one to suggest a partnership (node_modules/@semi/ui/logos/NOTICE.md).
+- An app served under a base path sets NEXT_PUBLIC_SEMI_LOGOS=/base/logos.
+- A bank code from your data: check it with isLogoName(code) before passing it as name. Names, colours, statement spellings and NAPAS BINs: import from "@semi/ui/logos.json".
+
+<!-- GENERATED by scripts/build-docs.mjs from examples/logo/ and the types in src/ -->
 
 
 ---

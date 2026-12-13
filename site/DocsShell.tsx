@@ -29,8 +29,6 @@ const PAGE_KEYWORDS: Record<string, string[]> = {
   components: ["component", "tất cả", "gallery", "all", "danh sách"],
   foundations: ["foundations", "tokens", "surfaces", "bề mặt", "typography", "thang chữ", "shape", "hình khối", "màu"],
   icons: ["icons", "icon", "svg", "biểu tượng", "catalog", "registry", "lucide"],
-  brand: ["brand", "thương hiệu", "preview", "kit"],
-  lab: ["lab", "design lab", "thử nghiệm", "tune"],
 };
 
 /** Menu sections of every component doc, by group (hrefs with a trailing slash: static export + GitHub Pages). */

@@ -67,6 +67,18 @@ test("mouse: each region takes its tier, sm and lg are fixed, a small row with a
   await page.close();
 });
 
+test("mini and pill buttons are 24px and the table head 36px under every density (#406)", async ({ browser }) => {
+  const page = await open(browser, 1280);
+  for (const attrs of [{}, { "data-density": "compact" }, { "data-density": "airy" }] as Record<string, string>[]) {
+    await html(page, attrs);
+    const mini = await page.getByTestId("mini").locator("button").evaluateAll((els) => els.map((e) => [e.getBoundingClientRect().width, e.getBoundingClientRect().height].map(Math.round)));
+    expect(mini.map((m) => m[1]), JSON.stringify(attrs)).toEqual([24, 24, 24]);
+    expect(mini[2][0], JSON.stringify(attrs)).toBe(24); // the icon-only one is square
+    expect(await height(page, '[data-testid="table-small"] thead th'), JSON.stringify(attrs)).toBe(36);
+  }
+  await page.close();
+});
+
 for (const attrs of [{}, { "data-density": "compact" }, { "data-control-size": "small" }] as Record<string, string>[])
   test(`popups and dialogs stay regular, from a small region and under ${JSON.stringify(attrs)}`, async ({ browser }) => {
     const page = await open(browser, 1280);

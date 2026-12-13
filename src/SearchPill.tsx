@@ -36,7 +36,7 @@ export interface BarAction {
   /**
    * Keep the label next to the icon when the action is the only one of the bar. Only where the icon alone is unclear,
    * could be mistaken for another or several buttons look alike; default: icon only (the label is the accessible name
-   * and the tooltip).
+   * and the tooltip). The button is at most 24rem wide: a longer label is cut with an ellipsis (the tooltip has it all).
    */
   showLabel?: boolean;
   disabled?: boolean;
@@ -81,8 +81,8 @@ export function BarActions({
       {one ? (
         <Tooltip content={one.label}>
           {one.showLabel ? (
-            <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} icon={one.icon} className="!h-11 px-4" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect}>
-              {one.label}
+            <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} icon={one.icon} className="!h-11 px-4 max-w-[24rem]" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect}>
+              <span className="min-w-0 truncate semi-marks">{one.label}</span>
             </Button>
           ) : (
             <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} iconOnly icon={one.icon} className="!size-11 [&>svg]:icon-unset-5" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect} />
@@ -95,7 +95,7 @@ export function BarActions({
           trigger={
             <Tooltip content={overflowLabel}>
               <Button size="md" shape="round" variant="surface" className="!size-11 !p-0" aria-label={overflowLabel}>
-                <Icon name="more" filled size="lg" className="icon-unset-6" />
+                <Icon name="more" size="lg" className="icon-unset-6" />
               </Button>
             </Tooltip>
           }
@@ -141,7 +141,7 @@ export function StickyContextBar({
    * choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row when the
    * bar has room for a 16rem search and the width reserved for the slot: 30rem for a FilterChipRow (748px inside the bar),
    * 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); wider content counts as
-   * it is. The reserve does not depend on selection mode or the labels, so they do not change the bar's height. In a
+   * it is. The reserve does not depend on selection mode or the labels, so they do not change the bar's height while the slot's content fits the reserve. In a
    * narrower bar the filters drop to their own row and the search fills the first. Below 1024px they stack (the pill has
    * `config`, the filters slot is `max-sm:hidden`, except a `FilterChipRow inline`). The list sits 16px under the bar.
    */

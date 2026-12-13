@@ -83,7 +83,7 @@ For EXTENSION, a compliant local snippet built on `@semi/ui/styles`.
 - [ ] styles/*.ts
 - [ ] src/*.tsx + export in src/index.ts + Storybook (`app/components`)
 - [ ] lint/semi-lint.mjs (+ sync plugin/skills/semi-check/scripts/vendor/)
-- [ ] docs: DESIGN_SYSTEM.md, QUICK_REF.md, DECISIONS.md, CHANGELOG.md
+- [ ] docs: DESIGN_SYSTEM.md, QUICK_REF.md, DECISIONS.md, a changelog.d/ fragment
 - [ ] `npm run check` + `npm run build:storybook`
 - Target release: vX.Y.Z
 ```

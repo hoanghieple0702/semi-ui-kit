@@ -14,7 +14,10 @@ Every Semi component is documented the same way, for people and agents at once, 
 4. Check with `npx semi-lint`.
 
 The same pages are on the docs site (`/components/<id>/`, with live previews and a "Copy page" button that copies the
-markdown) and in `llms.txt` / `llms-full.txt`. `components.json` links each component to its page (`doc`).
+markdown) and in `llms.txt` / `llms-full.txt`. The site shows visuals first (#422): the title, one line of the
+description and the examples, then the text (description, when to use, import, API, accessibility, notes); the agent
+markdown keeps its own order, with the text before the examples. So give the first example of a `meta.json` the one
+that shows the component best. `components.json` links each component to its page (`doc`).
 
 ## For maintainers: how they are built
 
@@ -59,7 +62,7 @@ docs/components/README.md      the index
 1. The component in `src/` with typed props and TSDoc, exported from `src/index.ts`.
 2. `examples/<id>/meta.json` + at least one example (usually 2–4: the default, variants, states, a real composition).
    `when` and `instead` matter most: they are how an agent picks the right component.
-3. Mention it in `docs/DESIGN_SYSTEM.md` (§16 / §17), `CHANGELOG.md`.
+3. Mention it in `docs/DESIGN_SYSTEM.md` (§16 / §17), and add a `changelog.d/` fragment.
 4. `npm run build:manifest && npm run check`, then `npm run build:storybook && npm run test:ui` (every doc page is
    checked for contrast in both themes, axe and phone width).
 

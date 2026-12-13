@@ -353,6 +353,8 @@ export const WARN = [
   ["height-token", "A control's height is a token: h-control or h-field (a field), which follow the region's size tier (28 / 34 / 40), 44 on touch through --semi-touch-target; sm 28, pill 24 and lg 40 stay the size classes. Not a raw h-8 / h-9 / h-10 / h-12 on a button, field or row you press (icon tiles and avatars are not controls)."],
   // Control size tiers (#383): warning first, error in 1.0 (C-021).
   ["control-size-mixed", "A bar has one control size (data-control-size=\"small|regular|large\" on the region, or controlSize on DataTable / FilterChipRow / Drawer / SegmentedControl / PillTabs): a size=\"sm\" Button beside a regular field, select, segmented control or tabs gives two heights in one bar. A product whose default is small (\"density\": \"compact\" or \"controlSize\": \"small\" in semi-lint.json) has nothing mixed."],
+  // Search and filters on one row (#380, #401): a warning, never an error.
+  ["filter-under-search", "A SearchPill and a FilterChipRow outside a StickyContextBar stay stacked on wide screens too: make them the children of <StickyContextBar> (the search first), which puts them on one row from 1024px."],
   ["focus-style", "One focus look: focus-visible:outline-2 outline-offset-2 outline-focus outline-solid (FOCUS_RING; inset on a scroll container or a row clipped by overflow). Not a focus-visible:ring-*, ring-offset-* or a focus colour of your own."],
   ["motion-raw", "Motion comes from the tokens: transition-hover / --motion-hover / --motion-slide. Not transition-all, and not a raw duration-* or ease-* on a control or surface."],
   ["raw-pill-button", "A round icon button is <Button iconOnly shape=\"round\" icon aria-label> from @semi/ui (it keeps the focus ring, the title and the hit area), not a hand-made rounded-full button with a tint / field fill."],
@@ -389,6 +391,7 @@ export const WARN = [
   ["text-chrome-pressed", "This app has a text size (dense unless \"textSize\" in semi-lint.json says otherwise; \"legacy\" turns this off), where text-chrome is the meta size (13 on touch): chrome you press (a nav item, a toolbar button, a tab, a segment, a chip) is text-control (1.5.0+, 15); a row, a menu item or a button with a sentence is content, text-ui. A pressed count or time (tabular-nums) stays text-chrome."],
   // Icon sizes (#248): stays a warning, also in a major release.
   ["icon-size", "This app has a text size (dense unless \"textSize\" in semi-lint.json says otherwise; \"legacy\" turns this off): an icon is sized by its role, so it follows the text beside it (1.5.0+, docs/TOKENS.md Icon sizes). Replace the w-* / h-* / size-* class by <Icon size>: xs in a tag or a check · sm chevron, close, in-field, meta · md beside text-ui (nav, button, menu) · md-control beside text-control · lg alone in a bar's button, tab bar (an icon-only action in the content is md) · xl empty state. A hand-written size on purpose: // semi-lint-allow icon-size: <reason>."],
+  ["logo-hotlink", "A company's logo is not hotlinked from a logo service: <Logo name> from @semi/ui/logos (find it with `npx semi logos search`, copy its file with `npx semi logos add`, docs/LOGOS.md)."],
 ];
 /** Hard rules that read a whole JSX tag: [id, message]. */
 export const TAG_HARD = [["card-hover-actions-touch", "<CardActions> needs a label (\"Thao tác với <tên>\"): on a touch screen the ⋯ is the only control, and the label is its name."]];
@@ -405,6 +408,8 @@ const KIND_LABEL = /(?<![\p{L}])(?:e-?mail|điện thoại|sđt|phone|website|ur
 const lineOf = (src, index) => src.slice(0, index).split("\n").length;
 
 /** Warnings [rule, line, message?] of the form kit, #94 patterns, and 1.0 rules for one source file. */
+const LOGO_HOTLINK = /logo\.clearbit\.com\/|api\.vietqr\.io\/img\/|(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/vnlogos\b/g;
+
 export function warnHits(src, { css = false } = {}) {
   const rows = src.split(/\r?\n/);
   const code = rows.map((r) => (isComment(r) ? "" : r)).join("\n"); // same line numbers, comments blank
@@ -413,6 +418,8 @@ export function warnHits(src, { css = false } = {}) {
   // form-no-guard: a page form (not a modal's or a popover's) without useUnsavedGuard
   const form = /<FormActions\b|<form\b/.exec(code);
   if (form && /<(?:Field|Input|Textarea)\b/.test(code) && !/\buseUnsavedGuard\b/.test(code) && !/<(?:Modal|Drawer|Popover)\b|placement=["']modal["']/.test(code)) out.push(["form-no-guard", lineOf(code, form.index)]);
+  // logo-hotlink: only URLs that serve logo images, so it cannot misfire on a link to a site
+  for (const m of code.matchAll(LOGO_HOTLINK)) out.push(["logo-hotlink", lineOf(code, m.index)]);
   // action-order: the primary before Huỷ in one row
   for (const m of code.matchAll(ACTION_ORDER)) out.push(["action-order", lineOf(code, m.index)]);
   // local-toast: a toast library, an import of an app-level toast module, or an exported wrapper around Semi's toast
@@ -696,6 +703,9 @@ export function patternHits(code) {
       if (found) push("control-size-mixed", starts[i]);
     }
   }
+  // filter-under-search (#401): file level, so a bar in another file is not seen; skipped when the file has one.
+  const chipRow = code.search(/<FilterChipRow\b/);
+  if (chipRow >= 0 && /<SearchPill\b/.test(code) && !/<StickyContextBar\b/.test(code)) push("filter-under-search", chipRow);
   // focus-style (#357): one focus look (FOCUS_RING), not a ring: a focus ring + offset, a ring-focus halo.
   for (const m of code.matchAll(/(?<![\w-])(?:[\w[\]:()-]+:)?(?:focus|focus-visible|focus-within):(?:ring-(?:\d|inset|offset-\w+|focus)(?![\w-]))/g)) push("focus-style", m.index);
   // motion-raw (#357): transition-all, and a raw duration-* / ease-* instead of the --motion-* tokens.

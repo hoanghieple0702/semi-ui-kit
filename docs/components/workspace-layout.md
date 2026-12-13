@@ -296,7 +296,7 @@ Back + tool name (+ one meta line) at the top of the workspace panel; `tabs` (a 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` * | `React.ReactNode` |  | The tool or record name ("YC-014 Tiêu đen cho Seoul Spice"). The page's h1 by default. |
-| `description` | `React.ReactNode` |  | One muted line under the title (due date, owner). |
+| `description` | `React.ReactNode` |  | One muted line under the title, only for data the screen shows nowhere else (due date, owner). |
 | `backHref` | `string` |  | Where the round back button goes (a `next/link`). |
 | `onBack` | `() => void` |  | Back without a URL (closes the tool); ignored when `backHref` is set. |
 | `backLabel` | `string` |  | Accessible name of the back button: where it goes ("Về Mua hàng"). Default "Quay lại". |

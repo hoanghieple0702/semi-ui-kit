@@ -65,8 +65,14 @@ jobs:
       - name: Run verification checks
         run: npm run check
 
+      # #404: the words live in a repository secret only, so only this step sees them (no secret on a fork's PR).
+      - name: Forbidden words (public repo)
+        env:
+          SEMI_FORBIDDEN_WORDS: ${{ secrets.SEMI_FORBIDDEN_WORDS }}
+        run: npm run check:secrets
+
       - name: Build Next.js Static Storybook
-        run: npx next build
+        run: npm run build:storybook
 
       - name: "Prerender regression build (#82: bare ToastHost in a root layout, dynamic route)"
         run: npm run build:prerender-test

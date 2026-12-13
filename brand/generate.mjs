@@ -8,7 +8,7 @@
 // colour on it (white, near-black or black: the first that reaches 4.5:1, unless brand.json names one that does) and a
 // hover that keeps it. Nothing else: surfaces, text, lines, focus and status colours are Semi's own, the same for every
 // brand (tokens/tokens.json), and the brand colour is only for the main buttons and a few attention marks. No
-// dependencies; the docs site's brand preview runs the same code in the browser. The one number lives in ./params.mjs.
+// dependencies. The one number lives in ./params.mjs.
 import { PARAMS, mergeParams } from "./params.mjs";
 import { contrast, hexToOklch, isHex, oklchToHex } from "./color.mjs";
 // Shipped in the package (package.json files): the same AA decision as the token build (the New tag's text).
@@ -322,13 +322,11 @@ const block = (selectors, vars, pad = "") => `${pad}${selectors.join(`,\n${pad}`
 /**
  * The brand's CSS: imported after @semi/ui/tokens.css. The fills are the same in both themes, set on every theme scope
  * Semi uses (:root, [data-theme], .dark, .light), so they win over Semi's defaults (later at equal specificity, also over
- * its prefers-color-scheme block). runtime: for a page that is already built (the docs site's brand preview): also the
- * font variables next/font would set (`loadedFonts` lists the variables the page already defines).
+ * its prefers-color-scheme block).
  * @param {any} t
  * @param {string} version
- * @param {{ runtime?: boolean, loadedFonts?: string[] }} [options]
  */
-export function brandCss(t, version, { runtime = false, loadedFonts = [] } = {}) {
+export function brandCss(t, version) {
   const family = (role) => {
     const f = t.fonts.find((x) => x.roles.includes(role));
     return f ? `var(${f.variable}), "${f.family}"` : null;
@@ -346,7 +344,6 @@ export function brandCss(t, version, { runtime = false, loadedFonts = [] } = {})
     ...(t.newTag ? [["--semi-new-tag-text-dark", t.newTag.dark], ["--semi-new-tag-text-light", t.newTag.light]] : []),
   ]) + "\n";
   const fontVars = [["--font-sans-family", family("sans")], ["--font-display-family", family("display")]].filter(([, v]) => v);
-  if (runtime) for (const f of t.fonts) if (!loadedFonts.includes(f.variable)) fontVars.push([f.variable, `"${f.family}"`]);
   css += `/* Fonts${family("display") ? "" : " (no fonts.display: titles use the UI sans)"} */\n` + block([":root"], fontVars);
   return css;
 }

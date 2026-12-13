@@ -24,18 +24,30 @@ const FRAME_HEIGHT = "h-[560px]";
  * (`preview: "none"`: AppShell, a root layout, a route file) is previewed in an iframe of `frameHref`, a full-screen
  * route of the site that renders it alone; without `frameHref` (a site with no such route) it is shown as code.
  */
-export function ExampleBlock({ example, id, frameHref }: { example: DocExample; id: string; frameHref?: string }) {
+export function ExampleBlock({
+  example,
+  id,
+  frameHref,
+  previewFirst = false,
+}: {
+  example: DocExample;
+  id: string;
+  frameHref?: string;
+  /** The description goes under the preview, so that the preview starts as high as it can (a page's first example). */
+  previewFirst?: boolean;
+}) {
   const fullScreen = example.preview === "none";
   const codeOnly = fullScreen && !frameHref;
   const [view, setView] = useState<"preview" | "code">(codeOnly ? "code" : "preview");
   const { Component } = example;
+  const description = example.description && <p className="text-ui text-muted max-w-2xl">{example.description}</p>;
   return (
     <section id={`${id}-${example.file}`} className="space-y-2 scroll-mt-6" data-example={`${id}/${example.file}`}>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div className="min-w-0 space-y-0.5">
           {/* h2, not h3: a preview may hold a page h1 (PageTitle), and the next example title must not skip a level */}
           <h2 className="text-lead font-semibold text-strong">{example.title}</h2>
-          {example.description && <p className="text-ui text-muted max-w-2xl">{example.description}</p>}
+          {!previewFirst && description}
         </div>
         {!codeOnly && (
           <div className="flex flex-wrap items-center gap-3">
@@ -76,6 +88,7 @@ export function ExampleBlock({ example, id, frameHref }: { example: DocExample; 
           </RecordCrumbContext.Provider>
         </div>
       )}
+      {previewFirst && description}
     </section>
   );
 }

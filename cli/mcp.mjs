@@ -2,6 +2,7 @@
 // ui-kit plugin runs for the agent. Tools answer from the installed @semi/ui, like the CLI.
 import { createInterface } from "node:readline";
 import * as core from "./core.mjs";
+import { logoLine, searchLogos } from "./logos.mjs";
 
 const text = (t) => ({ content: [{ type: "text", text: t }] });
 const json = (v) => text(JSON.stringify(v, null, 2));
@@ -62,6 +63,15 @@ const TOOLS = [
       if (!id) return json(core.blocks().map((b) => ({ id: b.id, title: b.title, description: b.description })));
       const b = core.blocks().find((x) => x.id === id);
       return b ? text(core.examples(b.id)[0].code) : missing(id);
+    },
+  },
+  {
+    name: "semi_logo",
+    description: "Find the logo of a Vietnamese bank, a merchant brand or a tech product in Semi's logo set, by name, id or statement spelling. Returns the id for <Logo name> from @semi/ui/logos, with brand colour and bank BIN. Call it before showing any company's logo: never draw one or hotlink one.",
+    inputSchema: { type: "object", properties: { query: { type: "string" }, kind: { type: "string", enum: ["bank", "brand", "tech"] }, limit: { type: "number" } }, required: ["query"] },
+    run: ({ query, kind, limit }) => {
+      const res = searchLogos(query, { kind, limit: limit ?? 10 });
+      return text(res.length ? `${res.map(logoLine).join("\n")}\n\nimport { Logo } from "@semi/ui/logos"; <Logo name="${res[0].id}" />\nThen run: npx semi logos add <id…> (copies the files into public/logos).` : `No logo matches "${query}". Show the name as text; do not draw or hotlink a logo.`);
     },
   },
   {

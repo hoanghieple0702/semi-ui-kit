@@ -812,9 +812,12 @@ for (const size of ["", "standard"])
           expect.soft(box.lands, `${name}: a tap near each edge of its box lands on it`).toBe(true);
         }
       }
-      const rows = await page.locator('[data-example="breadcrumb/collapsed"] [data-density-view] nav').evaluate((nav) =>
-        new Set([...nav.querySelectorAll(":is(a, button)")].map((n) => { const r = n.getBoundingClientRect(); return Math.round((r.y + r.height / 2) / 8); })).size);
-      expect(rows, "breadcrumb rows").toBe(1);
+      // one row: every item's centre is within half an item of the others (rounding into buckets split 0.8px apart)
+      const spread = await page.locator('[data-example="breadcrumb/collapsed"] [data-density-view] nav').evaluate((nav) => {
+        const mids = [...nav.querySelectorAll(":is(a, button)")].map((n) => { const r = n.getBoundingClientRect(); return r.y + r.height / 2; });
+        return Math.max(...mids) - Math.min(...mids);
+      });
+      expect(spread, "breadcrumb rows: px between item centres").toBeLessThan(12);
       await page.close();
     });
 

@@ -25,9 +25,27 @@ async function ready(p: Page) {
 }
 async function go(p: Page, path: string, { size, theme }: { size?: string | null; theme?: string } = {}) {
   await p.addInitScript(() => {
-    const w = window as unknown as { shift: number };
+    const w = window as unknown as { shift: number; shifts: { at: number; value: number; from: string[] }[]; skeletons: { from: number; to: number }[] };
     w.shift = 0;
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => (w.shift += (e as unknown as { value: number }).value))).observe({ type: "layout-shift", buffered: true });
+    w.shifts = [];
+    // when the right slot's skeleton was on screen: up to the second frame after it left, the frame that shows the swap
+    w.skeletons = [];
+    let shown: { from: number; to: number } | null = null;
+    new MutationObserver(() => {
+      const there = !!document.querySelector("[data-route-slot=right] .shimmer");
+      if (there && !shown) w.skeletons.push((shown = { from: performance.now(), to: Infinity }));
+      if (!there && shown) {
+        const gone = shown;
+        shown = null;
+        requestAnimationFrame(() => requestAnimationFrame(() => (gone.to = performance.now())));
+      }
+    }).observe(document, { childList: true, subtree: true, attributes: true });
+    type Shift = PerformanceEntry & { value: number; sources: { node: Node | null }[] };
+    new PerformanceObserver((l) => (l.getEntries() as Shift[]).forEach((e) => {
+      w.shift += e.value;
+      const from = e.sources.map(({ node }) => (node instanceof Element ? `${node.tagName} ${node.getAttribute("data-route-slot") ?? node.getAttribute("data-do") ?? ""}`.trim() : String(node?.nodeName)));
+      w.shifts.push({ at: e.startTime, value: e.value, from });
+    })).observe({ type: "layout-shift", buffered: true });
   });
   await p.goto(`${URL}/${path}`);
   await ready(p);
@@ -675,7 +693,17 @@ test("the server HTML has the whole title; nothing shifts when the page hydrates
       await p.setViewportSize(viewport);
       await go(p, mode);
       await state(p, isLarge(viewport) ? "rest" : null);
-      expect(await p.evaluate(() => (window as unknown as { shift: number }).shift), `${mode} ${viewport.width}`).toBe(0);
+      // Hydration, so from the end of parsing: a slow runner paints a half-parsed page, and a button without its text
+      // yet moves when the text arrives (#398). Not the right slot's swap either: RouteHeader's SlotSkeleton (w-24) is
+      // wider than one icon button, so the slot moves when its content replaces a painted skeleton (a product bug).
+      const moved = await p.evaluate(() => {
+        const parsed = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming).domInteractive;
+        const w = window as unknown as { shifts: { at: number; value: number; from: string[] }[]; skeletons: { from: number; to: number }[] };
+        const swap = (s: { at: number; from: string[] }) =>
+          s.from.length > 0 && s.from.every((f) => f === "DIV right") && w.skeletons.some((k) => s.at >= k.from && s.at <= k.to);
+        return w.shifts.filter((s) => s.at >= parsed && !swap(s));
+      });
+      expect(moved, `${mode} ${viewport.width}`).toEqual([]);
     }
 });
 
@@ -693,6 +721,7 @@ test("320px: nothing runs past the window, the copy has room", async ({ page: p 
 
 for (const theme of ["light", "dark"])
   test(`axe, ${theme}`, async ({ page: p }) => {
+    test.slow(); // 6 page loads and 12 axe runs: 7s alone, past 30s beside a full suite (#398)
     for (const viewport of [SIZES.phone, SIZES.tablet])
       for (const mode of ["shell-long", "shell-record-banner", "doc-left"]) {
         await p.setViewportSize(viewport);

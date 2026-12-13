@@ -20,7 +20,9 @@
     "./package.json": "./package.json",
     "./components.json": "./components.json",
     "./site": "./site/index.ts",
-    "./examples/list.json": "./examples/list.generated.json"
+    "./examples/list.json": "./examples/list.generated.json",
+    "./logos": "./src/logos/index.ts",
+    "./logos.json": "./logos/logos.json"
   },
   "bin": {
     "semi-lint": "lint/semi-lint.mjs",
@@ -31,6 +33,7 @@
     "src",
     "styles",
     "tokens",
+    "logos",
     "lint",
     "cli",
     "brand",
@@ -56,7 +59,6 @@
   ],
   "scripts": {
     "build:tokens": "node scripts/build-tokens.mjs",
-    "lab:apply": "node scripts/lab-apply.mjs",
     "check:tokens": "node scripts/build-tokens.mjs --check",
     "sync:vendor": "node scripts/sync-vendor.mjs",
     "check:vendor": "node scripts/sync-vendor.mjs --check",
@@ -67,13 +69,14 @@
     "test": "node --test lint/test/*.test.mjs",
     "test:ui": "playwright test",
     "check:workflows": "node scripts/check-workflows.mjs",
+    "check:secrets": "node scripts/scan-secrets.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "node lint/semi-lint.mjs",
-    "check": "npm run check:tokens && npm run check:vendor && npm run check:version && npm run check:manifest && npm run check:workflows && npm run typecheck && npm run lint && npm test",
-    "build:storybook": "next build",
+    "check": "npm run check:tokens && npm run check:vendor && npm run check:version && npm run check:manifest && npm run check:workflows && npm run check:secrets && npm run typecheck && npm run lint && npm test",
+    "build:storybook": "node cli/semi.mjs logos add --all --dir public/logos && next build",
     "build:prerender-test": "next build tests/prerender-app",
     "build:brand-book": "node scripts/build-brand-book.mjs",
-    "dev": "next dev"
+    "dev": "node cli/semi.mjs logos add --all --dir public/logos && next dev"
   },
   "peerDependencies": {
     "next": ">=16",

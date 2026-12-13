@@ -55,6 +55,10 @@ Full rules: `node_modules/@semi/ui/docs/DESIGN_SYSTEM.md` (§0 first).
   `children` (closed until the parent is chosen, optional grey icon, no colour or count; when
   `useAppShell().submenuVisible` is false, add a page picker). A detail page names its record with
   `useRecordCrumb(label)`; never draw a breadcrumb of your own at the top.
+- **A company's logo** (a bank, a merchant, an e-wallet, a tech product): look it up first (`semi_logo`, or
+  `npx semi logos search <words>`), use `<Logo name>` from `@semi/ui/logos`, then `npx semi logos add <id…>` (`--banks`
+  when the bank comes from data) and commit `public/logos`. Not in the set: the name as text or `Avatar`
+  (`docs/LOGOS.md`).
 - **Which button** (`DESIGN_SYSTEM.md` §9): `subtle` (default) for ordinary actions, `surface` for toolbar actions,
   `inverse` for a card's or a list title row's main action (`size="xs" shape="round"` for the pill), `outline` beside
   it, `ghost` for icon buttons, `primary` / `secondary` (the brand fills; `secondary` is the primary when the brand has
@@ -113,12 +117,10 @@ Full rules: `node_modules/@semi/ui/docs/DESIGN_SYSTEM.md` (§0 first).
 A new screen, a layout change or a multi-step flow starts as a **draft**: an unlinked route (`app/(draft)/<name>/page.tsx`,
 not in the nav) built from Semi components with typed mock fixtures next to it (`fixtures.ts`), and `?state=` to switch
 between its states (`?state=empty`, `loading`, `error`, `many`). Check it at 375px and 1280px in both themes (your own
-verification), then review it **live**: run the draft on your worktree's own dev server (offset port) and keep it up while
-the owner reviews. If the screen needs a login, give a fictional seeded account, never a real or production one. End your
-report with the buttons **[Gửi ảnh]** / **[Duyệt]**: screenshots go to the owner only when they ask ([Gửi ảnh]; a local URL does not open away from the Mac, so then screenshots are the default). Build the
-real page only after they approve ([Duyệt]). Then delete the draft route and its fixtures; nothing outside the draft
-imports them. Small changes to an existing screen skip the draft. The owner may also skip the draft phase for a task
-(**[Bỏ qua nháp]**); then the brief has no draft phase and this step does not apply: build the real page directly.
+verification), then review it **live**: run the draft on a dev server and keep it up while the owner reviews. If the
+screen needs a login, give a fictional seeded account, never a real or production one. Build the real page only after
+they approve. Then delete the draft route and its fixtures; nothing outside the draft imports them. Small changes to an
+existing screen skip the draft, and the owner may skip it for a task: then build the real page directly.
 
 ## Page recipes
 
@@ -138,8 +140,8 @@ sample data. Every page has its loading (`loading.tsx` → `PageSkeleton` of its
 | **Empty state** | `EmptyState` `first-use` (one sentence, the action that fills the page; hide the title row's main action while it shows) or `no-results` (with "Xoá lọc") · `GuidedEmptyState` when the first use needs steps | compact, at most 40% of the screen |
 
 **Boring defaults** (do these without being asked): a status is a `<Badge tone>` from one status → tone mapping for the
-whole app (never a tone picked per screen); numbers, money and dates formatted in one app helper (`Intl` with `vi-VN`);
-create and edit in a `Modal` for a few fields, a page for a long form; copy in the brand's voice, in Vietnamese.
+whole app (never a tone picked per screen); numbers, money and dates formatted in one app helper (`Intl` with the product's locale, default `vi-VN`);
+create and edit in a `Modal` for a few fields, a page for a long form; copy in the brand's voice and the product's language (default Vietnamese).
 
 **Final check** for every page you built: screenshot it at 375 and 1280, in dark and light. Is the first record visible
 without scrolling? Is there one `h1`? Is there at most one filled brand button? Does every colour mean something?
