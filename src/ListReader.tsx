@@ -209,6 +209,8 @@ const SPLIT = {
  * Back button), so the reader never drops below 360px (#188).
  * Under a `StickyContextBar` (a scrolling page) the layout stays in the page's one scroller: the list flows in it and,
  * side by side, the reader sticks under the bar and scrolls on its own, so the bar sticks natively and is held at the pin on an upward scroll.
+ * The panel sticks the moment the bar sticks and always ends at the bottom of the view, before and after (its room is a scroll-driven
+ * animation from where it sits to the bottom of the view).
  */
 export function ListReaderLayout({
   list,

@@ -320,6 +320,30 @@ html[data-shell-screen] body {
     padding-inline: var(--spacing-group);
   }
 }
+/* The bottom fade of a scroller (src/scrollFade.ts, the one gradient exception): the scroller's own ::after, a sticky box of
+   no net height at the end of its content, painted --semi-fade-h tall over the bottom of the view in the surface it sits
+   on (--semi-fade-bg). An overlay, so it neither moves with the content nor adds a node to the parent; inside the
+   scroller it takes the scroller's z-index, stacking and radius (a fixed popover or sheet works as a page region).
+   --semi-fade-gap takes back the flex / grid row gap before the box, --semi-fade-inset ends it above a pinned footer, --semi-fade-x /
+   --semi-fade-w leave a reader panel beside a list its own fade. Under reduced motion nothing changes: it is no motion. */
+[data-scroll-fade]::after {
+  content: "";
+  display: block;
+  position: sticky;
+  grid-column: 1 / -1;
+  flex: none;
+  z-index: 1;
+  box-sizing: border-box;
+  bottom: calc(var(--semi-fade-inset, 0px) - var(--semi-fade-pad, 0px));
+  width: var(--semi-fade-w, 100%);
+  height: var(--semi-fade-h, 0px);
+  margin-block: calc(-1 * (var(--semi-fade-h, 0px) + var(--semi-fade-gap, 0px))) 0;
+  margin-inline-start: var(--semi-fade-x, 0px);
+  margin-inline-end: 0;
+  justify-self: start;
+  background: linear-gradient(to bottom, transparent, var(--semi-fade-bg, var(--semi-panel)));
+  pointer-events: none;
+}
 /* StickyContextBar (#150, SPEC §6): one scroller, the content card. The bar is position: sticky in it, so the content
    keeps moving under it in one continuous scroll (wheel, trackpad, touch), and a DataTable's header sticks below it
    (--semi-sticky-head, set on the scroller). An upward mouse-wheel scroll is held at the pin by src/stickyBar.ts; the
@@ -347,12 +371,28 @@ html[data-shell-screen] body {
 [data-sticky-host] [data-list-reader] [data-reader-pane] > :is([data-reader-header], .sticky) {
   top: var(--semi-sticky-head, 0px);
 }
+/* The room a reader panel has, as a scroll-driven animation (no JS per frame): from where the panel sits in the page
+   (--sticky-top0, its top at scroll 0) down to the bottom of the view, growing until the bar sticks (--sticky-dist of
+   scroll, set by src/stickyBar.ts), then flush under the bar (--sticky-top1). Sticks the moment the bar sticks (--sticky-gap
+   is the gap the list keeps under the bar) and always ends at the bottom of the view: the page's bottom padding
+   (--sticky-tail) is taken back by the margin, so the end of the list never pushes the panel up. Browsers without
+   scroll-driven animations get the same value from JS (--sticky-room). */
+@keyframes semi-reader-room {
+  from { max-height: calc(var(--sticky-view, 100dvh) - var(--sticky-top0, 0px)); }
+  to { max-height: calc(var(--sticky-view, 100dvh) - var(--sticky-top1, 0px)); }
+}
 @container reader-layout (min-width: 41.5rem) {
   [data-sticky-host] [data-list-reader][data-list-width="sm"] [data-reader-pane] {
     position: sticky;
-    top: calc(var(--semi-sticky-head, 0px) + var(--spacing-group));
+    top: calc(var(--semi-sticky-head, 0px) + var(--sticky-gap, 0px));
     align-self: start;
-    max-height: calc(var(--sticky-view, 100dvh) - var(--semi-sticky-head, 0px) - 2 * var(--spacing-group));
+    max-height: var(--sticky-room, calc(var(--sticky-view, 100dvh) - var(--semi-sticky-head, 0px) - var(--sticky-gap, 0px)));
+    @supports (animation-timeline: scroll()) {
+      animation: semi-reader-room linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0px var(--sticky-dist, 0px);
+    }
+    margin-bottom: calc(-1 * var(--sticky-tail, 0px));
     overflow-y: auto;
   }
   [data-sticky-host] [data-list-reader][data-list-width="sm"] [data-reader-pane] > :is([data-reader-header], .sticky) {
@@ -362,9 +402,15 @@ html[data-shell-screen] body {
 @container reader-layout (min-width: 45.5rem) {
   [data-sticky-host] [data-list-reader][data-list-width="md"] [data-reader-pane] {
     position: sticky;
-    top: calc(var(--semi-sticky-head, 0px) + var(--spacing-group));
+    top: calc(var(--semi-sticky-head, 0px) + var(--sticky-gap, 0px));
     align-self: start;
-    max-height: calc(var(--sticky-view, 100dvh) - var(--semi-sticky-head, 0px) - 2 * var(--spacing-group));
+    max-height: var(--sticky-room, calc(var(--sticky-view, 100dvh) - var(--semi-sticky-head, 0px) - var(--sticky-gap, 0px)));
+    @supports (animation-timeline: scroll()) {
+      animation: semi-reader-room linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0px var(--sticky-dist, 0px);
+    }
+    margin-bottom: calc(-1 * var(--sticky-tail, 0px));
     overflow-y: auto;
   }
   [data-sticky-host] [data-list-reader][data-list-width="md"] [data-reader-pane] > :is([data-reader-header], .sticky) {
@@ -374,9 +420,15 @@ html[data-shell-screen] body {
 @container reader-layout (min-width: 48.5rem) {
   [data-sticky-host] [data-list-reader][data-list-width="lg"] [data-reader-pane] {
     position: sticky;
-    top: calc(var(--semi-sticky-head, 0px) + var(--spacing-group));
+    top: calc(var(--semi-sticky-head, 0px) + var(--sticky-gap, 0px));
     align-self: start;
-    max-height: calc(var(--sticky-view, 100dvh) - var(--semi-sticky-head, 0px) - 2 * var(--spacing-group));
+    max-height: var(--sticky-room, calc(var(--sticky-view, 100dvh) - var(--semi-sticky-head, 0px) - var(--sticky-gap, 0px)));
+    @supports (animation-timeline: scroll()) {
+      animation: semi-reader-room linear both;
+      animation-timeline: scroll(nearest block);
+      animation-range: 0px var(--sticky-dist, 0px);
+    }
+    margin-bottom: calc(-1 * var(--sticky-tail, 0px));
     overflow-y: auto;
   }
   [data-sticky-host] [data-list-reader][data-list-width="lg"] [data-reader-pane] > :is([data-reader-header], .sticky) {

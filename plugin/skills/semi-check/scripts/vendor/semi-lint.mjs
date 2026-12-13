@@ -110,7 +110,6 @@ export const SCROLL_EDGE_LINES = [
  * (the one gradient exception) and the fixed 700 of the big TextTabs. File, rule and the line's own text must all match.
  */
 const SEMI_OWN = [
-  ["src/scrollFade.ts", "gradient", /next\.set\(node, `linear-gradient\(to bottom, var\(--color-strong\) /],
   ["src/scrollCue.tsx", "gradient", /const mask = `linear-gradient\(to right, /],
   ["src/TextTabs.tsx", "font-weight", /font-display text-tab-xl font-bold /],
 ];
