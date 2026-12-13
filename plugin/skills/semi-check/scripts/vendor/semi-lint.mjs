@@ -337,6 +337,7 @@ const DECORATIVE_TONES = 3;
 
 /** Warnings of the form kit (§9b): [id, message]. They print, never fail, and stay out of the baseline until a major release. */
 export const WARN = [
+  ["logo-hotlink", "A company's logo is not hotlinked from a logo service: <Logo name> from @semi/ui/logos (find it with `npx semi logos search`, copy its file with `npx semi logos add`, docs/LOGOS.md)."],
   ["form-no-guard", "A form on a page loses typed work when the page is left: call useUnsavedGuard(dirty) (@semi/ui) and keep <FormActions> at the end of the form. A form in a Modal or Drawer is exempt."],
   ["action-order", "Huỷ comes before Lưu / Tạo: right-aligned, ghost Huỷ then the primary, with a destructive action alone on the left. Use <FormActions>."],
   ["toast-for-validation", "A field problem is told under the field (<Field error>), with an Alert summary above FormActions for several, not in a toast that disappears. A toast is for the result of an action."],
@@ -405,6 +406,8 @@ const KIND_LABEL = /(?<![\p{L}])(?:e-?mail|điện thoại|sđt|phone|website|ur
 const lineOf = (src, index) => src.slice(0, index).split("\n").length;
 
 /** Warnings [rule, line, message?] of the form kit, #94 patterns, and 1.0 rules for one source file. */
+const LOGO_HOTLINK = /logo\.clearbit\.com\/|api\.vietqr\.io\/img\/|(?:cdn\.jsdelivr\.net\/npm|unpkg\.com)\/vnlogos\b/g;
+
 export function warnHits(src, { css = false } = {}) {
   const rows = src.split(/\r?\n/);
   const code = rows.map((r) => (isComment(r) ? "" : r)).join("\n"); // same line numbers, comments blank
@@ -413,6 +416,8 @@ export function warnHits(src, { css = false } = {}) {
   // form-no-guard: a page form (not a modal's or a popover's) without useUnsavedGuard
   const form = /<FormActions\b|<form\b/.exec(code);
   if (form && /<(?:Field|Input|Textarea)\b/.test(code) && !/\buseUnsavedGuard\b/.test(code) && !/<(?:Modal|Drawer|Popover)\b|placement=["']modal["']/.test(code)) out.push(["form-no-guard", lineOf(code, form.index)]);
+  // logo-hotlink: only URLs that serve logo images, so it cannot misfire on a link to a site
+  for (const m of code.matchAll(LOGO_HOTLINK)) out.push(["logo-hotlink", lineOf(code, m.index)]);
   // action-order: the primary before Huỷ in one row
   for (const m of code.matchAll(ACTION_ORDER)) out.push(["action-order", lineOf(code, m.index)]);
   // local-toast: a toast library, an import of an app-level toast module, or an exported wrapper around Semi's toast

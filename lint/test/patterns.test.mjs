@@ -244,6 +244,13 @@ test("motion-raw: transition-all and a raw duration-* / ease-* warn; transition-
     assert.deepEqual(rules(code), [], code);
 });
 
+test("logo-hotlink: a logo service's image URL warns; a link to the site and <Logo> do not (#420)", () => {
+  for (const code of [`const A = "https://logo.clearbit.com/momo.vn";`, `<img src="https://api.vietqr.io/img/VCB.png" alt="" />;`, `const A = "https://cdn.jsdelivr.net/npm/vnlogos@0.8.0/logos/banks/vcb.svg";`])
+    assert.deepEqual(rules(code), ["logo-hotlink"], code);
+  for (const code of [`const A = "https://vnlogos.com/logo/vcb/";`, `const A = "https://img.vietqr.io/image/970436-1-compact.png";`, `<Logo name="vcb" />;`])
+    assert.deepEqual(rules(code), [], code);
+});
+
 test("height-token, focus-style, motion-raw are registered as warnings (Apple consistency, #357)", () => {
   for (const id of ["height-token", "focus-style", "motion-raw"]) assert.ok(WARN.some(([w]) => w === id), id);
 });
