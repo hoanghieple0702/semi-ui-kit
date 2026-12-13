@@ -8,7 +8,8 @@ import React, { useCallback, useContext, useEffect, useMemo, useRef, useState, u
 import { Button } from "./Button";
 import { BAR_ICON } from "./barIcon";
 import { Icon, type IconName } from "./Icon";
-import { useScrollCue } from "./scrollCue";
+import { cueInset, useScrollCue } from "./scrollCue";
+import { SegmentedControl } from "./SegmentedControl";
 import { Popover } from "./Popover";
 import { Menu, type MenuItem } from "./Overlay";
 import { useSemiLocale } from "./locale";
@@ -108,6 +109,70 @@ const SEARCH_WIDTH = 320;
 const SEARCH_PANEL = "p-0 flex flex-col overflow-hidden w-80 sm:w-96 max-w-[calc(100vw-16px)]";
 const CHIP_ON = "bg-inverted text-on-inverted hover:bg-inverted-hover";
 const CHIP_OFF = "bg-subtle-button text-body hover:text-strong hover:bg-tint-hover";
+// `inline` (#385): the most options shown in full, and the most shown as a segmented control ("All" not counted)
+const INLINE_MAX = 10;
+const SEGMENT_MAX = 5;
+
+/** The one filter whose options `inline` shows in full, or nothing: the row then has its usual chips. */
+function inlineFilter(filters: FilterDef[]): FilterDef | undefined {
+  const def = filters.length === 1 ? filters[0] : undefined;
+  if (!def || def.kind === "switch" || def.kind === "action") return undefined;
+  const count = (def.options ?? []).filter((o) => o.value !== def.clearValue).length;
+  return count > 0 && count <= INLINE_MAX ? def : undefined;
+}
+
+/**
+ * Every option of one filter on the row: a single filter with an "All" option (`clearValue`) and at most five others is a
+ * SegmentedControl (arrows move, Enter / Space pick: one history entry per pick); else one toggle chip per option.
+ */
+function InlineOptions({ def, onChange }: { def: FilterDef; onChange: (selected: string[]) => void }) {
+  const options = def.options ?? [];
+  const single = def.kind === "single";
+  const current = def.selected[0] ?? def.clearValue;
+  const hasAll = options.some((o) => o.value === def.clearValue);
+  if (single && hasAll && options.length - 1 <= SEGMENT_MAX) {
+    return (
+      <SegmentedControl
+        label={def.label}
+        activation="manual"
+        value={current as string}
+        onChange={(v) => onChange(v === def.clearValue ? [] : [v])}
+        options={options.map((o) => ({
+          key: o.value,
+          count: o.count,
+          label: o.icon ? (
+            <span className="inline-flex items-center gap-1.5">
+              <Icon name={o.icon} size="md" className="icon-unset-3.5" />
+              {o.label}
+            </span>
+          ) : (
+            o.label
+          ),
+        }))}
+      />
+    );
+  }
+  return options.map((o) => {
+    const on = single ? o.value === current : def.selected.includes(o.value);
+    return (
+      <button
+        key={o.value}
+        type="button"
+        aria-pressed={on}
+        className={cn(CHIP, on ? CHIP_ON : CHIP_OFF)}
+        onClick={() => {
+          // one of N: the "All" option clears; without one, a second press on the chosen chip clears
+          if (single) onChange(o.value === def.clearValue || (on && !def.clearValue) ? [] : [o.value]);
+          else onChange(on ? def.selected.filter((s) => s !== o.value) : [...def.selected, o.value]);
+        }}
+      >
+        {o.icon && <Icon name={o.icon} size="md" className="icon-unset-3.5 shrink-0" />}
+        <span className="semi-marks">{o.label}</span>
+        {o.count !== undefined && <span className="tabular-nums font-normal">{o.count}</span>}
+      </button>
+    );
+  });
+}
 
 /**
  * One filter facet as a chip. A `multi` filter opens a popover of checkboxes (aria-expanded on the chip); a `switch`
@@ -344,6 +409,7 @@ export function FilterChipRow({
   sort,
   selection,
   label,
+  inline = false,
   className,
 }: {
   filters: FilterDef[];
@@ -361,8 +427,18 @@ export function FilterChipRow({
   sort?: SortDef;
   /** Selection mode ("Chọn") and bulk actions replacing the right side at the same height (zero list shift). */
   selection?: ListSelection;
-  /** Accessible name of the chip group (default "Bộ lọc"). */
+  /** Accessible name of the chip group (default "Bộ lọc"; with `inline` in effect, the filter's label). */
   label?: string;
+  /**
+   * Show every option of the page's one filter on the row, one tap each, instead of a chip with a popover. It takes effect
+   * when `filters` holds exactly one `multi` or `single` filter with at most 10 options ("All", the `clearValue`, not
+   * counted): a single filter with "All" and up to 5 others is a SegmentedControl, else one toggle chip per option. With
+   * more options, more filters or another kind the row is as without it. Leave it off where the labels are too long for
+   * one row, or the page has page views too. While in effect, keep the row on phones (no `max-sm:hidden`): it scrolls
+   * sideways, and below 640px `sort`, "Chọn" and `trailing` are hidden (the sort goes to SearchPill `config`).
+   * @default false
+   */
+  inline?: boolean;
   className?: string;
 }) {
   const t = useSemiLocale();
@@ -376,7 +452,20 @@ export function FilterChipRow({
 
   const hasRight = Boolean(sort || selection || trailing);
 
-  const cue = useScrollCue(ref, [filters.length, selecting]);
+  const inlineDef = inline ? inlineFilter(filters) : undefined;
+
+  const cue = useScrollCue(ref, [filters.length, selecting, inlineDef?.options?.length]);
+
+  // a chosen chip off the edge (a shared link on a phone) scrolls into the row's view; only the row moves
+  const chosen = inlineDef?.selected.join("\n");
+  useEffect(() => {
+    const el = ref.current;
+    const on = el?.querySelector('[aria-pressed="true"]');
+    if (!el || !on) return;
+    const [r, box, pad] = [on.getBoundingClientRect(), el.getBoundingClientRect(), cueInset(el)];
+    if (r.left < box.left) el.scrollLeft -= box.left + pad - r.left;
+    else if (r.right > box.right) el.scrollLeft += r.right - box.right + pad;
+  }, [chosen]);
 
   useEffect(() => {
     const el = ref.current;
@@ -417,10 +506,12 @@ export function FilterChipRow({
       {leading && <div data-filter-leading="" className="shrink-0 flex items-center gap-1 pr-2 border-r border-divider">{leading}</div>}
       <div data-filter-chips="" className="relative flex-1 min-w-0 semi-touch:min-w-40">
         {cue.prev}
-        <div ref={ref} role="group" aria-label={label ?? t.filters} style={cue.style} className="flex items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar scroll-smooth py-0.5 px-0.5 -mx-0.5">
-          {filters.map((f) => (
-            <FilterChip key={f.key} def={f} onChange={(s) => onChange(f.key, s)} />
-          ))}
+        <div ref={ref} role="group" aria-label={label ?? inlineDef?.label ?? t.filters} style={cue.style} className="flex items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar scroll-smooth py-0.5 px-0.5 -mx-0.5">
+          {inlineDef ? (
+            <InlineOptions def={inlineDef} onChange={(s) => onChange(inlineDef.key, s)} />
+          ) : (
+            filters.map((f) => <FilterChip key={f.key} def={f} onChange={(s) => onChange(f.key, s)} />)
+          )}
           {active && onClear && (
             <button
               type="button"
@@ -440,7 +531,10 @@ export function FilterChipRow({
           data-selection-bar={selecting ? "" : undefined}
           role={selecting ? "region" : undefined}
           aria-label={selecting ? t.bulkActions : undefined}
-          className="shrink-0 flex items-center gap-1.5 pl-2 border-l border-divider semi-touch:data-wrapped:border-transparent semi-touch:data-wrapped:-ml-2 semi-touch:data-wrapped:mr-2"
+          className={cn(
+            "shrink-0 flex items-center gap-1.5 pl-2 border-l border-divider semi-touch:data-wrapped:border-transparent semi-touch:data-wrapped:-ml-2 semi-touch:data-wrapped:mr-2",
+            inlineDef && !selecting && "max-sm:hidden",
+          )}
         >
           {selecting && selection ? (
             <>
