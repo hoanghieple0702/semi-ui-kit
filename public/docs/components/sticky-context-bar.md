@@ -142,12 +142,13 @@ Pin behaviour (#150):
 - Pins when the search text field gets focus (250ms ease-out, instant under reduced motion, cancelled by wheel/touch;
   works on short lists too; chips/sort/view buttons do not pin).
 - Stays stuck across new results (filter, sort, search): the results start right under the bar.
+- Wide screens (640px and up): the search and the filter slot are one row (#380); the stuck bar keeps that one row.
 - Exposes `data-stuck` and `data-searching` on the bar and `--sticky-pin` / `--sticky-view` on the scroller, clearing
   them on unmount. The pin and `data-stuck` are measured from the scroller's padding edge (where sticky children stick).
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` * | `React.ReactNode` |  | Usually SearchPill (with optional BarActions in `trailing`), then FilterChipRow (PhoneFilterBar on phones). The list sits 16px under the filter row. |
+| `children` * | `React.ReactNode` |  | The search (SearchPill), then the filters slot: FilterChipRow, or for a page with one filter of few options its choices inline (SegmentedControl, a chip row, #385), or a select. From 640px the two share one row: the search keeps only the width it needs (20rem, it narrows to 14rem before the filters scroll), the filters take the rest. Below 640px they stack (the pill has `config`, the filters slot is `max-sm:hidden`). The list sits 16px under the bar. |
 | `label` | `string` |  | Accessible name of the region ("Tìm và lọc khách hàng"); leave it out when the bar holds only a search. |
 | `pin` | `boolean` | `true` | Enable the sticky position, focus-pin and `data-stuck` / `data-searching` state (default `true`). |
 | `className` | `string` |  |  |
@@ -175,6 +176,7 @@ One action (and no `menu`) is its own round button; more than one are all in a s
 
 ## Notes
 
+- **Same row on wide screens (#380; product-agnostic).** From 640px the search and the filter slot are one row: filters, sort and view sit beside the search field, which keeps only the width it needs (20rem, narrowing to 14rem before the filters scroll) instead of the whole row; the filter slot takes the rest. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same row. Below 640px nothing changes: the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden`. A search alone stays full width. Do not stack a filter row or a select under the search on a wide screen. Test: `tests/same-row.spec.ts`.
 - One per page, right under the page heading: PageTitle with `actions` (the page's one `inverse` or `primary` action + `•••` / RefreshButton) or TextTabs. Pass `<BarActions actions={…} menu={…} />` in SearchPill's `actions` prop so the page actions appear at the right of the pill, outside it, when the title row scrolls out of view: one action is a round button, several are one round `•••` menu (primary first). On phones give SearchPill `config` (one round filters-and-sort button in the pill that opens FilterPanel, badge = filter groups with a selection + 1 when the sort is not the default) instead of a PhoneFilterBar row.
 - 1.0 list pages have no result-count row: the list sits 16px under the filter row, and `sort` + `selection` ("Chọn", managed with `useListSelection`) live on FilterChipRow / PhoneFilterBar.
 - Desktop and iPad show FilterChipRow (max-md:hidden on the phone bar's sibling), phones PhoneFilterBar (md:hidden): same filters, same state.

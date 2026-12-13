@@ -105,6 +105,10 @@ export function BarActions({
   );
 }
 
+// from sm: one row; the first child (the search) is 20rem and narrows to 14rem, the rest share what is left
+const SAME_ROW =
+  "sm:flex-row sm:items-center sm:gap-3 sm:[&>:first-child]:flex-[0_1_20rem] sm:[&>:first-child]:min-w-56 sm:[&>:not(:first-child)]:flex-1 sm:[&>:not(:first-child)]:min-w-0";
+
 /**
  * The search and filter bar of a list page, pinned to the top of the scrolling content while the rows scroll under it.
  *
@@ -117,6 +121,7 @@ export function BarActions({
  * - Pins when the search text field gets focus (250ms ease-out, instant under reduced motion, cancelled by wheel/touch;
  *   works on short lists too; chips/sort/view buttons do not pin).
  * - Stays stuck across new results (filter, sort, search): the results start right under the bar.
+ * - Wide screens (640px and up): the search and the filter slot are one row (#380); the stuck bar keeps that one row.
  * - Exposes `data-stuck` and `data-searching` on the bar and `--sticky-pin` / `--sticky-view` on the scroller, clearing
  *   them on unmount. The pin and `data-stuck` are measured from the scroller's padding edge (where sticky children stick).
  */
@@ -126,7 +131,12 @@ export function StickyContextBar({
   pin = true,
   className,
 }: {
-  /** Usually SearchPill (with optional BarActions in `trailing`), then FilterChipRow (PhoneFilterBar on phones). The list sits 16px under the filter row. */
+  /**
+   * The search (SearchPill), then the filters slot: FilterChipRow, or for a page with one filter of few options its
+   * choices inline (SegmentedControl, a chip row, #385), or a select. From 640px the two share one row: the search keeps
+   * only the width it needs (20rem, it narrows to 14rem before the filters scroll), the filters take the rest. Below 640px
+   * they stack (the pill has `config`, the filters slot is `max-sm:hidden`). The list sits 16px under the bar.
+   */
   children: React.ReactNode;
   /** Accessible name of the region ("Tìm và lọc khách hàng"); leave it out when the bar holds only a search. */
   label?: string;
@@ -136,6 +146,8 @@ export function StickyContextBar({
 }) {
   const barRef = useRef<HTMLDivElement>(null);
   useStickyBarPin(barRef, pin);
+  // a search with something beside it (the filters slot): one row from sm up, the search only as wide as it needs
+  const sameRow = React.Children.toArray(children).length > 1;
   // STICKY_TOOLBAR has py-2.5 (10px bottom padding) + -my-2.5; mb-1.5 (6px) leaves 16px from the filter row to the list.
   return (
     <div data-semi="StickyContextBar"
@@ -143,7 +155,8 @@ export function StickyContextBar({
       data-sticky-bar=""
       role={label ? "search" : undefined}
       aria-label={label}
-      className={cn(STICKY_TOOLBAR, "shrink-0 flex flex-col gap-2 mb-1.5", className)}
+      data-same-row={sameRow ? "" : undefined}
+      className={cn(STICKY_TOOLBAR, "shrink-0 flex flex-col gap-2 mb-1.5", sameRow && SAME_ROW, className)}
     >
       {children}
     </div>

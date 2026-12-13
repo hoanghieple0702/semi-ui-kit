@@ -589,6 +589,7 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
 
 ## 4e. StickyContextBar behaviour
 
+- **Same row on wide screens (#380; product-agnostic).** From 640px the search and the filter slot are one row: filters, sort and view sit beside the search field, which keeps only the width it needs (20rem, narrowing to 14rem before the filters scroll) instead of the whole row; the filter slot takes the rest. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same row. Below 640px nothing changes: the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden`. A search alone stays full width. Do not stack a filter row or a select under the search on a wide screen. Test: `tests/same-row.spec.ts`.
 - **One scroller.** `StickyContextBar` (`pin={true}` by default) is `position: sticky` in the content card's own scroller,
   so the content keeps moving under it (wheel, trackpad, touch): sticking never stalls. An upward mouse-wheel or trackpad
   scroll over the page never unpins it, however hard: the bar applies it by its delta and stops at the pin (nothing paints
