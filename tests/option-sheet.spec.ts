@@ -270,13 +270,16 @@ test("from sm up a form select keeps its popover", async ({ page }) => {
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("options that change while the sheet is open keep the search query (#399)", async ({ page }) => {
+test("options that change while the sheet is open keep the search query and the detent (#399)", async ({ page }) => {
   await start(page);
   await page.getByTestId("open-grow").click();
   const sheet = dlg(page, "Tải dần");
   const search = sheet.getByRole("textbox", { name: /Tìm/ });
+  await expect.poll(() => detent(page, "Tải dần")).toBe("large");
   await search.fill("Mục 1");
   await expect(sheet.getByRole("checkbox")).toHaveCount(1); // of the first 6
+  await page.evaluate(() => window.dispatchEvent(new Event("grow")));
   await expect(sheet.getByRole("checkbox")).toHaveCount(6); // 1 and 10…14 of the 14
   await expect(search).toHaveValue("Mục 1");
+  expect(await detent(page, "Tải dần")).toBe("large");
 });

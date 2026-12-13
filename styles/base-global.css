@@ -444,7 +444,7 @@ html[data-shell-screen] body {
   }
 }
 /* BarActions, outside SearchPill (its `actions`): hidden (out of flow and a11y tree) until StickyContextBar is stuck and
-   not searching. The cap gives max-width a number to animate to: a button with a label (showLabel) is cut at it (max-w-96). */
+   not searching. The cap gives max-width a number to animate to: a button with a label (showLabel) is cut at it (max-w-[24rem]). */
 .semi-bar-actions {
   position: absolute;
   display: flex;

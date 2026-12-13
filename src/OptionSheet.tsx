@@ -69,18 +69,19 @@ export function OptionSheet({
   const [detent, setDetent] = useState<DrawerDetent>(first);
   const listRef = useRef<HTMLDivElement>(null);
   const [roving, setRoving] = useState<string | null>(null); // the row that is the list's tab stop
+  // the detent the sheet opens at: options that change later leave it where the person has it
+  const firstRef = useRef(first);
+  firstRef.current = first;
   useEffect(() => {
     if (!open) return;
     setQuery("");
+    setDetent(firstRef.current);
     setRoving(null);
   }, [open, setQuery]);
   // options that arrive or change while the sheet is open keep the query, unless the field itself goes away (#399)
   useEffect(() => {
     if (!searching) setQuery("");
   }, [searching, setQuery]);
-  useEffect(() => {
-    if (open) setDetent(first);
-  }, [open, first]);
   const current = single ? [selected[0] ?? clearValue].filter((v): v is string => v !== undefined) : selected;
   const mode = single ? "single" : "multi";
 

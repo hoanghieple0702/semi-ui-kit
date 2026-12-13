@@ -27,13 +27,14 @@ export default function SheetPage() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState("");
   const [pushOpen, setPushOpen] = useState(false);
-  // a sheet whose options keep arriving after it opened (6, then 14)
+  // a sheet whose options keep arriving after it opened (6, then 14 on the window event "grow")
   const [growOpen, setGrowOpen] = useState(false);
   const [grown, setGrown] = useState(6);
   useEffect(() => {
     if (!growOpen) return setGrown(6);
-    const later = setTimeout(() => setGrown(14), 1500);
-    return () => clearTimeout(later);
+    const grow = () => setGrown(14);
+    window.addEventListener("grow", grow);
+    return () => window.removeEventListener("grow", grow);
   }, [growOpen]);
   const status = f.filters.find((x) => x.key === "status")!;
   return (

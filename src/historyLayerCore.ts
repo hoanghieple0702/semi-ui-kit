@@ -19,7 +19,7 @@ const MARK = "__semiLayer";
 // on an entry above a layer's own one (a filter pushed while it is open): { id of the layer, how many entries above it }
 const ABOVE = "__semiAbove";
 
-type Layer = { id: number; close: () => void; search: string; path: string; extra: number; pushed: boolean };
+type Layer = { id: string; close: () => void; search: string; path: string; extra: number; pushed: boolean };
 type Op = { kind: "push"; layer: Layer } | { kind: "pop"; n: number; search: string };
 
 export function createHistoryLayers({ win, write, urlEvent, pushEvent }: LayerEnv) {
@@ -31,9 +31,11 @@ export function createHistoryLayers({ win, write, urlEvent, pushEvent }: LayerEn
   let scheduled = false;
   let bound = false;
   let ids = 0;
+  // history.state survives a reload: a mark left by an earlier load must not match a layer of this one
+  const load = Math.random().toString(36).slice(2, 8);
 
   const search = () => win.location.search;
-  const state = () => win.history.state as { [MARK]?: number; [ABOVE]?: { id: number; depth: number } } | null;
+  const state = () => win.history.state as { [MARK]?: string; [ABOVE]?: { id: string; depth: number } } | null;
 
   // note on the current entry where it is for the top layer, so Back and Forward read it instead of counting pops (#399).
   // A `replace` write drops the state, so this runs after every write.
@@ -54,7 +56,9 @@ export function createHistoryLayers({ win, write, urlEvent, pushEvent }: LayerEn
 
   function doPush(layer: Layer) {
     const st = win.history.state;
-    win.history.pushState({ ...(st && typeof st === "object" ? st : {}), [MARK]: layer.id }, "");
+    const own: Record<string, unknown> = { ...(st && typeof st === "object" ? st : {}), [MARK]: layer.id };
+    delete own[ABOVE]; // the note of the entry below is not this one's
+    win.history.pushState(own, "");
     layer.pushed = true;
     layer.search = search();
     stack.push(layer);
@@ -133,7 +137,7 @@ export function createHistoryLayers({ win, write, urlEvent, pushEvent }: LayerEn
   /** Give a layer its history entry; the returned function releases it (pops the entry unless Back already did). */
   function open(close: () => void) {
     bind();
-    const layer: Layer = { id: ++ids, close, search: search(), path: win.location.pathname, extra: 0, pushed: false };
+    const layer: Layer = { id: `${load}-${++ids}`, close, search: search(), path: win.location.pathname, extra: 0, pushed: false };
     if (!busy && !queue.length) doPush(layer);
     else {
       queue.push({ kind: "push", layer });

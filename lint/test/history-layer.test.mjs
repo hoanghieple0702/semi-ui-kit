@@ -179,6 +179,23 @@ test("Forward after Back over a pushed filter keeps the layer and puts the filte
   assert.equal(g.at(), 0);
 });
 
+test("marks left in history.state by an earlier load do not keep a new layer open (#399)", async () => {
+  // open a sheet, reload (the entry keeps its state, ids start over), open a sheet, Back
+  const before = fake();
+  before.layers.open(() => {});
+  before.filter("?f.a=1", "push");
+  const old = before.entries.slice(1).map((e) => e.state);
+  for (const state of old) {
+    const h = fake();
+    h.entries[0].state = state;
+    const closed = [];
+    h.layers.open(() => closed.push("a"));
+    assert.equal(h.win.history.state.__semiAbove, undefined, "the entry below's note is not copied");
+    await h.back();
+    assert.deepEqual(closed, ["a"]);
+  }
+});
+
 test("leaving the route: the layer's entry is not a Back stop", async () => {
   const h = fake();
   const release = h.layers.open(() => {});

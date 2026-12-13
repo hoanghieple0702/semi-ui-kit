@@ -81,7 +81,7 @@ export function BarActions({
       {one ? (
         <Tooltip content={one.label}>
           {one.showLabel ? (
-            <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} icon={one.icon} className="!h-11 px-4 max-w-96" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect}>
+            <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} icon={one.icon} className="!h-11 px-4 max-w-[24rem]" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect}>
               <span className="min-w-0 truncate semi-marks">{one.label}</span>
             </Button>
           ) : (
@@ -141,7 +141,7 @@ export function StickyContextBar({
    * choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row when the
    * bar has room for a 16rem search and the width reserved for the slot: 30rem for a FilterChipRow (748px inside the bar),
    * 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); wider content counts as
-   * it is. The reserve does not depend on selection mode or the labels, so they do not change the bar's height. In a
+   * it is. The reserve does not depend on selection mode or the labels, so they do not change the bar's height while the slot's content fits the reserve. In a
    * narrower bar the filters drop to their own row and the search fills the first. Below 1024px they stack (the pill has
    * `config`, the filters slot is `max-sm:hidden`, except a `FilterChipRow inline`). The list sits 16px under the bar.
    */
