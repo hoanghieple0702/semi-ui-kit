@@ -74,6 +74,19 @@ export const shapeValue = (tokens, key) => (tokens.product.textSize.$target.rais
  * the sizes each combination takes as --semi-<token>-<compact|contrast|even>, and the combination's rules (one more
  * attribute, so they win over a lone [data-density] / [data-type-scale]) read the nearest text size's.
  */
+/** Shape tokens a control size tier replaces (#383): a scope that sets the shape again (:root, [data-theme], a Lab draft)
+ * keeps the tier it sits in. */
+export const TIERED = { "spacing-control": "control-tier", "spacing-field": "control-tier", "spacing-row": "row-tier" };
+export const tiered = (key, value) => (TIERED[key] ? `var(--${TIERED[key]}, ${value})` : value);
+/** The shape value of a tiered token by itself (--semi-shape-<key>), set wherever the shape is: the regular tier reads it,
+ * so a Lab draft reaches an element with a density or pinned regular too. */
+export const shapeBases = (values) => Object.keys(TIERED).map((k) => `  --semi-shape-${k}: ${values[k]};\n`).join("");
+
+/** Gives every declaration of text-ui a twin (--semi-base-text-ui): a regular / large control size region nested in a small
+ * one (which reads text-control) takes the product's text back from it (#383). */
+export const withTextBase = (css) =>
+  css.replace(/^([ \t]*)--(text-ui(?:--line-height)?): ([^;]+);(.*)$/gm, (line, indent, name, value) => `${line}\n${indent}--semi-base-${name}: ${value};`);
+
 export function textSizeCss(tokens) {
   const ids = textSizeIds(tokens);
   const def = textSizeDefault(tokens);
@@ -127,7 +140,7 @@ export function textSizeCss(tokens) {
   css += perId((id) => decls(pick(textSizeContrast(tokens, id, true), belowKeys), { suffix: "contrast", lines: true }), "  ");
   // a type scale inside a text size: the step-down of [data-type-scale] below sm does not apply, the table's sizes do
   css += rule(`${any} [data-type-scale]:not([data-type-scale="contrast"])`, read(belowKeys, "even", false), "  ");
-  return css + "}\n\n";
+  return withTextBase(css + "}\n\n");
 }
 
 /** The icon roles (tokens.json icon): ["icon-xs", "icon-sm" …]. */

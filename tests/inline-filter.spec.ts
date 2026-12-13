@@ -186,6 +186,7 @@ test("a multi pick leaves the row where it is, with the first chosen chip off th
 
 test("without inline a pressed chip off the edge never scrolls the row", async ({ page }) => {
   await open(page, 320, "?plain.v6=1");
+  await page.getByTestId("plain").getByRole("button", { name: "Hiện" }).click();
   const chip = page.getByTestId("plain").getByRole("button", { name: "Chỉ đơn 6" });
   await expect(chip).toHaveAttribute("aria-pressed", "true");
   await page.waitForTimeout(400);
@@ -202,6 +203,20 @@ test("options that load later: no popover chip first, the height holds", async (
   await expect(late.getByRole("radiogroup")).toBeVisible();
   expect((await late.boundingBox())!.height).toBe(before);
 });
+
+// control size tiers (#383): the inline choices follow the row's tier, and selecting does not change the bar's height
+for (const [size, px] of [["small", 28], ["regular", 34]] as const) {
+  for (const width of [390, 1024]) {
+    test(`${size} tier at ${width}px: the choices are ${px}px high and the bar keeps its height`, async ({ page }) => {
+      await open(page, width);
+      await page.evaluate((s) => (document.documentElement.dataset.controlSize = s), size);
+      const track = row(page, "seg").getByRole("radiogroup");
+      await expect.poll(async () => (await track.boundingBox())!.height).toBe(px);
+      expect((await row(page, "multi").getByRole("button", { name: "Kênh 1", exact: true }).boundingBox())!.height).toBe(px);
+      for (const id of ["seg", "multi"]) await (await selectionKeepsHeight(page, id))();
+    });
+  }
+}
 
 // the same-row layout (#380) with `inline`: beside the search while the bar holds 16rem + 30rem, else under it
 for (const [width, beside] of [[800, true], [740, false]] as const) {

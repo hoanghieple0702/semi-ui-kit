@@ -24,9 +24,14 @@ const SWITCHES: FilterSpec[] = list(6, "Chỉ đơn").map((o) => ({ key: o.value
 
 function Plain() {
   const f = useFilterParams(SWITCHES, { prefix: "plain." });
+  // mounted on demand, so the row first renders with the URL's chip already pressed
+  const [shown, setShown] = useState(false);
   return (
     <section data-testid="plain" className="min-w-0">
-      <FilterChipRow filters={f.filters} onChange={f.onChange} />
+      {shown && <FilterChipRow filters={f.filters} onChange={f.onChange} />}
+      <button type="button" onClick={() => setShown(true)}>
+        Hiện
+      </button>
     </section>
   );
 }

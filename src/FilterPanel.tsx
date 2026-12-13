@@ -293,7 +293,7 @@ export function FilterPanel({
   const section = "border-b border-divider";
   const label = title ?? t.filters;
   return createPortal(
-    <div data-semi="FilterPanel" className="fixed inset-0 z-modal">
+    <div data-semi="FilterPanel" data-control-size="regular" className="fixed inset-0 z-modal">
       <div className="max-sm:hidden absolute inset-0 bg-overlay backdrop-blur-sm" onClick={onClose} aria-hidden />
       <div
         ref={ref}

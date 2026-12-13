@@ -198,6 +198,9 @@
       "font-display",
       "spacing-control",
       "spacing-field",
+      "spacing-row",
+      "spacing-control-sm",
+      "spacing-control-lg",
       "font-figure",
       "font-weight-title",
       "spacing"
@@ -1371,6 +1374,7 @@
       "client": true,
       "summary": "Sort by a column header (click again to reverse; aria-sort on the header), filter with `search` (every searchable column, case and Vietnamese marks ignored), select rows with a checkbox column (select-all on the page, bulk actions bar), page with Pagination. Shows skeleton rows while `loading` and an EmptyState when nothing is left. When the columns do not fit its own box, columns with a `priority` fold into the first column's second line; what still does not fit scrolls sideways, with a strong line (outline-line) on each edge that has columns past it and the table focusable to scroll by keyboard. The sorted column never folds. Folding is measured after hydration, so a table with priorities may shift once on first load at a narrow width. The order it shows is `sortRows(searchRows(rows, columns, search), columns, sort)` (for DetailOverlay ‹ ›).",
       "props": [
+        "controlSize",
         "rows",
         "columns",
         "getRowId",
@@ -1508,6 +1512,7 @@
       "client": true,
       "summary": "Side sheet for secondary tasks that keep the page in view (filters, record details, settings).",
       "props": [
+        "controlSize",
         "open",
         "onClose",
         "title",
@@ -1757,6 +1762,7 @@
       "client": true,
       "summary": "The filter chips of a list page on one line. When they overflow, the row scrolls sideways and ‹ › buttons appear (hidden from screen readers and the tab order: every chip is reachable by Tab, which scrolls it into view). \"Xoá lọc\" shows while a filter is on; `leading` (the page's views as SegmentedControl) sits before the chips; `sort`, `selection` (\"Chọn\" → in-place `\"n đã chọn\"` + bulk actions at the same height) and `trailing` (`ViewSwitch`) sit at the right end.",
       "props": [
+        "controlSize",
         "filters",
         "onChange",
         "onClear",
@@ -2508,6 +2514,7 @@
       "client": true,
       "summary": "Default tabs for pages with 5+ sections or sections with icons (settings-like pages, #147): a quiet round track (1px divider border, padding 2) with h28 round pills (16px icon + 4px gap + 400 label), inactive muted, active strong, with one item-hover pill that slides in 300ms ease-out (motion-slide).",
       "props": [
+        "controlSize",
         "items",
         "value",
         "onChange",
@@ -2780,6 +2787,7 @@
       "client": true,
       "summary": "Small single-choice filter sets shown in full (2–5 values, often with counts: Đang mở · Đã đóng · Tất cả, #147): a quiet round track (1px divider border, padding 2, gap 4, h34) with h28 round items (padding x 14, 400) and one soft round pill that slides in 300ms ease-out (motion-slide).",
       "props": [
+        "controlSize",
         "options",
         "value",
         "onChange",
@@ -4211,7 +4219,7 @@
       "kind": "constant",
       "module": "src/Table.tsx",
       "client": false,
-      "summary": "A body cell: 44px, scaled by density, never under the touch target on touch inside a text size (`h-11-touch`, #279)."
+      "summary": "A body cell: the row height of the region's control size tier (36 small, 44 regular, 52 large; #383), never under the touch target on touch inside a text size. A small region pads it 4px, so a small row action keeps the row at 36."
     },
     {
       "name": "TABLE_ROW_HOVER",
@@ -4554,7 +4562,7 @@
       "kind": "constant",
       "module": "styles/buttons.ts",
       "client": false,
-      "summary": "44px touch target on a phone with a touch screen (`pointer-coarse` + `max-sm`): the button itself grows to at least 44 × 44px (min-height / min-width win over the `!h-7` / `!w-7` of sm / xs). Real size, not a pseudo-element, so it never covers a neighbour and never overflows a scroll row. A mouse, a tablet and a desktop keep the drawn size. The shared touch-target pair (docs/DESIGN_SYSTEM.md \"Touch targets\"): BTN_HIT grows a control that sits in a dense row (pager, view switch, step nav), HIT_AREA (styles/utils.ts) adds an invisible 44px area around an isolated small one."
+      "summary": "44px touch target on a phone with a touch screen (`pointer-coarse` + `max-sm`): the button itself grows to at least 44 × 44px (min-height / min-width win over the `!h-control-sm` / `!w-control-sm` of sm / xs). Real size, not a pseudo-element, so it never covers a neighbour and never overflows a scroll row. A mouse, a tablet and a desktop keep the drawn size. The shared touch-target pair (docs/DESIGN_SYSTEM.md \"Touch targets\"): BTN_HIT grows a control that sits in a dense row (pager, view switch, step nav), HIT_AREA (styles/utils.ts) adds an invisible 44px area around an isolated small one."
     },
     {
       "name": "CARD",

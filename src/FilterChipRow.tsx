@@ -421,6 +421,7 @@ export function FilterOptions({ def, onChange, className }: { def: FilterDef; on
  * at the right end.
  */
 export function FilterChipRow({
+  controlSize,
   filters,
   onChange,
   onClear,
@@ -463,6 +464,8 @@ export function FilterChipRow({
    * @default false
    */
   inline?: boolean;
+  /** Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). */
+  controlSize?: "small" | "regular" | "large";
   className?: string;
 }) {
   const t = useSemiLocale();
@@ -537,7 +540,7 @@ export function FilterChipRow({
       : selection.moreActions
     : undefined;
   return (
-    <div data-semi="FilterChipRow" data-filter-row="" className={cn("min-h-control flex semi-touch:flex-wrap items-center gap-2 min-w-0", className)}>
+    <div data-semi="FilterChipRow" data-control-size={controlSize} data-filter-row="" className={cn("min-h-control flex semi-touch:flex-wrap items-center gap-2 min-w-0", className)}>
       {leading && <div data-filter-leading="" className="shrink-0 flex items-center gap-1 pr-2 border-r border-divider">{leading}</div>}
       {/* `inline` while selecting, on a phone: the selection bar takes the choices' place; they keep the row's height */}
       <div data-filter-chips="" className={cn("relative flex-1 min-w-0 semi-touch:min-w-40", inlineDef && selecting && "max-sm:invisible max-sm:flex-none max-sm:w-0 max-sm:!min-w-0 max-sm:-mr-2 max-sm:overflow-hidden")}>
@@ -555,7 +558,9 @@ export function FilterChipRow({
                 sent.current = "";
                 onClear();
               }}
-              className={cn("shrink-0 h-control pointer-coarse:max-sm:min-h-11 pointer-coarse:max-sm:min-w-11 semi-touch:min-h-(--semi-touch-target) semi-touch:min-w-(--semi-touch-target) px-2 rounded-control text-control font-medium text-muted hover:text-strong transition-hover outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-solid cursor-pointer", inlineDef && isSegmented(inlineDef) && "max-sm:hidden")}
+              // beside a segmented control its "All" already clears, so on a phone this leaves the row
+              data-segmented={inlineDef && isSegmented(inlineDef) ? "" : undefined}
+              className="shrink-0 h-control pointer-coarse:max-sm:min-h-11 pointer-coarse:max-sm:min-w-11 semi-touch:min-h-(--semi-touch-target) semi-touch:min-w-(--semi-touch-target) px-2 rounded-control text-control font-medium text-muted hover:text-strong transition-hover outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-solid cursor-pointer max-sm:data-segmented:hidden"
             >
               {t.clearFilters}
             </button>

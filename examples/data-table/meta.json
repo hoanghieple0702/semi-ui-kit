@@ -57,6 +57,11 @@
     {
       "file": "states",
       "title": "Loading and empty"
+    },
+    {
+      "file": "control-size",
+      "title": "A dense table: controlSize=\"small\"",
+      "description": "Small region: 28px controls and 36px rows with a mouse, 44px on a phone. Give the region one size instead of size=\"sm\" on a button here and there."
     }
   ],
   "notes": [

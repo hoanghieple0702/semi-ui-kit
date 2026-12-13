@@ -27,6 +27,8 @@ async function open(page: Page, path: string, theme: "dark" | "light" | "system"
   }, [theme] as const);
   await page.goto(path);
   await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}" });
+  // `load` can come before hydration on a slow runner: the server HTML has no measured state yet (#398)
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
 }
 
 for (const path of PAGES) {
@@ -280,6 +282,17 @@ test("Design Lab: every value it edits reaches the utility apps use (no value is
     expect(await probe(page, attrs, "border-card", "border-top-width"), "card-border").toBe("3px");
     expect(await probe(page, attrs, "font-title", "font-weight"), "font-weight-title").toBe("800");
   }
+});
+
+test("Design Lab: a control size draft reaches a regular density and a pinned popup (#383)", async ({ page }) => {
+  await open(page, `/components/#lab=${labHash({ shape: { "spacing-control": "36px", "spacing-field": "38px", "spacing-row": "48px" } })}`, "dark");
+  await expect(page.getByText("Design Lab", { exact: true })).toBeVisible();
+  for (const attrs of [{ "data-density": "regular" }, { "data-density": "airy" }, { "data-control-size": "regular" }] as Record<string, string>[]) {
+    await expect.poll(() => probe(page, attrs, "h-control", "height"), { message: JSON.stringify(attrs) }).toBe("36px");
+    expect(await probe(page, attrs, "h-field", "height"), JSON.stringify(attrs)).toBe("38px");
+    expect(await probe(page, attrs, "h-row", "height"), JSON.stringify(attrs)).toBe("48px");
+  }
+  expect(await probe(page, { "data-control-size": "small" }, "h-control", "height")).toBe("28px"); // the other tiers are not shape tokens
 });
 
 // The opt-out only (#287): the Lab draft is read against v1.4.0's type values (compact keeps its own 13px); with nothing set

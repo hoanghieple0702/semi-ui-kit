@@ -219,7 +219,7 @@ export function CustomCombobox({
         pos &&
         createPortal(
           <div
-            {...FLOATING_LAYER}
+            {...FLOATING_LAYER} data-control-size="regular"
             ref={listRef}
             id={listId}
             role="listbox"

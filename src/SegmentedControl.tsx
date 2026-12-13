@@ -38,10 +38,13 @@ export type SegmentedControlProps<T extends string = string> = StickyTabsProp & 
   activation?: TabActivation;
   /** Accessible name of the radio group ("Trạng thái"). */
   label: string;
+  /** Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). */
+  controlSize?: "small" | "regular" | "large";
   className?: string;
 };
 
 export function SegmentedControl<T extends string = string>({
+  controlSize,
   options,
   value,
   onChange,
@@ -69,7 +72,7 @@ export function SegmentedControl<T extends string = string>({
   });
 
   return stickyTabs(sticky, (
-    <div data-semi="SegmentedControl" className={cn("relative inline-block max-w-full min-w-0 align-middle", className)}>
+    <div data-semi="SegmentedControl" data-control-size={controlSize} className={cn("relative inline-block max-w-full min-w-0 align-middle", className)}>
       <TabEdgeCue side="left" shown={edges.left} insetClass="inset-y-1" />
       <div
         ref={scrollerRef}
@@ -106,7 +109,7 @@ export function SegmentedControl<T extends string = string>({
                 tabIndex={o.key === tabStopKey ? 0 : -1}
                 onClick={(e) => onItemClick(o, e)}
                 className={cn(
-                  "relative z-10 inline-flex items-center justify-center shrink-0 whitespace-nowrap h-7 px-3.5 py-1.5 rounded-full text-control font-normal leading-none transition-hover motion-reduce:transition-opacity outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-solid",
+                  "relative z-10 inline-flex items-center justify-center shrink-0 whitespace-nowrap h-[calc(var(--semi-spacing-control)-6px)] px-3.5 py-1.5 rounded-full text-control font-normal leading-none transition-hover motion-reduce:transition-opacity outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-solid",
                   BTN_HIT,
                   o.disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer",
                   on ? "text-strong" : "text-muted hover:text-strong",

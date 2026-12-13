@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // px → rem for font sizes, the style selectors, the touch floor of the control sizes and the utility-only keys are shared with the Design Lab (scripts/lab.mjs).
-import { aaErrors, contrastCss, contrastErrors, contrastUtilities, iconUtilities, SHAPE_SELECTORS, shapeValue, textSizeCss, toRem, UTILITY_KEYS } from "./token-css.mjs";
+import { aaErrors, contrastCss, contrastErrors, contrastUtilities, iconUtilities, SHAPE_SELECTORS, shapeValue, textSizeCss, toRem, UTILITY_KEYS, shapeBases, tiered, withTextBase } from "./token-css.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = join(root, "tokens", "tokens.json");
@@ -144,7 +144,8 @@ if (darkVars.length > 0) {
   out += contrastUtilities(tokens);
   out += Object.entries(UTILITY_KEYS).map(([k, [name, prop]]) => `/* ${shape[k].note ?? k} */\n@utility ${name} {\n  ${prop}: var(--semi-${k});\n}\n\n`).join("");
   out += `${SHAPE_SELECTORS.join(",\n")} {\n`;
-  out += styleKeys.map((k) => `  --semi-${k}: ${shape[k].value};`).join("\n") + "\n";
+  out += shapeBases(Object.fromEntries(styleKeys.map((k) => [k, shape[k].value])));
+  out += styleKeys.map((k) => `  --semi-${k}: ${tiered(k, shape[k].value)};`).join("\n") + "\n";
   out += themeKeys.map((k) => `  --${k}: ${shapeValue(tokens, k)};`).join("\n") + "\n}\n\n";
   // Product choices (tokens.json "product"): density scales Tailwind's spacing unit through the style tokens
   // (--density-spacing, read by [data-theme] scopes below) and sets --semi-spacing itself for the element it is on, so
@@ -154,6 +155,23 @@ if (darkVars.length > 0) {
   for (const [id, d] of Object.entries(prod.density))
     if (id !== "regular")
       out += `[data-density="${id}"] { /* ${d.note} */\n  --density-spacing: ${d.spacing};\n  --semi-spacing: ${d.spacing};\n${Object.entries(d.sizes ?? {}).map(([k, v]) => `  --${k}: ${toRem(k, v)};\n`).join("")}}\n\n`;
+  // Control size tiers (#383): a tier sets the variables the control / field / row tokens read, and the tokens
+  // themselves for the element it is on (so it works on <html> and on any wrapper, like density). The density's default
+  // tier goes on an element that sets no tier of its own (one rule per tier, same body).
+  // regular = the shape tokens (and no tier variable, so a nested [data-theme] reads them again)
+  const tierBody = (id) => {
+    const t = prod.controlSize[id];
+    const regular = id === "regular";
+    const [control, field, row] = regular ? ["spacing-control", "spacing-field", "spacing-row"].map((k) => `var(--semi-shape-${k})`) : [t.control, t.control, t.row];
+    const raises = ["spacing-control", "spacing-field", "spacing-row"];
+    // a small row holds a small control concentrically (36 = 28 + 2 x 4); regular / large keep the cell's own py-2
+    const pad = id === "small" ? "4px" : "initial";
+    return `  --control-tier: ${regular ? "initial" : control};\n  --row-tier: ${regular ? "initial" : row};\n  --semi-cell-pad: ${pad};\n  --semi-spacing-control: ${control};\n  --semi-spacing-field: ${field};\n  --semi-spacing-row: ${row};\n${raises.map((k) => `  --${k}: ${shapeValue(tokens, k)};\n`).join("")}`;
+  };
+  const tiers = prod.controlSize;
+  out += `/* Product: control size (data-control-size="${Object.keys(tiers).filter((k) => !k.startsWith("$")).join("|")}"); a density sets a default tier where no element or ancestor picks one */\n`;
+  for (const [id, d] of Object.entries(prod.density)) out += `[data-density="${id}"]:not([data-control-size], [data-control-size] *) { /* default tier: ${d.controlSize} */\n${tierBody(d.controlSize)}}\n\n`;
+  for (const [id, t] of Object.entries(tiers)) if (!id.startsWith("$")) out += `[data-control-size="${id}"] { /* ${t.note} */\n${tierBody(id)}}\n\n`;
   // Semantic spacing (tokens.json "space"): inline, so p-card resolves --semi-spacing where it is used and follows a
   // data-density on any wrapper, like p-4 does
   const space = Object.entries(tokens.space ?? {}).filter(([k]) => !k.startsWith("$"));
@@ -165,7 +183,15 @@ if (darkVars.length > 0) {
   const below = Object.entries(tokens.type).filter(([, raw]) => typeof raw === "object" && raw.below?.sm);
   if (below.length) out += `/* Type: below sm (40rem) */\n@media (width < 40rem) {\n  :root,\n  [data-type-scale] {\n${below.map(([k, raw]) => `    --${k}: ${toRem(k, raw.below.sm)};`).join("\n")}\n  }\n}\n\n`;
   // after density, the type scale and the step-down below sm: on one element the text size wins by order
-  out += textSizeCss(tokens);
+  const textSize = textSizeCss(tokens);
+  out += textSize;
+  // A small region reads chrome text for what you read and press in it (text-ui; never text-input: under 16px iOS zooms
+  // a focused field). Every other declaration of text-ui gets a twin (--semi-base-text-ui), which a regular / large
+  // region nested in a small one (a popup under a small product default) reads back.
+  out = withTextBase(out.replace(textSize, "\u0000")).replace("\u0000", () => textSize);
+  const baseUi = (name) => `var(--semi-base-${name}, ${toRem(name, typeof tokens.type[name] === "string" ? tokens.type[name] : tokens.type[name].value)})`;
+  out += `/* A small control size region: content you press and read in it is text-control */\n[data-control-size="small"][data-control-size] {\n  --text-ui: var(--text-control);\n  --text-ui--line-height: var(--text-control--line-height);\n}\n\n`;
+  out += `[data-control-size="small"] :is([data-control-size="regular"], [data-control-size="large"]) {\n  --text-ui: ${baseUi("text-ui")};\n  --text-ui--line-height: ${baseUi("text-ui--line-height")};\n}\n\n`;
   out += iconUtilities(tokens);
   out += zKeys.map((k) => `@utility ${k} {\n  z-index: var(--${k});\n}\n`).join("") + "\n";
 }

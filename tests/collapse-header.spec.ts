@@ -198,7 +198,25 @@ test.describe("touch", () => {
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
     for (let i = 1; i <= 6; i++) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y: y + (dy * i) / 6 }] });
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    await atRest(page);
   };
+  // a swipe flings on after touchEnd: a scrollTop set during the fling is carried on from, so the next drag would not
+  // start where the test put the list (#405). Done once the list has not moved for 10 frames.
+  const atRest = (page: Page) =>
+    page.locator("[data-reader-list]").evaluate(
+      (el) =>
+        new Promise<void>((done) => {
+          let last = el.scrollTop;
+          let still = 0;
+          const frame = () => {
+            still = el.scrollTop === last ? still + 1 : 0;
+            last = el.scrollTop;
+            if (still < 10) requestAnimationFrame(frame);
+            else done();
+          };
+          requestAnimationFrame(frame);
+        }),
+    );
   test("a tap does not collapse; a drag up collapses; a drag down at the top opens", async ({ page }) => {
     await load(page);
     await page.locator("[data-reader-list] [data-semi=Item]").nth(2).tap();
@@ -210,6 +228,20 @@ test.describe("touch", () => {
     await expect(collapsed(page)).toHaveCount(1);
     await page.locator("[data-reader-list]").evaluate((el) => (el.scrollTop = 0));
     await page.waitForTimeout(300);
+    await expect(page.locator("[data-reader-list]")).toHaveJSProperty("scrollTop", 0); // the drag starts at the top
+    await swipe(page, 150);
+    await expect(collapsed(page)).toHaveCount(0);
+  });
+  test("a drag down that starts below the top only scrolls the panel, also past its top; the next drag opens", async ({ page }) => {
+    await load(page);
+    const list = page.locator("[data-reader-list]");
+    await swipe(page, -200);
+    await expect(collapsed(page)).toHaveCount(1);
+    await settle(page);
+    await list.evaluate((el) => (el.scrollTop = 80));
+    await swipe(page, 150);
+    await expect(list).toHaveJSProperty("scrollTop", 0);
+    await expect(collapsed(page)).toHaveCount(1);
     await swipe(page, 150);
     await expect(collapsed(page)).toHaveCount(0);
   });

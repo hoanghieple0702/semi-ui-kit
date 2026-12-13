@@ -30,7 +30,9 @@
   --text-input: 1rem; /* Text you type in, below sm (max-sm:text-input on fields): iOS zooms into a field under 16px */
   --text-input--line-height: 1.5;
   --text-ui: 0.875rem; /* Content: list and table rows, form labels and help, field values, buttons, menu items, dialog text, body (14/22). 13px compact */
+  --semi-base-text-ui: 0.875rem;
   --text-ui--line-height: 1.5715;
+  --semi-base-text-ui--line-height: 1.5715;
   --text-control: 0.75rem; /* Chrome you press: nav items, toolbar and compact buttons, tabs, segments, small chips, breadcrumb links, never a form label (1.5.0+; 12/18, the same as text-chrome until the app sets data-text-size) */
   --text-control--line-height: 1.5;
   --text-chrome: 0.75rem; /* Meta that is not pressed: group labels, timestamps, counts, hints, captions, kbd, badges, tooltips (12/18); chrome you press is text-control (1.5.0+) */
@@ -1093,8 +1095,11 @@
   --shadow-card: var(--semi-shadow-card); /* Resting card shadow */
   --font-sans: var(--semi-font-sans); /* The UI face: everything except the few display uses (font-sans). A brand kit sets --font-sans-family */
   --font-display: var(--semi-font-display); /* The brand display face: hero, reading-page title, big tabs, editorial section heads (font-display). Without fonts.display in the brand kit it is the UI sans */
-  --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem)); /* Toolbar controls: buttons, pills, chips, search (h-control, w-control) */
-  --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem)); /* Form inputs and selects (h-field) */
+  --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem)); /* Toolbar controls: buttons, pills, chips, search (h-control, w-control). The control size tier of the region (product.controlSize): 28 small, 34 regular, 40 large; 44 on touch */
+  --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem)); /* Form inputs and selects (h-field): the same tier height as a control */
+  --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem)); /* Table and list rows (h-row): 36 small, 44 regular, 52 large by tier; 44 at least on touch */
+  --spacing-control-sm: var(--semi-spacing-control-sm); /* The drawn size of a small button whatever the region's tier (BTN_SM, size=sm; h-control-sm): a plain px, never a density fraction; the 44px touch floor is the button's own (BTN_HIT) */
+  --spacing-control-lg: var(--semi-spacing-control-lg); /* The drawn size of a large button whatever the region's tier (BTN_LG, size=lg; h-control-lg); touch floor as for sm */
   --font-figure: var(--semi-font-figure); /* Big numbers: KPI values (font-figure) */
   --font-weight-title: var(--semi-font-weight-title); /* Weight of page and card titles (font-title). Headings are not bold: 400 and 500; 600 only for overlines and a few emphasised labels; 700 only in count badges */
   --spacing: var(--semi-spacing); /* Tailwind spacing unit (p-4 = 4 × it). The product's density (data-density on <html>) scales every padding and gap */
@@ -1227,6 +1232,9 @@
 
 :root,
 [data-theme] {
+  --semi-shape-spacing-control: 34px;
+  --semi-shape-spacing-field: 34px;
+  --semi-shape-spacing-row: 44px;
   --semi-radius-chip: 0.25rem;
   --semi-radius-control: 0.5rem;
   --semi-radius-card: 0.75rem;
@@ -1236,8 +1244,11 @@
   --semi-card-border: 1px solid transparent;
   --semi-font-sans: var(--font-sans-family, var(--font-geist)), Geist, Inter, -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
   --semi-font-display: var(--font-display-family, var(--semi-font-sans));
-  --semi-spacing-control: 34px;
-  --semi-spacing-field: 34px;
+  --semi-spacing-control: var(--control-tier, 34px);
+  --semi-spacing-field: var(--control-tier, 34px);
+  --semi-spacing-row: var(--row-tier, 44px);
+  --semi-spacing-control-sm: 28px;
+  --semi-spacing-control-lg: 40px;
   --semi-font-figure: var(--semi-font-sans);
   --semi-font-weight-title: 500;
   --semi-spacing: var(--density-spacing, 0.25rem);
@@ -1251,6 +1262,9 @@
   --font-display: var(--semi-font-display);
   --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
   --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
+  --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
+  --spacing-control-sm: var(--semi-spacing-control-sm);
+  --spacing-control-lg: var(--semi-spacing-control-lg);
   --font-figure: var(--semi-font-figure);
   --font-weight-title: var(--semi-font-weight-title);
   --spacing: var(--semi-spacing);
@@ -1261,12 +1275,86 @@
   --density-spacing: 0.225rem;
   --semi-spacing: 0.225rem;
   --text-ui: 0.8125rem;
+  --semi-base-text-ui: 0.8125rem;
   --text-lead: 0.875rem;
 }
 
 [data-density="airy"] { /* Consumer, store, onboarding: one thing per screen, room around it */
   --density-spacing: 0.2875rem;
   --semi-spacing: 0.2875rem;
+}
+
+/* Product: control size (data-control-size="small|regular|large"); a density sets a default tier where no element or ancestor picks one */
+[data-density="compact"]:not([data-control-size], [data-control-size] *) { /* default tier: small */
+  --control-tier: 28px;
+  --row-tier: 36px;
+  --semi-cell-pad: 4px;
+  --semi-spacing-control: 28px;
+  --semi-spacing-field: 28px;
+  --semi-spacing-row: 36px;
+  --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
+  --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
+  --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
+}
+
+[data-density="regular"]:not([data-control-size], [data-control-size] *) { /* default tier: regular */
+  --control-tier: initial;
+  --row-tier: initial;
+  --semi-cell-pad: initial;
+  --semi-spacing-control: var(--semi-shape-spacing-control);
+  --semi-spacing-field: var(--semi-shape-spacing-field);
+  --semi-spacing-row: var(--semi-shape-spacing-row);
+  --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
+  --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
+  --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
+}
+
+[data-density="airy"]:not([data-control-size], [data-control-size] *) { /* default tier: regular */
+  --control-tier: initial;
+  --row-tier: initial;
+  --semi-cell-pad: initial;
+  --semi-spacing-control: var(--semi-shape-spacing-control);
+  --semi-spacing-field: var(--semi-shape-spacing-field);
+  --semi-spacing-row: var(--semi-shape-spacing-row);
+  --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
+  --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
+  --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
+}
+
+[data-control-size="small"] { /* Dense toolbars, filter bars, inspectors, row actions */
+  --control-tier: 28px;
+  --row-tier: 36px;
+  --semi-cell-pad: 4px;
+  --semi-spacing-control: 28px;
+  --semi-spacing-field: 28px;
+  --semi-spacing-row: 36px;
+  --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
+  --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
+  --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
+}
+
+[data-control-size="regular"] { /* Forms, content, dialogs, page headers (default): the shape tokens spacing-control, spacing-field and spacing-row (34 / 34 / 44) */
+  --control-tier: initial;
+  --row-tier: initial;
+  --semi-cell-pad: initial;
+  --semi-spacing-control: var(--semi-shape-spacing-control);
+  --semi-spacing-field: var(--semi-shape-spacing-field);
+  --semi-spacing-row: var(--semi-shape-spacing-row);
+  --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
+  --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
+  --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
+}
+
+[data-control-size="large"] { /* One prominent call to action, onboarding, a store */
+  --control-tier: 40px;
+  --row-tier: 52px;
+  --semi-cell-pad: initial;
+  --semi-spacing-control: 40px;
+  --semi-spacing-field: 40px;
+  --semi-spacing-row: 52px;
+  --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
+  --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
+  --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
 }
 
 /* Semantic spacing: every value is a multiple of the density unit (--semi-spacing), so data-density scales it. Utilities: p-card, gap-stack … */
@@ -1299,7 +1387,9 @@
 /* Product: text size (data-text-size="dense|standard"; nothing set or an unknown value on <html> = dense, "legacy" on <html> = v1.4.0): dense = Tools and dashboards: content 15 on every device · standard = Consumer, store, reading: content 15 on desktop, 17 on touch */
 :is([data-text-size="dense"], [data-text-size="standard"], :root:where(:not([data-text-size="legacy"]))) {
   --text-ui: 0.9375rem;
+  --semi-base-text-ui: 0.9375rem;
   --text-ui--line-height: calc(22 / 15);
+  --semi-base-text-ui--line-height: calc(22 / 15);
   --text-lead: 1rem;
   --text-lead--line-height: calc(22 / 16);
   --text-input: 0.9375rem;
@@ -1335,7 +1425,9 @@
 :is([data-text-size="dense"], [data-text-size="standard"], :root:where(:not([data-text-size="legacy"]))) [data-density="compact"],
 [data-density="compact"] :is([data-text-size="dense"], [data-text-size="standard"], :root:where(:not([data-text-size="legacy"]))) {
   --text-ui: var(--semi-text-ui-compact);
+  --semi-base-text-ui: var(--semi-text-ui-compact);
   --text-ui--line-height: var(--semi-text-ui-compact--line-height);
+  --semi-base-text-ui--line-height: var(--semi-text-ui-compact--line-height);
   --text-lead: var(--semi-text-lead-compact);
   --text-lead--line-height: var(--semi-text-lead-compact--line-height);
   --text-input: var(--semi-text-input-compact);
@@ -1346,6 +1438,7 @@
     --semi-touch-target: 2.75rem;
     --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
     --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
+    --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
   }
   :is([data-text-size="dense"], [data-text-size="standard"], :root:where(:not([data-text-size="legacy"]))) {
     --text-hero: 2.125rem;
@@ -1394,7 +1487,9 @@
   }
   :is([data-text-size="dense"], :root:where(:not([data-text-size="legacy"], [data-text-size="standard"]))) {
     --text-ui: 0.9375rem;
+    --semi-base-text-ui: 0.9375rem;
     --text-ui--line-height: calc(20 / 15);
+    --semi-base-text-ui--line-height: calc(20 / 15);
     --text-section: 1.25rem;
     --text-section--line-height: calc(25 / 20);
     --semi-text-ui-compact: 0.9375rem;
@@ -1404,7 +1499,9 @@
   }
   [data-text-size="standard"] {
     --text-ui: 1.0625rem;
+    --semi-base-text-ui: 1.0625rem;
     --text-ui--line-height: calc(22 / 17);
+    --semi-base-text-ui--line-height: calc(22 / 17);
     --text-section: 1.375rem;
     --text-section--line-height: calc(28 / 22);
     --semi-text-ui-compact: 1.0625rem;
@@ -1438,6 +1535,17 @@
     --text-hero: var(--semi-text-hero-even);
     --text-tab-xl: var(--semi-text-tab-xl-even);
   }
+}
+
+/* A small control size region: content you press and read in it is text-control */
+[data-control-size="small"][data-control-size] {
+  --text-ui: var(--text-control);
+  --text-ui--line-height: var(--text-control--line-height);
+}
+
+[data-control-size="small"] :is([data-control-size="regular"], [data-control-size="large"]) {
+  --text-ui: var(--semi-base-text-ui, 0.875rem);
+  --text-ui--line-height: var(--semi-base-text-ui--line-height, 1.5715);
 }
 
 /* In a tag, a badge, a check */

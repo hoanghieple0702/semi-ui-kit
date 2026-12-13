@@ -802,7 +802,7 @@ export function ChatPanel({
   // event goes on to the modal: React still bubbles portal events to it, and its backdrop closes on any click.
   const stop = (e: React.SyntheticEvent) => e.stopPropagation();
   return createPortal(
-    <div data-semi={semi} role="presentation" onClick={stop} onMouseDown={stop} onPointerDown={stop} onTouchStart={stop} onKeyDown={stop}>
+    <div data-semi={semi} data-control-size="regular" role="presentation" onClick={stop} onMouseDown={stop} onPointerDown={stop} onTouchStart={stop} onKeyDown={stop}>
       <div className={cn("fixed inset-0 z-dialog bg-overlay", !shown && "opacity-0 pointer-events-none transition-opacity")} aria-hidden />
       {panel}
     </div>,

@@ -96,6 +96,8 @@ neutral, colour only for a status (`decorative-icon-tones`) · no three feature 
 (a real number, a quote, a product shot) · icons only where they help scanning · sample text from the brand brief ·
 plain sections and white space next to cards. Title weight (400 / 500) and figure font come from Semi's tokens; density,
 type scale and text size are the product's (`data-density`, `data-type-scale`, `data-text-size` on `<html>`, `semi-lint.json`).
+**Control size** is a region's: `data-control-size="small|regular|large"` or `controlSize` (28 / 34 / 40px, rows 36 / 44 / 52,
+44 on touch); compact defaults to small; one size per bar, not `size="sm"` here and there (docs/TOKENS.md).
 
 **Density budgets (§4c, measured on the rendered page: `npx semi density <url>`, `test:ui`):** text ≥ 12px from a
 box's sides, ≥ 8px from top / bottom (`tight-box`) · list rows ≥ `h-control` when clickable, 6px around their text
