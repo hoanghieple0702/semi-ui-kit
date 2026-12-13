@@ -331,14 +331,20 @@ never a density fraction (no 28.8 / 25.2px):
 
 - **Select it** with `data-control-size="small|regular|large"` on `<html>` (the product default) or any wrapper (inner wins), or
   the `controlSize` prop of `DataTable`, `FilterChipRow`, `Drawer`, `SegmentedControl`, `PillTabs` (it sets the attribute on the
-  component's root). A small region also reads `text-control` for `text-ui` and `text-input`.
+  component's root). Mirror the `<html>` default as `"controlSize"` in `semi-lint.json`.
+- **Text:** where the attribute says `small` (a region or `<html>`), `text-ui` reads `text-control`; a regular or large region inside
+  reads the product's `text-ui` again. `text-input` never shrinks (iOS zooms into a field under 16px). Compact density's default
+  `small` changes heights only, not text.
+- **Table cells** pad 4px in a small region, so a row with a `size="sm"` action stays 36.
 - **Density** keeps its job (type sizes, the spacing unit) and sets a default tier on an element with no tier of its own:
-  `compact` is `small`, `regular` and `airy` are `regular`. An explicit `data-control-size` on that element wins.
+  `compact` is `small`, `regular` and `airy` are `regular`. An explicit `data-control-size` on that element or around it wins.
 - **Touch** (< 40rem, inside a text size): every tier is `max(tier, 44px)` through `--semi-touch-target` (the larger wins), rows
   too; under `legacy` there is no floor.
 - **Per element**: `h-control-sm` (28, `Button size="sm"`, `BTN_SM`) and `h-control-lg` (40, `size="lg"`, `BTN_LG`) are fixed whatever the
-  region's tier; `size="xs"` / pill stay 24. `h-11-touch` stays for an app's own cells.
-- **Popups** (menus, listboxes, pickers mounted in `<body>`) are outside the wrapper and keep regular rows.
+  region's tier; `size="xs"` / pill stay 24. `h-11-touch` stays for an app's own cells. An app's taller `h-*` on a table cell still wins over the row height.
+- **Popups and dialogs** (menus, listboxes, pickers, `Popover`, `Modal`, `CommandPalette`, `OptionSheet`) are always regular: they
+  set `data-control-size="regular"` themselves. `Drawer`, `FilterPanel` and `DetailOverlay` are panels: they follow the product
+  default (or `Drawer controlSize`). An app's own popup adds the attribute.
 - **Spacing**: control geometry (height, row, control padding) is fixed per tier; layout spacing (`p-card`, `gap-stack`, bar gaps) stays
   density-scaled.
 - Tokens: `--spacing-control`, `--spacing-field`, `--spacing-row` (h-row), `--spacing-control-sm`, `--spacing-control-lg`; lint

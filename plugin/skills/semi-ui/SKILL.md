@@ -141,6 +141,13 @@ create and edit in a `Modal` for a few fields, a page for a long form; copy in t
 **Final check** for every page you built: screenshot it at 375 and 1280, in dark and light. Is the first record visible
 without scrolling? Is there one `h1`? Is there at most one filled brand button? Does every colour mean something?
 
+## Control size: one per region
+
+A dense region (a toolbar or filter bar over a table, an inspector) takes `controlSize="small"` (`DataTable`,
+`FilterChipRow`, `Drawer`, `SegmentedControl`, `PillTabs`) or `data-control-size="small"` on its wrapper: 28px controls,
+36px rows, 44px on touch. Do not mix `size="sm"` buttons with regular fields in one bar. A whole product default goes on
+`<html data-control-size>` and as `"controlSize"` in `semi-lint.json` (compact density already defaults to small).
+
 ## The app's look: density, type scale and text size
 
 Since 1.0 Semi has one look for every brand (no Flat / Soft / Sharp styles; a leftover `data-style` does nothing). What
