@@ -58,9 +58,12 @@ test("every token type has a themed text utility (no raw colour)", () => {
 });
 
 test("identifier lookahead stays fast on a long one-line input, and tsx tags need no lookbehind", () => {
-  const t = Date.now();
+  // CPU time of this process, not the clock: a loaded machine stretches the clock and not the work (#398). The guarded
+  // regression is a quadratic lookahead, which costs CPU.
+  const t = process.cpuUsage();
   highlight("a:".repeat(19_000), "css");
-  assert.ok(Date.now() - t < 1500);
+  const { user, system } = process.cpuUsage(t);
+  assert.ok(user + system < 1_500_000, `${Math.round((user + system) / 1000)}ms of CPU`);
   assert.ok(types("const a: Array<string> = <B />;", "tsx").includes("tag:<B"));
   assert.ok(!types("const a: Array<string> = 1;", "tsx").includes("tag:<string"));
 });

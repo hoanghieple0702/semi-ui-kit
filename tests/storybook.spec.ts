@@ -2343,6 +2343,9 @@ test("GuidedEmptyState: the carousel steps with the keyboard, focus moves to the
 
 test("FeatureIntro: a dialog with focus trap and restore, Escape skips, and it waits while another dialog is open (#106)", async ({ page }) => {
   await open(page, "/components/feature-intro/", "dark");
+  // The full-screen example's lazy frame opens its own intro, which focuses its button whenever the frame happens to
+  // load: focus then leaves this page's dialog (#398). This test reads the inline example only.
+  await page.locator("iframe").evaluateAll((frames) => frames.forEach((f) => f.remove()));
   const trigger = example(page, "feature-intro/basic").getByRole("button", { name: "Xem lại giới thiệu" });
   const dialog = page.getByRole("dialog", { name: "Yêu cầu mua trên một màn hình" });
   await expect(async () => {
