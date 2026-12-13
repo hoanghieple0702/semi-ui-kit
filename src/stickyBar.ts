@@ -146,9 +146,16 @@ export function useStickyBarPin(barRef: RefObject<HTMLDivElement | null>, enable
     /** The gap the list keeps under the bar: a reader panel sticks at that distance below the bar, so it stops moving the
      * moment the bar sticks (it would scroll on by the gap otherwise). */
     let layoutTop: number | null = null;
+    const LAYOUT_VARS = ["--sticky-tail", "--sticky-gap", "--sticky-room", "--sticky-top0", "--sticky-top1", "--sticky-dist"];
+    /** The layout is gone (the host stays): its numbers go too, or a later one would start from stale ones. */
+    const clearLayout = () => {
+      layoutTop = null;
+      for (const v of LAYOUT_VARS) scroller.style.removeProperty(v);
+    };
     const measureGap = () => {
       const layout = scroller.querySelector<HTMLElement>("[data-list-reader]");
-      if (!layout || pin === null) return;
+      if (!layout) return clearLayout();
+      if (pin === null) return;
       layoutTop = layout.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientTop + scroller.scrollTop;
       setVar("--sticky-gap", `${Math.max(0, Math.round(layoutTop - (pin + getStickyTop() + bar.offsetHeight)))}px`);
       measureRoom();
@@ -181,7 +188,7 @@ export function useStickyBarPin(barRef: RefObject<HTMLDivElement | null>, enable
       if (layout) {
         const bottom = layout.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top - scroller.clientTop + scroller.scrollTop;
         setVar("--sticky-tail", `${Math.max(0, Math.round(scroller.scrollHeight - bottom))}px`);
-      }
+      } else clearLayout();
       const stickyTop = getStickyTop();
       // where a sticky table header sits: under the stuck bar
       setVar("--semi-sticky-head", `${Math.round(stickyTop + bar.offsetHeight)}px`);
@@ -399,7 +406,7 @@ export function useStickyBarPin(barRef: RefObject<HTMLDivElement | null>, enable
       scroller.removeAttribute("data-sticky-host");
       scroller.style.removeProperty("--sticky-pin");
       scroller.style.removeProperty("--sticky-view");
-      for (const v of ["--sticky-tail", "--sticky-gap", "--sticky-room", "--sticky-top0", "--sticky-top1", "--sticky-dist"]) scroller.style.removeProperty(v);
+      clearLayout();
       scroller.style.removeProperty("--semi-sticky-head");
       bar.removeAttribute("data-stuck");
       bar.removeAttribute("data-searching");

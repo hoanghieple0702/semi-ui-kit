@@ -28,7 +28,7 @@ example, keep its imports from `@semi/ui`. Generated from `examples/` and the ty
 | [Field, Input, Textarea](field.md) | `Field`, `Input`, `Textarea` | Every form control: wrap it in Field instead of writing a <label>. |
 | [FileDrop](file-drop.md) | `FileDrop`, `DropZone` | Choosing or dropping one or more files: CSV import, product photos, invoices, firmware, model files (FileDrop). |
 | [Filter chip row](filter-chip-row.md) | `FilterChipRow`, `FilterChip`, `FilterOptions` | The filters of a list, grid or table page on desktop and iPad (md+), under its SearchPill in a StickyContextBar. |
-| [Filter panel](filter-panel.md) | `PhoneFilterBar`, `FilterPanel` | Below md on every page that has a FilterChipRow on desktop (same filters, same state). |
+| [Filter panel](filter-panel.md) | `PhoneFilterBar`, `FilterPanel`, `FilterSheet` | Below md on every page that has a FilterChipRow on desktop (same filters, same state). |
 | [Form actions, unsaved guard, validation](form-actions.md) | `FormActions`, `useUnsavedGuard`, `useFormValidation`, `FormErrorSummary` | Every form: the action row is FormActions, never a hand-ordered pair of buttons. |
 | [Hint textarea](hint-textarea.md) | `HintTextarea` | A message or note where people mention a record (@ a supplier, a colleague) or insert a template or command (/). |
 | [Input group](input-group.md) | `InputGroup` | Money and units, URLs and domains, a copy or reveal button inside the field. |
@@ -58,6 +58,7 @@ example, keep its imports from `@semi/ui`. Generated from `examples/` and the ty
 | [Hover card](hover-card.md) | `HoverCard` | Peek at a linked record without opening it. |
 | [Menu](menu.md) | `Menu` | Secondary actions of a row, card or page (Đổi tên, Nhân bản, Xoá): G2, G4. |
 | [Modal](modal.md) | `Modal` | A short task that needs the user's full attention (edit settings, create an item). |
+| [Option sheet](option-sheet.md) | `OptionSheet`, `CheckRow`, `MatchText` | A choice among many options on a phone: a filter group, a field of a form, a long list a popover would crop. |
 | [Popover](popover.md) | `Popover` | Quick edits without leaving the page (rename, set a limit), compact filter forms. |
 | [Toast](toast.md) | `ToastHost` | Confirm an action happened (Đã lưu): toast.success, shown once, never a modal. |
 | [Tooltip](tooltip.md) | `Tooltip` | Name an icon-only control; add a short hint to a truncated value. |

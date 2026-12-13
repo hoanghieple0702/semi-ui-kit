@@ -15,25 +15,42 @@
 const FADE_STEPS = 12;
 const VARS = ["--semi-fade-h", "--semi-fade-bg", "--semi-fade-gap", "--semi-fade-inset", "--semi-fade-pad", "--semi-fade-x", "--semi-fade-w"];
 
-const bound = new Set<HTMLElement>();
+// keyed by the element, so what an element needs lives and dies with it
+const bound = new WeakMap<HTMLElement, () => void>();
 
-/** The colour a scroller sits on: its own background, else the nearest ancestor's that is not transparent. */
+/** The alpha of a computed colour (rgb / rgba, and the slash forms of color(), oklab(), lab() ...): 1 when it has none. */
+function alpha(c: string): number {
+  if (c === "transparent") return 0;
+  const m = /,\s*([\d.]+%?)\s*\)$/.exec(c) ?? /\/\s*([\d.]+%?)\s*\)$/.exec(c);
+  if (!m) return 1;
+  return m[1].endsWith("%") ? parseFloat(m[1]) / 100 : parseFloat(m[1]);
+}
+
+/** The colour a scroller sits on: its own background, else the nearest ancestor's that is opaque (a translucent surface would show the content through the fade). */
 function surface(el: HTMLElement): string {
   for (let n: HTMLElement | null = el; n; n = n.parentElement) {
     const c = getComputedStyle(n).backgroundColor;
-    if (c && c !== "transparent" && !/^rgba\(\s*[\d.]+,\s*[\d.]+,\s*[\d.]+,\s*0\s*\)$/.test(c)) return c;
+    if (c && alpha(c) >= 0.99) return c;
   }
   return "var(--semi-panel)";
 }
 
 // document-wide: one resize listener and one theme observer for all scrollers, removed with the last one
-const refresh = new Set<() => void>();
+const refresh = new Set<WeakRef<() => void>>();
 let themeObserver: MutationObserver | null = null;
+const refs = new WeakMap<() => void, WeakRef<() => void>>();
 const sweep = () => {
-  for (const f of Array.from(refresh)) f();
+  for (const r of Array.from(refresh)) {
+    const f = r.deref();
+    if (f) f();
+    else refresh.delete(r); // the element was collected without a callback
+  }
+  if (!refresh.size) stop();
 };
 function retain(f: () => void) {
-  refresh.add(f);
+  const r = new WeakRef(f);
+  refs.set(f, r);
+  refresh.add(r);
   if (refresh.size !== 1) return;
   window.addEventListener("resize", sweep);
   // a theme change recolours the surface
@@ -41,8 +58,11 @@ function retain(f: () => void) {
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "data-style"] });
 }
 function release(f: () => void) {
-  refresh.delete(f);
-  if (refresh.size) return;
+  const r = refs.get(f);
+  if (r) refresh.delete(r);
+  if (!refresh.size) stop();
+}
+function stop() {
   window.removeEventListener("resize", sweep);
   themeObserver?.disconnect();
   themeObserver = null;
@@ -52,7 +72,6 @@ function release(f: () => void) {
 export function scrollFade(target: HTMLElement | null): void {
   if (!target || bound.has(target) || typeof ResizeObserver === "undefined" || target instanceof HTMLTextAreaElement) return;
   const el: HTMLElement = target;
-  bound.add(el);
   let overlays: HTMLElement[] | null = null; // sticky / fixed descendants, looked up again when the content changes
   let on = false;
   let fade = 0; // the fade's height in px, from the spacing token
@@ -79,6 +98,9 @@ export function scrollFade(target: HTMLElement | null): void {
     const cs = getComputedStyle(el);
     const more = el.scrollHeight - el.clientHeight - el.scrollTop;
     if (more <= 1 || !/auto|scroll/.test(cs.overflowY)) return off();
+    // a grid scroller with a row gap cannot take the box back (the gap before an extra row stays: it would grow the scroll
+    // range by the gap), so it shows no fade; without a gap the box has no effect on the layout
+    if (/grid/.test(cs.display) && (parseFloat(cs.rowGap) || 0) > 0) return off();
     if (!full && on) return height();
     pad = parseFloat(cs.paddingBottom) || 0;
     // the fade's height in px, from the spacing token, read through scroll padding. That padding stays, so a focused row
@@ -128,7 +150,7 @@ export function scrollFade(target: HTMLElement | null): void {
     set("--semi-fade-inset", `${Math.max(0, bottom - edge)}px`);
     set("--semi-fade-pad", `${pad}px`);
     set("--semi-fade-x", `${x}px`);
-    set("--semi-fade-w", w === width ? "auto" : `${w}px`);
+    set("--semi-fade-w", w === width ? "100%" : `${w}px`);
     height();
     if (!on) {
       on = true;
@@ -160,7 +182,6 @@ export function scrollFade(target: HTMLElement | null): void {
     el.removeEventListener("animationend", onSettle);
     el.removeEventListener("transitionend", onSettle);
     release(again);
-    bound.delete(el);
     on = false;
     el.removeAttribute("data-scroll-fade");
     for (const v of VARS) el.style.removeProperty(v);
@@ -171,6 +192,7 @@ export function scrollFade(target: HTMLElement | null): void {
   el.addEventListener("scroll", onScroll, { passive: true });
   el.addEventListener("animationend", onSettle); // a popover or sheet that scales or slides in is measured again
   el.addEventListener("transitionend", onSettle);
+  bound.set(el, destroy);
   retain(again);
   apply();
 }

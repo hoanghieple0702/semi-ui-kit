@@ -15,6 +15,8 @@ export interface FilterOption {
   icon?: IconName;
   /** How many rows have it (shown on the right of the option). */
   count?: number;
+  /** OptionSheet only: listed again under "Gợi ý" at the top while the search is empty (a long list's likely picks). */
+  suggested?: boolean;
 }
 
 /** What a filter is, without its state: the page declares these once. */

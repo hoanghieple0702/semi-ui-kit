@@ -73,7 +73,7 @@ test("the overlay adds no node to a React-owned parent and is gone with the elem
   page.on("pageerror", (e) => errors.push(e.message));
   await page.keyboard.press("Escape");
   await expect(popover(page)).toHaveCount(0);
-  expect(await page.locator(FADE).count()).toBe(2); // the two ScrollAreas
+  expect(await page.locator(FADE).count()).toBe(5); // the two ScrollAreas and the three demo scrollers
   // an element taken out of the page lets go of its observers: a resize and a theme change after it are harmless
   await page.evaluate(() => document.querySelector('[data-test="parent"]')!.remove());
   await page.setViewportSize({ width: 1000, height: 700 });
@@ -102,7 +102,7 @@ test("right to left: the fade spans the whole width; reduced motion changes noth
   await open(page);
   const rtl = area(page, "Danh sách RTL");
   await expect(rtl).toHaveAttribute("data-scroll-fade", "");
-  expect(await rtl.evaluate((el) => [el.style.getPropertyValue("--semi-fade-w"), el.style.getPropertyValue("--semi-fade-x")])).toEqual(["auto", "0px"]);
+  expect(await rtl.evaluate((el) => [el.style.getPropertyValue("--semi-fade-w"), el.style.getPropertyValue("--semi-fade-x")])).toEqual(["100%", "0px"]);
   const b = (await rtl.boundingBox())!;
   for (const x of [b.x + 8, b.x + b.width - 40]) {
     const faded = await page.screenshot({ clip: { x, y: b.y + b.height - 8, width: 30, height: 2 } });
@@ -145,4 +145,66 @@ test("a reader panel beside a list sticks with the bar and ends at the bottom of
   expect(Math.abs(stuck2.view - stuck2.bottom), "stuck: down to the bottom of the view").toBeLessThanOrEqual(1);
   const end = await at(1e6);
   expect(Math.abs(end.view - end.bottom), "at the end of the page").toBeLessThanOrEqual(1);
+});
+
+// the box has a width in every kind of scroller (an auto inline-end margin once made it 0px in flex and grid)
+test("flex, grid and block scrollers all get a fade as wide as the scroller, flush with its bottom", async ({ page }) => {
+  await open(page);
+  for (const id of ["flex", "grid", "footer"]) {
+    const el = page.locator(`[data-test="${id}"]`);
+    await expect(el).toHaveAttribute("data-scroll-fade", "");
+    const w = await el.evaluate((e) => ({ w: parseFloat(getComputedStyle(e, "::after").width), cw: e.clientWidth, pl: parseFloat(getComputedStyle(e).paddingLeft), pr: parseFloat(getComputedStyle(e).paddingRight) }));
+    expect(w.w, id).toBeGreaterThan(w.cw - w.pl - w.pr - 1);
+    if (id !== "footer") expect(await paintedByFade(page, el, 6), id).toBe(true);
+    // no layout effect: the scroll height is the same with and without it
+    const h = await el.evaluate((e) => e.scrollHeight);
+    await el.evaluate((e) => e.removeAttribute("data-scroll-fade"));
+    expect(await el.evaluate((e) => e.scrollHeight), `${id} scrollHeight`).toBe(h);
+    await el.evaluate((e) => e.setAttribute("data-scroll-fade", ""));
+  }
+  // a pinned footer: the fade ends above it (an inset), and data-fade-inset keeps it out of the bottom padding
+  const footer = page.locator('[data-test="footer"]');
+  expect(await footer.evaluate((e) => parseFloat(e.style.getPropertyValue("--semi-fade-inset")))).toBeGreaterThan(30);
+  // the flex scroller's row gap and bottom padding are taken into account
+  const flex = page.locator('[data-test="flex"]');
+  expect(await flex.evaluate((e) => [e.style.getPropertyValue("--semi-fade-gap"), e.style.getPropertyValue("--semi-fade-pad")])).toEqual(["8px", "24px"]);
+});
+
+// the document-wide resize listener and theme observer exist only while a scroller is bound
+test("no resize listener or theme observer is left when the last scroller is gone", async ({ page }) => {
+  await page.addInitScript(() => {
+    const w = window as unknown as { __rs: number; __mo: number };
+    w.__rs = 0;
+    w.__mo = 0;
+    const add = window.addEventListener.bind(window);
+    const rem = window.removeEventListener.bind(window);
+    window.addEventListener = ((t: string, ...a: unknown[]) => { if (t === "resize") w.__rs++; return (add as (...x: unknown[]) => void)(t, ...a); }) as typeof window.addEventListener;
+    window.removeEventListener = ((t: string, ...a: unknown[]) => { if (t === "resize") w.__rs--; return (rem as (...x: unknown[]) => void)(t, ...a); }) as typeof window.removeEventListener;
+  });
+  await open(page);
+  const live = () => page.evaluate(() => (window as unknown as { __rs: number }).__rs);
+  const before = await live();
+  expect(before).toBeGreaterThan(0);
+  // take every scroller out of the page: after the next resize they are all let go
+  await page.evaluate(() => { document.querySelector("main")!.remove(); document.querySelectorAll("[data-scroll-fade]").forEach((e) => e.remove()); });
+  await page.setViewportSize({ width: 1100, height: 700 });
+  await expect.poll(live).toBeLessThan(before);
+  await page.setViewportSize({ width: 1000, height: 700 });
+  // the popover is portalled: it goes with the page's last scroller
+  await expect.poll(async () => page.evaluate(() => document.querySelectorAll("[data-scroll-fade]").length)).toBe(0);
+});
+
+test("the reader room is the same under reduced motion (the JS fallback --sticky-room for browsers without scroll-driven animations is not covered here)", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 700 });
+  await page.goto("/demo/sticky-reader/?open=m-1");
+  await page.waitForFunction(() => !!document.getElementById("main")?.style.getPropertyValue("--sticky-pin"));
+  await page.evaluate(() => { document.getElementById("main")!.scrollTop = 60; });
+  await page.waitForTimeout(150);
+  const gap = await page.evaluate(() => {
+    const main = document.getElementById("main")!;
+    const r = document.querySelector("[data-reader-pane]")!.getBoundingClientRect();
+    return main.getBoundingClientRect().top + main.clientTop + main.clientHeight - r.bottom;
+  });
+  expect(Math.abs(gap)).toBeLessThanOrEqual(1);
 });

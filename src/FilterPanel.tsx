@@ -13,6 +13,7 @@ import { RadioGroup, Switch } from "./Choice";
 import { FilterOptions, type ListSelection } from "./FilterChipRow";
 import { composing, NoResults, PANEL_SEARCH, SearchField, SearchPlacement, useOptionSearch } from "./FilterSearch";
 import { useDialog } from "./a11y";
+import { useHistoryLayer } from "./historyLayer";
 import { useSemiLocale } from "./locale";
 import type { FilterDef } from "./filterParams";
 import type { SortDef } from "./SearchPill";
@@ -254,6 +255,8 @@ export function FilterPanel({
   sort,
   resultCount,
   title,
+  search,
+  history = false,
   children,
 }: {
   open: boolean;
@@ -267,6 +270,10 @@ export function FilterPanel({
   resultCount?: number;
   /** Heading (default "Bộ lọc"). */
   title?: string;
+  /** Pinned under the heading, above the filters (the page's search field; 1.13.0+). Its own Escape handling stays with it. */
+  search?: React.ReactNode;
+  /** The panel owns one history entry while open: the back swipe closes it, filters changed meanwhile stay in the URL (Drawer `history`). @default false */
+  history?: boolean;
   /** More settings under the filters (a ViewSwitch, a date range). */
   children?: React.ReactNode;
 }) {
@@ -275,6 +282,7 @@ export function FilterPanel({
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   const { titleId } = useDialog(ref, open && mounted, onClose);
+  useHistoryLayer(history && open && mounted, onClose);
   // the accordions of filters that are on start open (at most two), every time the panel opens
   const [openKeys, setOpenKeys] = useState<string[]>([]);
   useEffect(() => {
@@ -314,6 +322,7 @@ export function FilterPanel({
             {t.clearFilters}
           </button>
         </div>
+        {search && <div className="shrink-0 px-4 py-2 border-b border-divider">{search}</div>}
         <div ref={scrollFade} className="flex-1 overflow-y-auto overscroll-contain">
           {sort && (
             <div className={cn(section, "px-4 py-3")} role="group" aria-labelledby={`${titleId}-sort`}>

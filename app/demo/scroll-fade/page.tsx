@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button, Popover, ScrollArea } from "../../../src";
+import { scrollFade } from "../../../src/scrollFade";
 
 // Scroller fixtures for tests/scroll-fade.spec.ts (the overlay fade, #369): a popover (fixed, z-indexed), a space-y list
 // in a parent whose first-child rule must not move, and the same scroller in a right-to-left box.
@@ -26,6 +27,18 @@ export default function ScrollFadeDemo() {
             ))}
           </div>
         </ScrollArea>
+      </div>
+      <div className="grid grid-cols-3 gap-3">
+        <div ref={scrollFade} data-test="flex" className="h-40 overflow-y-auto bg-panel flex flex-col gap-2 p-3 pb-6">
+          {ROWS.map((n) => <div key={n} className="h-8 shrink-0 bg-panel-4">Dòng {n}</div>)}
+        </div>
+        <div ref={scrollFade} data-test="grid" className="h-40 overflow-y-auto bg-panel grid p-3">
+          {ROWS.map((n) => <div key={n} className="h-8 bg-panel-4">Dòng {n}</div>)}
+        </div>
+        <div ref={scrollFade} data-test="footer" data-fade-inset="" className="h-40 overflow-y-auto bg-panel flex flex-col pb-4 after:content-['']">
+          {ROWS.map((n) => <div key={n} className="h-8 shrink-0 bg-panel-4">Dòng {n}</div>)}
+          <div className="sticky bottom-0 h-10 bg-panel-4 mt-auto">Chân trang</div>
+        </div>
       </div>
       <div dir="rtl" data-test="rtl">
         <ScrollArea label="Danh sách RTL" className="h-48 bg-panel">

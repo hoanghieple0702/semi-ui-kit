@@ -335,10 +335,12 @@ html[data-shell-screen] body {
   z-index: 1;
   box-sizing: border-box;
   bottom: calc(var(--semi-fade-inset, 0px) - var(--semi-fade-pad, 0px));
-  width: var(--semi-fade-w, auto);
+  width: var(--semi-fade-w, 100%);
   height: var(--semi-fade-h, 0px);
   margin-block: calc(-1 * (var(--semi-fade-h, 0px) + var(--semi-fade-gap, 0px))) 0;
-  margin-inline: var(--semi-fade-x, 0px) auto;
+  margin-inline-start: var(--semi-fade-x, 0px);
+  margin-inline-end: 0;
+  justify-self: start;
   background: linear-gradient(to bottom, transparent, var(--semi-fade-bg, var(--semi-panel)));
   pointer-events: none;
 }
