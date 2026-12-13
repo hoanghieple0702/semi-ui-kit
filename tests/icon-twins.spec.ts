@@ -23,7 +23,8 @@ test("the more dots are at least a sixth of the box tall", async ({ page }) => {
   await page.goto(`${BASE}/icons/?q=more`);
   const dot = await page.getByTestId("real-size").locator("svg").last().evaluate((svg: SVGSVGElement) => {
     const path = svg.querySelector("path")!;
-    return path.getBBox().height + parseFloat(getComputedStyle(path).strokeWidth);
+    // the computed stroke is a number of the 24 box, with or without "px" or a calc() around it
+    return path.getBBox().height + Number(getComputedStyle(svg).strokeWidth.match(/[\d.]+/)?.[0]);
   });
   expect(dot).toBeGreaterThanOrEqual(3.5);
 });
