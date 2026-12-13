@@ -3101,6 +3101,22 @@ test("MinimalHeader without left keeps link and primary right-aligned (ds#344)",
   expect(Math.abs(edges.header - edges.primary)).toBeLessThanOrEqual(1);
 });
 
+test("search fields are capsules (#357): SearchPill and the RouteHeaderBanner field are fully round (the banner 34px)", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/components/search-pill/");
+  await page.waitForLoadState("networkidle");
+  const pill = page.locator('[data-semi="SearchPill"]').first();
+  await expect(pill).toBeVisible();
+  const radius = await pill.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius));
+  expect(radius).toBeGreaterThanOrEqual(9999);
+  await page.goto("/components/route-header-banner/");
+  await page.waitForLoadState("networkidle");
+  const banner = page.locator('[data-route-banner="header"]').first();
+  await expect(banner).toBeVisible();
+  expect(await banner.evaluate((el) => el.getBoundingClientRect().height)).toBe(34);
+  expect(await banner.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius))).toBeGreaterThanOrEqual(9999);
+});
+
 test("a page with panels in a row (data-panels) keeps 16px to its sides and bottom, one without keeps 24px (#368)", async ({ browser }) => {
   const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   await open(page, "/demo/list-reader/", "light");
