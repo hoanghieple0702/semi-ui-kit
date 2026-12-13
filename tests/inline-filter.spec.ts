@@ -193,6 +193,32 @@ test("without inline a pressed chip off the edge never scrolls the row", async (
   expect(await scrollLeft(page, "plain")).toBe(0);
 });
 
+test("a change of the option count leaves the row where it is (#411)", async ({ page }) => {
+  await open(page, 390, "?grow.grow=v1");
+  const group = row(page, "grow").locator('[role="group"]');
+  await group.evaluate((e) => e.scrollTo({ left: e.scrollWidth, behavior: "instant" }));
+  const at = await scrollLeft(page, "grow");
+  expect(at).toBeGreaterThan(50);
+  await page.getByTestId("grow").getByRole("button", { name: "Nhiều hơn" }).click();
+  await expect(row(page, "grow").getByRole("button", { name: "Mục 9", exact: true })).toBeAttached();
+  await page.waitForTimeout(400); // a smooth scroll would show by now
+  expect(await scrollLeft(page, "grow")).toBe(at);
+});
+
+test("at 320px a long bulk label is cut: the count stays whole and Done stays in the row (#411)", async ({ page }) => {
+  await open(page, 320);
+  await page.getByRole("checkbox", { name: "Đơn 1 (seg)" }).check();
+  const bulk = row(page, "seg").locator("[data-selection-bar]");
+  await bulk.getByRole("button", { name: "Đóng gói" }).evaluate((el) => ((el.querySelector("span") ?? el).textContent = "Đánh dấu đã giao cho đơn vị vận chuyển"));
+  const m = await row(page, "seg").evaluate((el) => {
+    const count = el.querySelector('[data-selection-bar] [role="status"]')!;
+    const right = el.getBoundingClientRect().right;
+    return { cut: count.scrollWidth - count.clientWidth, spill: Math.max(...[...el.querySelectorAll("[data-selection-bar] button")].map((b) => b.getBoundingClientRect().right - right)) };
+  });
+  expect(m.cut).toBeLessThanOrEqual(0);
+  expect(m.spill).toBeLessThanOrEqual(0.5);
+});
+
 test("options that load later: no popover chip first, the height holds", async ({ page }) => {
   await open(page, 390);
   const late = row(page, "late");

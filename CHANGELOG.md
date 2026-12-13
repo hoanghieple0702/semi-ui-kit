@@ -4,6 +4,7 @@ All notable changes to the **Semi Design System** (`@semi/ui` and `ui-kit` plugi
 
 ## Unreleased
 
+- **Fixed: `FilterChipRow inline` follow-ups (#411; part of 1.13.0):** on a narrow phone a long bulk action label is cut, the selected count stays whole and "Xong" stays in the row; a change in the number of options no longer scrolls the row back to the chosen chip. Documented: there is no loading or error state for inline options. Apps need no change.
 - **Fixed: a long `showLabel` pinned action stays within 24rem (#402; part of 1.13.0):** the label is cut with an ellipsis (the tooltip and accessible name keep it whole). Apps need no change.
 - **Added: lint warning `filter-under-search` (#401; part of 1.13.0):** a file with a `SearchPill` and a `FilterChipRow` and no `StickyContextBar` is told that the filters stay under the search on wide screens. A warning only; it never fails a run. Apps need no change.
 - **Fixed: bottom sheets survive Forward and late options (#399; part of 1.13.0):** Forward after a Back over a filter an app pushed while a sheet was open puts the filter back and keeps the sheet (it closed it). Options that arrive or change while an `OptionSheet` is open keep the search query (it was reset when their number crossed 5 or 12). Apps need no change.

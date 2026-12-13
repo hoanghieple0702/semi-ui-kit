@@ -572,7 +572,7 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
   clear the row's filter). With a `selection`, ticking a row (keep the rows' checkboxes shown) enters selection and the
   bar ("n đã chọn", `•••`, the bulk button, "Xong") takes the choices' place on the same line, at the same height.
   The "Tất cả" that is not counted is the `clearValue` option, also when it is a default view. `inline` does nothing
-  beside `leading` views; while the options are still loading the row holds its height and shows none. Labels too long for this, more than 10 options, two or more
+  beside `leading` views; while the options are still loading the row holds its height and shows none. There is no loading or error state: after a failed or empty load pass `inline={false}` or leave the row out. A long bulk label is cut on a phone; a change in the number of options does not scroll the row. Labels too long for this, more than 10 options, two or more
   filter groups (page views count as one): leave `inline` off, so a chip with its popover (`searchable` when long), on
   phones the config button's sheet.
 - **1.0 list calm & selection (#149, #173):** no result-count row: the list sits

@@ -456,7 +456,9 @@ export function FilterChipRow({
    * single filter with a `clearValue` option and up to 5 others is a SegmentedControl, else one toggle chip per option.
    * The `clearValue` option is not counted, also when it is a default view rather than "All" (up to 6 segments or 11
    * chips then). With more options, more filters, another kind or `leading` views the row is as without it; while the
-   * options are still empty (loading) the row holds its height and shows none. Leave it off where the labels are too
+   * options are still empty (loading) the row holds its height and shows none; there is no loading or error state, so
+   * when a load failed or came back empty, pass `inline={false}` (the usual chip, disabled for a single filter) or leave
+   * the row out, else its place stays blank. Leave it off where the labels are too
    * long for one row. While in effect, keep the row on phones (no `max-sm:hidden`, no PhoneFilterBar): it scrolls
    * sideways; below 640px `sort`, "Chọn" and `trailing` are hidden (the sort goes to SearchPill `config`), and so is
    * "Xoá lọc" beside a SegmentedControl ("All" does it). A `selection` is then entered by ticking a row (keep the rows'
@@ -492,14 +494,17 @@ export function FilterChipRow({
   // `inline`: a chosen chip off the edge scrolls into view on mount or when the choice comes from outside (a shared link,
   // Back); only the row moves
   const chosen = inlineDef && selectionKey(inlineDef.selected);
+  const shownFor = useRef<string | null>(null); // the choice the row already showed: a new count of options leaves it
   const optionCount = inlineDef?.options?.length;
   useEffect(() => {
     const own = sent.current;
     sent.current = null;
     const el = ref.current;
-    if (chosen === undefined || own === chosen) return;
+    if (chosen === undefined) return;
     const on = el?.querySelector('[aria-pressed="true"]');
-    if (!el || !on) return;
+    if (!el || !on || shownFor.current === chosen) return; // no chip yet (options still loading): try again on the next count
+    shownFor.current = chosen;
+    if (own === chosen) return;
     const [r, box, pad] = [on.getBoundingClientRect(), el.getBoundingClientRect(), cueInset(el)];
     if (r.left < box.left) el.scrollLeft -= box.left + pad - r.left;
     else if (r.right > box.right) el.scrollLeft += r.right - box.right + pad;
@@ -582,7 +587,7 @@ export function FilterChipRow({
         >
           {selecting && selection ? (
             <>
-              <span role="status" aria-live="polite" aria-atomic="true" className={cn("text-ui font-semibold text-strong tabular-nums whitespace-nowrap px-1", inlineDef && "max-sm:mr-auto max-sm:min-w-0 max-sm:truncate")}>
+              <span role="status" aria-live="polite" aria-atomic="true" className={cn("text-ui font-semibold text-strong tabular-nums whitespace-nowrap px-1", inlineDef && "max-sm:mr-auto max-sm:shrink-0")}>
                 {t.nSelected(selection.selected.length)}
               </span>
               {moreItems && moreItems.length > 0 && (
@@ -601,8 +606,9 @@ export function FilterChipRow({
                   icon={selection.primaryAction.icon}
                   disabled={selection.primaryAction.disabled || selection.selected.length === 0}
                   onClick={() => selection.primaryAction!.onClick(selection.selected)}
+                  className={inlineDef && "max-sm:shrink max-sm:min-w-0"}
                 >
-                  {selection.primaryAction.label}
+                  {inlineDef ? <span className="max-sm:truncate">{selection.primaryAction.label}</span> : selection.primaryAction.label}
                 </Button>
               )}
               <Button
