@@ -44,13 +44,48 @@ for (const t of TARGETS) {
   });
 }
 
-test("the stuck bar keeps the one row", async ({ page }) => {
+test("the stuck bar keeps the one row: the search and the slot keep their place", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 });
   await page.goto("/demo/sticky-list/");
-  const bar = page.locator("[data-sticky-bar]");
-  const before = await bar.evaluate((b) => b.getBoundingClientRect().height);
-  await page.locator("[data-sticky-bar] input[type=search], [data-sticky-bar] input").first().focus();
-  await expect(bar).toHaveAttribute("data-stuck", "");
-  const after = await bar.evaluate((b) => b.getBoundingClientRect().height);
-  expect(Math.abs(after - before)).toBeLessThan(2);
+  await page.locator("[data-sticky-bar] [data-field-frame]").waitFor();
+  const before = await geometry(page, "");
+  await page.locator("[data-sticky-bar] input").first().focus();
+  await expect(page.locator("[data-sticky-bar]")).toHaveAttribute("data-stuck", "");
+  await page.waitForTimeout(500); // the 250ms pin settles
+  const after = await geometry(page, "");
+  for (const g of [before, after]) {
+    expect(Math.abs(g.rest[0].mid - g.pill.mid)).toBeLessThan(6); // still one row
+    expect(g.rest[0].x).toBeGreaterThan(g.pill.x + g.pill.w - 1);
+  }
+  expect(Math.abs(after.pill.x - before.pill.x)).toBeLessThan(2);
+  expect(Math.abs(after.rest[0].x - before.rest[0].x)).toBeLessThan(2);
+  expect(Math.abs(after.pill.w - before.pill.w)).toBeLessThan(2);
 });
+
+test("a search whose slot is hidden at this width keeps the whole row", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.goto("/demo/sticky-list/");
+  await page.locator("[data-sticky-bar] [data-field-frame]").waitFor();
+  await page.evaluate(() => {
+    const bar = document.querySelector("[data-sticky-bar]")!;
+    for (const c of [...bar.children].slice(1)) (c as HTMLElement).style.display = "none";
+  });
+  const bar = page.locator("[data-sticky-bar]");
+  await expect(bar).toHaveAttribute("data-solo", "", { timeout: 3000 }).catch(() => {});
+  // the observer reacts to a size change, not to a style: nudge the width
+  await page.setViewportSize({ width: 1281, height: 700 });
+  await expect(bar).toHaveAttribute("data-solo", "");
+  const g = await geometry(page, "");
+  expect(g.pill.w).toBeGreaterThan(g.bar * 0.8);
+});
+
+for (const width of [768, 390, 320]) {
+  test(`list page at ${width}px: ${width >= 640 ? "one row" : "stacked"}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/demo/sticky-list/");
+    await page.locator("[data-sticky-bar] [data-field-frame]").waitFor();
+    const g = await geometry(page, "");
+    if (width >= 640) expect(g.pill.w).toBeLessThanOrEqual(21 * 16);
+    else expect(g.pill.w).toBeGreaterThan(g.bar * 0.8);
+  });
+}

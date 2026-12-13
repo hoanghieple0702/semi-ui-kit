@@ -119,7 +119,7 @@ export default function IconsPage() {
             value={search}
             onChange={setSearch}
             label="Tìm icon"
-            placeholder="Tên, alias hoặc ý định: checkout, database, xoá, giao hàng…"
+            placeholder="Tên, alias hoặc ý định"
             focusKey="/"
             debounce={0}
           />

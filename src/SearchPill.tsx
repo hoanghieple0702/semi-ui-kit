@@ -106,8 +106,9 @@ export function BarActions({
 }
 
 // from sm: one row; the first child (the search) is 20rem and narrows to 14rem, the rest share what is left
+// (a Fragment child is fine: it is the DOM children that count; touch screens wrap the chips, so the search sits on the first row)
 const SAME_ROW =
-  "sm:flex-row sm:items-center sm:gap-3 sm:[&>:first-child]:flex-[0_1_20rem] sm:[&>:first-child]:min-w-56 sm:[&>:not(:first-child)]:flex-1 sm:[&>:not(:first-child)]:min-w-0";
+  "sm:has-[>:nth-child(2)]:not-data-solo:flex-row sm:has-[>:nth-child(2)]:not-data-solo:items-center sm:has-[>:nth-child(2)]:not-data-solo:semi-touch:items-start sm:has-[>:nth-child(2)]:not-data-solo:gap-3 sm:has-[>:nth-child(2)]:not-data-solo:[&>:first-child]:flex-[0_1_20rem] sm:has-[>:nth-child(2)]:not-data-solo:[&>:first-child]:min-w-56 sm:has-[>:nth-child(2)]:not-data-solo:[&>:not(:first-child)]:flex-1 sm:has-[>:nth-child(2)]:not-data-solo:[&>:not(:first-child)]:min-w-0";
 
 /**
  * The search and filter bar of a list page, pinned to the top of the scrolling content while the rows scroll under it.
@@ -146,8 +147,21 @@ export function StickyContextBar({
 }) {
   const barRef = useRef<HTMLDivElement>(null);
   useStickyBarPin(barRef, pin);
-  // a search with something beside it (the filters slot): one row from sm up, the search only as wide as it needs
-  const sameRow = React.Children.toArray(children).length > 1;
+  // a search with something shown beside it (the filters slot): one row from sm up, the search only as wide as it needs.
+  // CSS says "a second child" first (no jump on load); once measured, a bar whose other children are all hidden at this
+  // width (a `max-md:hidden` chip row) is `data-solo`: the search keeps the whole row.
+  useEffect(() => {
+    const bar = barRef.current;
+    if (!bar) return;
+    const measure = () => {
+      const others = [...bar.children].slice(1);
+      bar.toggleAttribute("data-solo", others.length > 0 && others.every((c) => c.getClientRects().length === 0));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(bar);
+    return () => ro.disconnect();
+  }, []);
   // STICKY_TOOLBAR has py-2.5 (10px bottom padding) + -my-2.5; mb-1.5 (6px) leaves 16px from the filter row to the list.
   return (
     <div data-semi="StickyContextBar"
@@ -155,8 +169,7 @@ export function StickyContextBar({
       data-sticky-bar=""
       role={label ? "search" : undefined}
       aria-label={label}
-      data-same-row={sameRow ? "" : undefined}
-      className={cn(STICKY_TOOLBAR, "shrink-0 flex flex-col gap-2 mb-1.5", sameRow && SAME_ROW, className)}
+      className={cn(STICKY_TOOLBAR, "shrink-0 flex flex-col gap-2 mb-1.5", SAME_ROW, className)}
     >
       {children}
     </div>
