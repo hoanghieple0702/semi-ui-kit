@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
+import { svgProblem } from "../../scripts/svg-check.mjs";
 import { warnHits } from "../semi-lint.mjs";
 import { addLogos, logos, searchLogos, usedLogos } from "../../cli/logos.mjs";
 
@@ -57,4 +58,12 @@ test("logo-hotlink: a logo service's image URL warns; a link to the site and <Lo
     assert.deepEqual(rules(code), ["logo-hotlink"], code);
   for (const code of [`const A = "https://vnlogos.com/logo/vcb/";`, `const A = "https://img.vietqr.io/image/970436-1-compact.png";`, `<Logo name="vcb" />;`])
     assert.deepEqual(rules(code), [], code);
+});
+
+test("every logo SVG is plain drawing, and the check refuses what could run or load something", () => {
+  for (const dir of ["banks", "tech"])
+    for (const f of readdirSync(new URL(`../../logos/${dir}`, import.meta.url)))
+      if (f.endsWith(".svg")) assert.equal(svgProblem(read(`${dir}/${f}`)), null, f);
+  for (const bad of ["<script/>", "<foreignObject/>", "<iframe/>", "<object/>", '<animate attributeName="href" to="javascript:x()"/>', '<use href = "https://x.test/a.svg#a"/>', '<use xlink:href ="https://x.test/a.svg#a"/>', '<style>@import "https://x.test/a.css";</style>', '<path style="fill:url(https://x.test/a)"/>', '<path onload ="x()"/>', "<x:script/>"])
+    assert.ok(svgProblem(`<svg>${bad}</svg>`), bad);
 });

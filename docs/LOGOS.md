@@ -1,6 +1,6 @@
 # Logos
 
-1449 logos by id: Vietnamese banks (48), merchant brands (393, with construction, telecom, universities and more) and
+1431 logos by id: Vietnamese banks (48), merchant brands (375, with construction, telecom, universities and more) and
 tech products (1008), from [vnlogos](https://github.com/RinNguyens/vnlogos). Gallery: the docs site's **Logos** page.
 
 ## Use
@@ -39,7 +39,7 @@ An app that does not import `@semi/ui/logos` gets no logo code or file in its bu
 
 Every logo is its owner's trademark and no licence to it is granted. Use it to identify that bank, merchant or
 product, unchanged, never as your own identity or to suggest a partnership. vnlogos' code and data are MIT. The
-notice that ships with the files is `logos/NOTICE.md`, with how an owner asks for removal.
+notices that ship with the files are `logos/NOTICE.md` (with how an owner asks for removal) and vnlogos' `logos/TRADEMARKS.md`.
 
 ## Re-sync (maintainers)
 
@@ -50,6 +50,6 @@ npm run build:manifest && npm run check
 ```
 
 It rewrites `logos/` and `src/logos/names.ts`, records the commit in `logos/source.json`, resizes brand tiles to 128px
-WebP, keeps no one-colour (`-mono`) files, dishes or line icons, and drops ids in upstream `data/removed.json`. An id
+WebP, keeps no letter-tile placeholders, one-colour (`-mono`) files, dishes or line icons, and drops ids in upstream `data/removed.json`. An id
 that disappears is a breaking change for apps that name it: check the diff of `names.ts` and note it in the CHANGELOG.
 To remove a logo here before upstream does, delete it upstream-side in your clone's `data/removed.json` and re-sync.

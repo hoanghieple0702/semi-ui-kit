@@ -3050,3 +3050,11 @@ test("panels in a row: stays 16px in one pane and on a phone, nothing bleeds pas
   }
   await page.close();
 });
+
+test("logos gallery: the build copies the logo files, and they load (#420)", async ({ page }) => {
+  await open(page, "/logos/", "light");
+  const loaded = () => page.locator('[data-semi="Logo"] img').first().evaluate((i: HTMLImageElement) => i.naturalWidth);
+  await expect.poll(loaded).toBeGreaterThan(0);
+  await page.getByRole("radio", { name: "Thương hiệu" }).click();
+  await expect.poll(loaded).toBeGreaterThan(0);
+});

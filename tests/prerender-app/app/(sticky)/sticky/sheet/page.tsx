@@ -1,7 +1,7 @@
 "use client";
 
 // The phone config sheet (FilterSheet), its option sheets (OptionSheet) and a form select on a phone (ds#379).
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Button } from "../../../../../../src/Button";
 import { CustomSelect } from "../../../../../../src/CustomSelect";
 import { useFilterParams } from "../../../../../../src/FilterChipRow";
@@ -27,16 +27,27 @@ export default function SheetPage() {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState("");
   const [pushOpen, setPushOpen] = useState(false);
+  // a sheet whose options keep arriving after it opened (6, then 14 on the window event "grow")
+  const [growOpen, setGrowOpen] = useState(false);
+  const [grown, setGrown] = useState(6);
+  useEffect(() => {
+    if (!growOpen) return setGrown(6);
+    const grow = () => setGrown(14);
+    window.addEventListener("grow", grow);
+    return () => window.removeEventListener("grow", grow);
+  }, [growOpen]);
   const status = f.filters.find((x) => x.key === "status")!;
   return (
     <Page title="Sheet">
       <Button data-testid="open-config" aria-haspopup="dialog" onClick={() => setOpen(true)}>Cấu hình</Button>
       <Button data-testid="open-push" aria-haspopup="dialog" onClick={() => setPushOpen(true)}>Đẩy</Button>
+      <Button data-testid="open-grow" aria-haspopup="dialog" onClick={() => setGrowOpen(true)}>Tải dần</Button>
       <output data-testid="form-value">{form}</output>
       <output data-testid="url-state">{f.params.toString()}</output>
       <CustomSelect aria-label="Quốc gia nhận" variant="field" value={form} onChange={setForm} options={COUNTRIES.map((c, i) => ({ value: `c${i}`, label: c }))} />
       {/* a sheet whose app writes filters with push (the default of useFilterParams().onChange) */}
       <OptionSheet open={pushOpen} onClose={() => setPushOpen(false)} title="Đẩy" options={status.options ?? []} selected={status.selected} onChange={(s) => f.onChange("status", s)} />
+      <OptionSheet open={growOpen} onClose={() => setGrowOpen(false)} title="Tải dần" options={Array.from({ length: grown }, (_, i) => ({ value: `m${i}`, label: `Mục ${i + 1}` }))} selected={[]} onChange={() => {}} />
       <FilterSheet open={open} onClose={() => setOpen(false)} filters={f.filters} onChange={f.onChange} onClear={f.onClear} sort={f.sortDef} resultCount={12} />
     </Page>
   );

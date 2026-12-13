@@ -9,6 +9,8 @@ by vnlogos or by Semi. They are included only to identify the real bank, merchan
 own data or in a list to choose from. Semi is not affiliated with, endorsed by or sponsored by any owner.
 Do not use a logo to suggest a relationship, in your own identity, on goods, or changed (recoloured,
 cropped, distorted or combined with other marks). An owner's own brand rules win.
+The full list of what is not allowed is vnlogos' [TRADEMARKS.md](TRADEMARKS.md), shipped beside this file, and
+it applies to these copies too.
 
 Removal: an owner can ask for a logo to be changed or removed by opening an issue at
 <https://github.com/hoanghuynh296/semi-ui-kit/issues> or upstream at

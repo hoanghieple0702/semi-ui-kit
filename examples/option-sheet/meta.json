@@ -31,7 +31,7 @@
     "There is no X: \"Xong\" closes, and so do Escape, the backdrop and a drag down."
   ],
   "notes": [
-    "More than 5 options: the search field and \"Gợi ý\" (the options with suggested: true, listed again at the top while the search is empty). 5 or fewer: check rows only. With a search the sheet opens at large; a list of more than 12 options opens at medium and grows to large when scrolled; a short list stays at medium. All options are rendered: above about 200, a windowed list is a follow-up.",
+    "More than 5 options: the search field and \"Gợi ý\" (the options with suggested: true, listed again at the top while the search is empty). 5 or fewer: check rows only. With a search the sheet opens at large; a list of more than 12 options opens at medium and grows to large when scrolled; a short list stays at medium. All options are rendered: above about 200, a windowed list is a follow-up. The height is chosen when the sheet opens: one opened while its options still load stays at medium when they arrive (on purpose, so it never jumps under the finger; a long list still grows to large on scroll).",
     "Owner to confirm: what \"suggestions\" are. The kit only shows what the app flags (suggested: true); it never ranks.",
     "single: onChange gets [value], or [] for the clearValue; the sheet closes. Without a clearValue \"Bỏ chọn\" gives []; pass clearable={false} when a value is always needed (a sort, a form select)."
   ],

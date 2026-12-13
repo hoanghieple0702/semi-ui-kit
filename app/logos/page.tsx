@@ -31,8 +31,10 @@ export default function LogosPage() {
   useEffect(() => setShown(STEP), [search, kind]);
 
   const copy = (id: string) => {
-    void navigator.clipboard.writeText(`<Logo name="${id}" />`);
-    toast.success(`Đã copy <Logo name="${id}" />. Chép file vào app: npx semi logos add ${id}`);
+    navigator.clipboard.writeText(`<Logo name="${id}" />`).then(
+      () => toast.success(`Đã copy <Logo name="${id}" />. Chép file vào app: npx semi logos add ${id}`),
+      () => toast.error(`Không copy được. Đoạn mã: <Logo name="${id}" />`),
+    );
   };
 
   return (

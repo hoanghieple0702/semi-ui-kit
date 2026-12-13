@@ -22,8 +22,7 @@
     "./site": "./site/index.ts",
     "./examples/list.json": "./examples/list.generated.json",
     "./logos": "./src/logos/index.ts",
-    "./logos.json": "./logos/logos.json",
-    "./logos/*": "./logos/*"
+    "./logos.json": "./logos/logos.json"
   },
   "bin": {
     "semi-lint": "lint/semi-lint.mjs",

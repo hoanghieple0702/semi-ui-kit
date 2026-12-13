@@ -113,9 +113,9 @@ for (const view of [[375, true], [375, false], [1280, false]] as [number, boolea
         const all = await headers(page, '[data-testid="click"]');
         const plain = all.find((h) => !h.sortable)!;
         for (const h of all) expect.soft(Math.abs(h.top - plain.top), `${at} "${h.text}" beside a plain header`).toBeLessThanOrEqual(0.1);
-        // The opt-out: 36px times the density unit, 44px where the sort buttons are 44px (no border line since 1.12.0).
+        // The opt-out: 36px in every density (#406), 44px times the density unit where the sort buttons are 44px (no border line since 1.12.0).
         const u = UNIT[density];
-        if (size === "legacy") expect.soft(Math.abs(all[0].height - (touch && width < 640 ? 11 * u : 9 * u)), `${at} header ${all[0].height}`).toBeLessThan(0.1);
+        if (size === "legacy") expect.soft(Math.abs(all[0].height - (touch && width < 640 ? 11 * u : 36)), `${at} header ${all[0].height}`).toBeLessThan(0.1);
       }
     await docs.close();
     await page.close();

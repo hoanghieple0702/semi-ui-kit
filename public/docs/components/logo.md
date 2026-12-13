@@ -1,6 +1,6 @@
 # Logo
 
-Logos of Vietnamese banks, merchant brands and tech products (1449, from vnlogos), by id like Icon. The files are not in the JS bundle: copy the ones the app shows into public/logos with `npx semi logos add <id…>`. Each logo is its owner's trademark: identification only.
+Logos of Vietnamese banks, merchant brands and tech products (1431, from vnlogos), by id like Icon. The files are not in the JS bundle: copy the ones the app shows into public/logos with `npx semi logos add <id…>`. Each logo is its owner's trademark: identification only.
 
 ## When to use
 
