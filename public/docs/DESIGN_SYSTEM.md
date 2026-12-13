@@ -996,8 +996,9 @@ reduced motion), from the panel colour to transparent (right in dark and light, 
 click (`pointer-events-none`, `aria-hidden`); the system overlay scrollbar stays as it is. Your own scroller on
 `bg-panel` gets it with `useScrollEdges(ref)` (`top`, `bottom`, `scrolls`, `focusable`: while it scrolls or has focus) and one
 `SCROLL_EDGE.top` / `.bottom` span per edge in a `relative` wrapper (doc `scroll-edge`). It is one form of the only gradient Semi allows (§0): never copy its value (`semi-lint` `gradient` stays an error for the forms 1.3 blocked; Tailwind 4's `bg-linear-*` / `bg-radial` / `bg-conic` and `conic-gradient` are the warning `gradient-form`; only Semi's own lines pass both). **Other vertical scroll areas** (page card, nav, drawers, popovers, menus, option
-lists, `ScrollArea`, panels) fade their content itself at the bottom edge while there is more (a mask, so it works on
-any surface; gone at the end). An expanded long title is capped at 40dvh and scrolls, so it never pushes the footer off the screen. The fade is painted in the panel colour: a `Drawer` given another background (`bg-*` through `className`) must keep `bg-panel`. `confirmDialog` stays inside the
+lists, `ScrollArea`, panels) fade at the bottom edge while there is more (an overlay, the scroller's own `::after`: a sticky box of no net height
+painted in the surface the scroller sits on, so it works on any surface, in a fixed popover or sheet as in a page, adds no node to
+the parent and never masks the content; gone at the end). An expanded long title is capped at 40dvh and scrolls, so it never pushes the footer off the screen. The fade is painted in the panel colour: a `Drawer` given another background (`bg-*` through `className`) must keep `bg-panel`. `confirmDialog` stays inside the
 screen (`max-h-[92dvh]`): the icon, title and message scroll together above the buttons, which always show (#223).
 Every overlay (modals, full-screen viewers, popups, numpad) uses this backdrop. Big detail views split into two columns
 from `md` (iPad). Confirmations go through `confirmDialog()` / `confirmDelete()` (mount `<ConfirmHost />` once in the root layout), never

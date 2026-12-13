@@ -100,7 +100,9 @@ for (const size of SIZES)
       await page.keyboard.press("Escape");
       await expect(sheet(page)).toHaveCount(0);
       await page.evaluate(() => document.querySelectorAll("main, [data-reader-list], [data-shell-container] > .overflow-y-auto").forEach((e) => (e.scrollTop = 0)));
-      expect(await boxes(page)).toEqual(shut);
+      // a scroll back to the top is seen by the scroller's fade on the scroll event (the next frame), as any scroll state
+      // is: the page is compared once it has settled, and must come back to exactly what it was
+      await expect.poll(() => boxes(page), { timeout: 5000 }).toEqual(shut);
     });
 
 test("the page still shows behind the sheet's corners, but for a flush page without Page: its card is shorter", async ({ page }) => {

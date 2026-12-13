@@ -143,17 +143,58 @@ export function useStickyBarPin(barRef: RefObject<HTMLDivElement | null>, enable
       } else if (t.style.minHeight !== min) t.style.minHeight = min;
     };
 
+    /** The gap the list keeps under the bar: a reader panel sticks at that distance below the bar, so it stops moving the
+     * moment the bar sticks (it would scroll on by the gap otherwise). */
+    let layoutTop: number | null = null;
+    const LAYOUT_VARS = ["--sticky-tail", "--sticky-gap", "--sticky-room", "--sticky-top0", "--sticky-top1", "--sticky-dist"];
+    /** The layout is gone (the host stays): its numbers go too, or a later one would start from stale ones. */
+    const clearLayout = () => {
+      layoutTop = null;
+      for (const v of LAYOUT_VARS) scroller.style.removeProperty(v);
+    };
+    const measureGap = () => {
+      const layout = scroller.querySelector<HTMLElement>("[data-list-reader]");
+      if (!layout) return clearLayout();
+      if (pin === null) return;
+      layoutTop = layout.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientTop + scroller.scrollTop;
+      setVar("--sticky-gap", `${Math.max(0, Math.round(layoutTop - (pin + getStickyTop() + bar.offsetHeight)))}px`);
+      measureRoom();
+    };
+    /** The room a reader panel beside a list has: from where it is now (or the bar, once it sticks) to the bottom of the
+     * view. Before the bar sticks the panel sits low in the page; a fixed height would run it past the bottom of the view
+     * and hide its last lines until the page had scrolled. With scroll-driven animations the height follows the scroll in
+     * CSS (styles/base-global.css) and only the three fixed ends are written here; the per-scroll write is the fallback. */
+    const driven = typeof CSS !== "undefined" && CSS.supports?.("animation-timeline: scroll()");
+    const measureRoom = () => {
+      if (layoutTop === null) return;
+      const top1 = getStickyTop() + bar.offsetHeight + (parseFloat(scroller.style.getPropertyValue("--sticky-gap")) || 0);
+      if (driven) {
+        setVar("--sticky-top0", `${Math.round(layoutTop)}px`);
+        setVar("--sticky-top1", `${Math.round(top1)}px`);
+        setVar("--sticky-dist", `${Math.max(0, Math.round(layoutTop - top1))}px`);
+        return;
+      }
+      setVar("--sticky-room", `${Math.max(0, Math.floor(scroller.clientHeight - Math.max(top1, layoutTop - scroller.scrollTop)))}px`);
+    };
+
     // the fill depends on layout only (not on scrollTop): measured once per layout change, not on every scroll tick
     let fillCache: string | null = null;
     const measure = () => {
       fillCache = null;
       setVar("--sticky-view", `${scroller.clientHeight}px`);
+      // what the page keeps below a ListReader (its padding): a reader panel sticking beside the list is no taller than the
+      // view minus this, or the end of the list would push it up while the page reaches its end
+      const layout = scroller.querySelector<HTMLElement>("[data-list-reader]");
+      if (layout) {
+        const bottom = layout.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top - scroller.clientTop + scroller.scrollTop;
+        setVar("--sticky-tail", `${Math.max(0, Math.round(scroller.scrollHeight - bottom))}px`);
+      } else clearLayout();
       const stickyTop = getStickyTop();
       // where a sticky table header sits: under the stuck bar
       setVar("--semi-sticky-head", `${Math.round(stickyTop + bar.offsetHeight)}px`);
       const top = bar.getBoundingClientRect().top - stickEdge(scroller);
       // While stuck at the top of the scroller, keep the last natural offset so pin never collapses to 0.
-      if (scroller.scrollTop > 0 && top <= stickyTop + 0.5 && pin !== null) return;
+      if (scroller.scrollTop > 0 && top <= stickyTop + 0.5 && pin !== null) return measureGap();
       if (pin === null && scroller.scrollTop > 0 && top <= stickyTop + 0.5) {
         // first measure while already stuck: read the natural offset with the bar unstuck for one layout pass
         const prev = bar.style.position;
@@ -165,6 +206,7 @@ export function useStickyBarPin(barRef: RefObject<HTMLDivElement | null>, enable
         pin = Math.max(0, Math.round(top + scroller.scrollTop - stickyTop));
       }
       setVar("--sticky-pin", `${pin}px`);
+      measureGap();
     };
 
     const mark = () => {
@@ -283,6 +325,7 @@ export function useStickyBarPin(barRef: RefObject<HTMLDivElement | null>, enable
     scroller.addEventListener("wheel", onWheel, { passive: false });
 
     const onScroll = () => {
+      if (!driven) measureRoom();
       if (clamp && pin !== null && scroller.scrollTop < pin - 0.5) {
         scroller.scrollTop = pin;
         return;
@@ -363,6 +406,7 @@ export function useStickyBarPin(barRef: RefObject<HTMLDivElement | null>, enable
       scroller.removeAttribute("data-sticky-host");
       scroller.style.removeProperty("--sticky-pin");
       scroller.style.removeProperty("--sticky-view");
+      clearLayout();
       scroller.style.removeProperty("--semi-sticky-head");
       bar.removeAttribute("data-stuck");
       bar.removeAttribute("data-searching");
