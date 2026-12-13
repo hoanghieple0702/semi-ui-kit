@@ -17,6 +17,7 @@ In a project with the package installed, ask the docs instead of reading files: 
 - [ICONS.md](./docs/ICONS.md): Semantic icon guide: which icon means what
 - [BRANDS.md](./docs/BRANDS.md): Brands: brand kits (brand.json → brand.css), the step-by-step flow from a new brand to its first product, which command when
 - [MIGRATION-1.0.md](./docs/MIGRATION-1.0.md): Migrating an app from 0.x to 1.0: what each 1.0 ticket changed, the migrations, the hand fixes and which stand-ins an app deletes
+- [TOOL_APPS.md](./docs/TOOL_APPS.md): Extension: layout of a tool app (an editor around a canvas or 3D view)
 - [TOKENS.md](./docs/TOKENS.md): Tokens: surfaces, text tiers, lines and fills, brand fills, type scale, fonts, shape, motion (final 1.0 names)
 - [agent-rules.md](./docs/agent-rules.md): Rules block for a consumer app's AGENTS.md / CLAUDE.md
 - [tokens.css](./docs/tokens.css): Generated design tokens (CSS variables for both themes)
@@ -926,12 +927,8 @@ the right. Props: `title`, `productName` (home bar), `logo` / `logoIcon`, `homeH
   screen (a panel's own action is `BTN_SUBTLE`).
 - **There is no Home button.** Clicking the logo + title returns home in the same tab; pass `onHome` when leaving needs
   a confirmation. The bar is full width, `h-13`, `bg-app/95 backdrop-blur-xl border-b border-divider`, sticky.
-- Tool apps (an editor around a canvas / 3D view): left `SidePanel` (320 px, collapses to a rail with the sidebar
-  icon), sections `p-3 sm:p-3.5 border-b border-divider`, labels `text-ui font-medium text-muted`, rarely used
-  options under a collapsed "Tuỳ chọn khác". Floating canvas controls come from `@semi/ui/styles` (`VIEWPORT_TOOLBAR`
-  top centre, `VIEWPORT_PILL` undo/redo bottom centre, `VIEWPORT_ROUND_BTN` bottom left, `VIEWPORT_BADGE` bottom
-  right). Phones: canvas on top, settings in a bottom sheet titled with the app name. No file open: a start screen
-  whose heading is the app's name and whose big tile is the app's icon in its tone.
+- Tool apps (an editor around a canvas / 3D view, with `SidePanel` and the floating canvas controls) are an extension:
+  [`TOOL_APPS.md`](./TOOL_APPS.md).
 
 ## 4c. Density & hierarchy budgets
 
@@ -1071,7 +1068,8 @@ with a preview) is a `WorkspaceLayout`: a `bg-panel-3 rounded-panel` control pan
 scrolls inside) and the result on the right, side by side from **832px of the layout's own width** (panel + 16px gap + a
 result of at least 436px; a container query, not the window: the shell's menu, a `SubNav` or a narrow pane count;
 1.5.0+, before: from a 1024px window). Top of the panel: the tool's parts as a full-width `ToggleGroup`, then
-`WorkspaceHeader` (round back link named by where it goes, the tool name as the page `h1`, one muted line). Then
+`WorkspaceHeader` (round back link named by where it goes, the tool name as the page `h1`, an optional muted line only for data the screen shows nowhere else, such as a due date
+or owner). Then
 `WorkspaceSection`s (a `text-overline` label, a counter "3/8", a small text action); inside, cards of lines with a
 `Stepper`, a `DropZone`, a `HintTextarea`. The **main action** is pinned to the panel's bottom (one primary
 `fullWidth`, a secondary beside it at most). Narrower than that, the panel stacks above the result and its action stays at the
@@ -1583,7 +1581,8 @@ are the app's); the parts draw it and report `onSend` / `onStop` / `onRetry` / `
   status badge: pending / running / done / error / awaiting; opens to the input and output as JSON), `TaskList` (the
   plan: step marks + "2/5 bước"; the running step is `aria-current`), `ActionConfirmation` (human in the loop: every
   outward-facing, paid or irreversible action waits for Cho phép / Từ chối, and the outcome stays in the log; `danger`
-  for what cannot be undone), `Terminal` (command + streamed output, follows the end unless scrolled up, exit code),
+  for what cannot be undone; stricter than the two levels for a person's own actions (§14c): an agent's such action is
+  never left to its own risk judgment), `Terminal` (command + streamed output, follows the end unless scrolled up, exit code),
   `FileTree` (keyboard tree with A / M / D change marks), `Sources` + `Citation` (numbered links that match),
   `ContextMeter` (context window ring in the composer `toolbar`; amber from 80%, red from 95%). Details stay behind
   disclosures and are never live regions: only the answer is announced. Example to copy: the *Agent workspace* block (`semi add agent-run`).
@@ -3387,6 +3386,23 @@ local code. All T1–T9 replacements ship in `1.0.0`.
 | `semi-pending/BarActions.tsx`, `semi-pending/stickyBar.ts` | `StickyContextBar` pinning and `BarActions` | T8 (merged, in 1.0.0) |
 | globals tail: `.bar-actions`, `[data-page]` scroll rules, `.content-card [role="search"]` | `StickyContextBar` | T8 (merged, in 1.0.0) |
 | `app/semi-pending-motion.css`, `PageEnter` | motion tokens and `PageEnter` / `<Page enter>` | T9 (merged, in 1.0.0) |
+
+
+---
+
+<!-- docs/TOOL_APPS.md -->
+
+# Tool apps (extension)
+
+Layout for an editor around a canvas or 3D view. It builds on `DESIGN_SYSTEM.md` (§4b for the header) and never
+contradicts it; other apps do not need it.
+
+- Left `SidePanel` (320 px, collapses to a rail with the sidebar
+  icon), sections `p-3 sm:p-3.5 border-b border-divider`, labels `text-ui font-medium text-muted`, rarely used
+  options under a collapsed "Tuỳ chọn khác". Floating canvas controls come from `@semi/ui/styles` (`VIEWPORT_TOOLBAR`
+  top centre, `VIEWPORT_PILL` undo/redo bottom centre, `VIEWPORT_ROUND_BTN` bottom left, `VIEWPORT_BADGE` bottom
+  right). Phones: canvas on top, settings in a bottom sheet titled with the app name. No file open: a start screen
+  whose heading is the app's name and whose big tile is the app's icon in its tone.
 
 
 ---
@@ -13837,7 +13853,7 @@ One action (and no `menu`) is its own round button; more than one are all in a s
 - **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden`. A search alone stays full width. Test: `tests/same-row.spec.ts`.
 - One per page, right under the page heading: PageTitle with `actions` (the page's one `inverse` or `primary` action + `•••` / RefreshButton) or TextTabs. Pass `<BarActions actions={…} menu={…} />` in SearchPill's `actions` prop so the page actions appear at the right of the pill, outside it, when the title row scrolls out of view: one action is a round button, several are one round `•••` menu (primary first). On phones give SearchPill `config` (one round filters-and-sort button in the pill that opens FilterSheet, badge = filter groups with a selection + 1 when the sort is not the default) instead of a PhoneFilterBar row.
 - 1.0 list pages have no result-count row: the list sits 16px under the filter row, and `sort` + `selection` ("Chọn", managed with `useListSelection`) live on FilterChipRow / PhoneFilterBar.
-- Desktop and iPad show FilterChipRow (max-sm:hidden), phones SearchPill `config` + FilterSheet: same filters, same state. Only a page with views or selection shows PhoneFilterBar (md:hidden) instead, its FilterChipRow then max-md:hidden.
+- Desktop and iPad show FilterChipRow (max-sm:hidden), phones SearchPill `config` + FilterSheet: same filters, same state. With FilterChipRow `inline` (one short filter) the row stays on phones too (no max-sm:hidden). Only a page with views or selection shows PhoneFilterBar (md:hidden) instead, its FilterChipRow then max-md:hidden.
 - The page's views (Đang mở · Đã đóng · Tất cả) are `SegmentedControl` in FilterChipRow `leading` on md+ and PhoneFilterBar `typeItems` (radio items) on phones: same state, usually a plain param (?view=) written with useFilterParams().setParams. The default view may be other than “all”; leave it out of the URL.
 - Phone chrome: at most 2 rows (search + PhoneFilterBar), under 25% of the viewport (P1); with SearchPill `config` the bar is one row.
 - Under a sticky RouteHeader in the document scroller, the frame sets `--semi-bar-top` (the header's height: 56px, 60 from lg, so `style={{ "--semi-bar-top": "var(--bar)" }}` with `className="[--bar:3.5rem] lg:[--bar:3.75rem]"`) in its style attribute, and the bar sticks under the header (1.5.0+). Nothing set: at the top. Not needed in AppShell.
@@ -14618,7 +14634,7 @@ Back + tool name (+ one meta line) at the top of the workspace panel; `tabs` (a 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` * | `React.ReactNode` |  | The tool or record name ("YC-014 Tiêu đen cho Seoul Spice"). The page's h1 by default. |
-| `description` | `React.ReactNode` |  | One muted line under the title (due date, owner). |
+| `description` | `React.ReactNode` |  | One muted line under the title, only for data the screen shows nowhere else (due date, owner). |
 | `backHref` | `string` |  | Where the round back button goes (a `next/link`). |
 | `onBack` | `() => void` |  | Back without a URL (closes the tool); ignored when `backHref` is set. |
 | `backLabel` | `string` |  | Accessible name of the back button: where it goes ("Về Mua hàng"). Default "Quay lại". |
