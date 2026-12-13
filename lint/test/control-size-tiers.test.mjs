@@ -22,7 +22,7 @@ test("density defaults: compact is small, regular and airy are regular (C-071)",
   for (const id of Object.keys(d)) assert.ok(css.includes(`[data-density="${id}"]:not([data-control-size], [data-control-size] *) {`), id);
   const rule = (sel) => css.slice(css.indexOf(sel)).split("}")[0];
   assert.match(rule('[data-density="compact"]:not('), /--control-tier: 28px;\n  --row-tier: 36px;/);
-  assert.match(rule('[data-density="airy"]:not('), /--control-tier: initial;[^}]*--semi-spacing-control: 34px;/);
+  assert.match(rule('[data-density="airy"]:not('), /--control-tier: initial;[^}]*--semi-spacing-control: var\(--semi-shape-spacing-control\);/);
 });
 
 test("every tier is max(tier, touch target): the control, field and row tokens are raised on touch", () => {

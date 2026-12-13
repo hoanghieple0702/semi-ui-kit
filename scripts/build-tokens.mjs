@@ -8,7 +8,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 // px → rem for font sizes, the style selectors, the touch floor of the control sizes and the utility-only keys are shared with the Design Lab (scripts/lab.mjs).
-import { aaErrors, contrastCss, contrastErrors, contrastUtilities, iconUtilities, SHAPE_SELECTORS, shapeValue, textSizeCss, toRem, UTILITY_KEYS, tiered, withTextBase } from "./token-css.mjs";
+import { aaErrors, contrastCss, contrastErrors, contrastUtilities, iconUtilities, SHAPE_SELECTORS, shapeValue, textSizeCss, toRem, UTILITY_KEYS, shapeBases, tiered, withTextBase } from "./token-css.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const src = join(root, "tokens", "tokens.json");
@@ -144,6 +144,7 @@ if (darkVars.length > 0) {
   out += contrastUtilities(tokens);
   out += Object.entries(UTILITY_KEYS).map(([k, [name, prop]]) => `/* ${shape[k].note ?? k} */\n@utility ${name} {\n  ${prop}: var(--semi-${k});\n}\n\n`).join("");
   out += `${SHAPE_SELECTORS.join(",\n")} {\n`;
+  out += shapeBases(Object.fromEntries(styleKeys.map((k) => [k, shape[k].value])));
   out += styleKeys.map((k) => `  --semi-${k}: ${tiered(k, shape[k].value)};`).join("\n") + "\n";
   out += themeKeys.map((k) => `  --${k}: ${shapeValue(tokens, k)};`).join("\n") + "\n}\n\n";
   // Product choices (tokens.json "product"): density scales Tailwind's spacing unit through the style tokens
@@ -161,7 +162,7 @@ if (darkVars.length > 0) {
   const tierBody = (id) => {
     const t = prod.controlSize[id];
     const regular = id === "regular";
-    const [control, field, row] = regular ? [shape["spacing-control"].value, shape["spacing-field"].value, shape["spacing-row"].value] : [t.control, t.control, t.row];
+    const [control, field, row] = regular ? ["spacing-control", "spacing-field", "spacing-row"].map((k) => `var(--semi-shape-${k})`) : [t.control, t.control, t.row];
     const raises = ["spacing-control", "spacing-field", "spacing-row"];
     // a small row holds a small control concentrically (36 = 28 + 2 x 4); regular / large keep the cell's own py-2
     const pad = id === "small" ? "4px" : "initial";

@@ -78,6 +78,9 @@ export const shapeValue = (tokens, key) => (tokens.product.textSize.$target.rais
  * keeps the tier it sits in. */
 export const TIERED = { "spacing-control": "control-tier", "spacing-field": "control-tier", "spacing-row": "row-tier" };
 export const tiered = (key, value) => (TIERED[key] ? `var(--${TIERED[key]}, ${value})` : value);
+/** The shape value of a tiered token by itself (--semi-shape-<key>), set wherever the shape is: the regular tier reads it,
+ * so a Lab draft reaches an element with a density or pinned regular too. */
+export const shapeBases = (values) => Object.keys(TIERED).map((k) => `  --semi-shape-${k}: ${values[k]};\n`).join("");
 
 /** Gives every declaration of text-ui a twin (--semi-base-text-ui): a regular / large control size region nested in a small
  * one (which reads text-control) takes the product's text back from it (#383). */

@@ -11,7 +11,7 @@
 //   }
 //
 // No Node imports: the docs site runs labCss / diffDraft in the browser, scripts/lab-apply.mjs runs applyDraft.
-import { SHAPE_SELECTORS, shapeValue, tiered, toRem, UTILITY_KEYS } from "./token-css.mjs";
+import { SHAPE_SELECTORS, shapeValue, tiered, toRem, UTILITY_KEYS, shapeBases } from "./token-css.mjs";
 
 export const LAB_VERSION = 1;
 const PRODUCT = ["density", "typeScale"];
@@ -178,6 +178,7 @@ export function labCss(draft, sources) {
   if (Object.keys(draft.shape ?? {}).length) {
     const keys = Object.keys(v.shape);
     css += `${SHAPE_SELECTORS.join(",\n")} {\n`;
+    css += shapeBases(v.shape);
     css += keys.map((k) => `  --semi-${k}: ${tiered(k, v.shape[k])};`).join("\n") + "\n";
     css += keys.filter((k) => !UTILITY_KEYS[k]).map((k) => `  --${k}: ${shapeValue(sources.tokens, k)};`).join("\n") + "\n}\n";
   }

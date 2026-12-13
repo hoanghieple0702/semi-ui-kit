@@ -1232,6 +1232,9 @@
 
 :root,
 [data-theme] {
+  --semi-shape-spacing-control: 34px;
+  --semi-shape-spacing-field: 34px;
+  --semi-shape-spacing-row: 44px;
   --semi-radius-chip: 0.25rem;
   --semi-radius-control: 0.5rem;
   --semi-radius-card: 0.75rem;
@@ -1298,9 +1301,9 @@
   --control-tier: initial;
   --row-tier: initial;
   --semi-cell-pad: initial;
-  --semi-spacing-control: 34px;
-  --semi-spacing-field: 34px;
-  --semi-spacing-row: 44px;
+  --semi-spacing-control: var(--semi-shape-spacing-control);
+  --semi-spacing-field: var(--semi-shape-spacing-field);
+  --semi-spacing-row: var(--semi-shape-spacing-row);
   --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
   --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
   --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
@@ -1310,9 +1313,9 @@
   --control-tier: initial;
   --row-tier: initial;
   --semi-cell-pad: initial;
-  --semi-spacing-control: 34px;
-  --semi-spacing-field: 34px;
-  --semi-spacing-row: 44px;
+  --semi-spacing-control: var(--semi-shape-spacing-control);
+  --semi-spacing-field: var(--semi-shape-spacing-field);
+  --semi-spacing-row: var(--semi-shape-spacing-row);
   --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
   --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
   --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
@@ -1334,9 +1337,9 @@
   --control-tier: initial;
   --row-tier: initial;
   --semi-cell-pad: initial;
-  --semi-spacing-control: 34px;
-  --semi-spacing-field: 34px;
-  --semi-spacing-row: 44px;
+  --semi-spacing-control: var(--semi-shape-spacing-control);
+  --semi-spacing-field: var(--semi-shape-spacing-field);
+  --semi-spacing-row: var(--semi-shape-spacing-row);
   --spacing-control: max(var(--semi-spacing-control), var(--semi-touch-target, 0rem));
   --spacing-field: max(var(--semi-spacing-field), var(--semi-touch-target, 0rem));
   --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
