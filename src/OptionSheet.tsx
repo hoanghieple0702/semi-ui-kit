@@ -72,9 +72,15 @@ export function OptionSheet({
   useEffect(() => {
     if (!open) return;
     setQuery("");
-    setDetent(first);
     setRoving(null);
-  }, [open, first, setQuery]);
+  }, [open, setQuery]);
+  // options that arrive or change while the sheet is open keep the query, unless the field itself goes away (#399)
+  useEffect(() => {
+    if (!searching) setQuery("");
+  }, [searching, setQuery]);
+  useEffect(() => {
+    if (open) setDetent(first);
+  }, [open, first]);
   const current = single ? [selected[0] ?? clearValue].filter((v): v is string => v !== undefined) : selected;
   const mode = single ? "single" : "multi";
 

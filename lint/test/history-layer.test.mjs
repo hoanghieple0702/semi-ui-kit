@@ -21,6 +21,7 @@ function fake() {
         i++;
       },
       go(n) { setTimeout(() => { i = Math.max(0, Math.min(entries.length - 1, i + n)); emit("popstate"); }, 0); },
+      replaceState(state) { entries[i].state = state; },
       back() { win.history.go(-1); },
     },
     addEventListener(t, f) { (listeners[t] ??= []).push(f); },
@@ -29,12 +30,16 @@ function fake() {
   // what the kit's writeSearch does
   const filter = (s, mode) => {
     if (mode === "push") { win.history.pushState(null, "", `${entries[i].path}${s}`); emit("urlpush"); }
-    else entries[i].search = s;
+    else {
+      entries[i].search = s;
+      entries[i].state = null; // replaceState(null, …) drops what the entry had
+    }
     emit("urlchange");
   };
   const navigate = (path) => { win.history.pushState({ next: 1 }, "", path); emit("urlchange"); };
   const layers = createHistoryLayers({ win, write, urlEvent: "urlchange", pushEvent: "urlpush" });
-  return { entries, win, layers, filter, navigate, back: async () => { win.history.back(); await tick(); }, at: () => i, emit };
+  const go = async (n) => { win.history.go(n); await tick(); };
+  return { entries, win, layers, filter, navigate, back: () => go(-1), forward: () => go(1), go, at: () => i, emit };
 }
 
 test("opens one entry and closing by hand pops it, keeping the filters", async () => {
@@ -145,6 +150,33 @@ test("a filter pushed while the layer is open: Back undoes it first, closing by 
   await tick(30);
   assert.equal(g.at(), 0, "back on the page's own entry");
   assert.equal(g.win.location.search, "?f.a=1&f.a=2");
+});
+
+test("Forward after Back over a pushed filter keeps the layer and puts the filter back (#399)", async () => {
+  const h = fake();
+  const closed = [];
+  h.layers.open(() => closed.push("a"));
+  h.filter("?f.a=1", "push");
+  h.filter("?f.a=1&f.a=2", "replace"); // a write on the pushed entry drops its state: it is noted again
+  await h.back();
+  await h.forward();
+  assert.deepEqual(closed, []);
+  assert.equal(h.win.location.search, "?f.a=1&f.a=2");
+
+  const g = fake();
+  const shut = [];
+  g.layers.open(() => shut.push("a"));
+  g.filter("?f.a=1", "push");
+  g.filter("?f.a=1&f.a=2", "push");
+  await g.go(-2);
+  assert.deepEqual(shut, [], "back on the layer's own entry");
+  await g.go(2);
+  assert.deepEqual(shut, []);
+  await g.back();
+  await g.back();
+  await g.back();
+  assert.deepEqual(shut, ["a"]);
+  assert.equal(g.at(), 0);
 });
 
 test("leaving the route: the layer's entry is not a Back stop", async () => {

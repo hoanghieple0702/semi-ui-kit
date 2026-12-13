@@ -127,6 +127,12 @@ test("a filter written with push while a sheet is open: Back undoes it first; cl
   await page.goBack(); // undoes the second pick; the sheet stays
   await expect(sheet).toBeVisible();
   await expect(page.getByTestId("url-state")).toHaveText("f.status=open");
+  await page.goForward(); // puts the second pick back; the sheet stays (#399)
+  await expect(page.getByTestId("url-state")).toContainText("done");
+  await expect(sheet).toBeVisible();
+  await page.goBack();
+  await expect(page.getByTestId("url-state")).toHaveText("f.status=open");
+  await expect(sheet).toBeVisible();
   await sheet.getByRole("button", { name: "Xong" }).click();
   await expect(sheet).toBeHidden();
   await expect.poll(() => entry(page)).toBe(at); // the sheet's entry and the one pick above it went; the filter stays in the URL
@@ -262,4 +268,15 @@ test("from sm up a form select keeps its popover", async ({ page }) => {
   await page.getByRole("button", { name: /Quốc gia nhận/ }).click();
   await expect(page.getByRole("listbox")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("options that change while the sheet is open keep the search query (#399)", async ({ page }) => {
+  await start(page);
+  await page.getByTestId("open-grow").click();
+  const sheet = dlg(page, "Tải dần");
+  const search = sheet.getByRole("textbox", { name: /Tìm/ });
+  await search.fill("Mục 1");
+  await expect(sheet.getByRole("checkbox")).toHaveCount(1); // of the first 6
+  await expect(sheet.getByRole("checkbox")).toHaveCount(6); // 1 and 10…14 of the 14
+  await expect(search).toHaveValue("Mục 1");
 });

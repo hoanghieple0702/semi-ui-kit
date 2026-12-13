@@ -3,7 +3,7 @@
 // on its way (StrictMode, a close followed at once by an open, two layers closing in one tick).
 export interface LayerEnv {
   win: {
-    history: { state: unknown; pushState(state: unknown, title: string): void; go(delta: number): void; back(): void };
+    history: { state: unknown; pushState(state: unknown, title: string): void; replaceState(state: unknown, title: string): void; go(delta: number): void; back(): void };
     location: { pathname: string; search: string };
     addEventListener(type: string, listener: () => void): void;
   };
@@ -16,6 +16,8 @@ export interface LayerEnv {
 }
 
 const MARK = "__semiLayer";
+// on an entry above a layer's own one (a filter pushed while it is open): { id of the layer, how many entries above it }
+const ABOVE = "__semiAbove";
 
 type Layer = { id: number; close: () => void; search: string; path: string; extra: number; pushed: boolean };
 type Op = { kind: "push"; layer: Layer } | { kind: "pop"; n: number; search: string };
@@ -31,6 +33,16 @@ export function createHistoryLayers({ win, write, urlEvent, pushEvent }: LayerEn
   let ids = 0;
 
   const search = () => win.location.search;
+  const state = () => win.history.state as { [MARK]?: number; [ABOVE]?: { id: number; depth: number } } | null;
+
+  // note on the current entry where it is for the top layer, so Back and Forward read it instead of counting pops (#399).
+  // A `replace` write drops the state, so this runs after every write.
+  function stamp() {
+    const top = stack[stack.length - 1];
+    const st = state();
+    if (!top || busy || win.location.pathname !== top.path || (st?.[MARK] === top.id && !top.extra)) return;
+    win.history.replaceState({ ...(st && typeof st === "object" ? st : {}), [ABOVE]: { id: top.id, depth: top.extra } }, "");
+  }
 
   function restore(s: string) {
     const again = () => {
@@ -85,8 +97,11 @@ export function createHistoryLayers({ win, write, urlEvent, pushEvent }: LayerEn
     if (busy) return settle(); // ours
     const top = stack[stack.length - 1];
     if (top) {
-      if (top.extra > 0) {
-        top.extra -= 1; // Back undid an entry the app pushed while the layer was open (a filter): the layer stays
+      const st = state();
+      // Back or Forward between the layer's entry and those pushed above it (a filter): the layer stays
+      const depth = st?.[MARK] === top.id ? 0 : st?.[ABOVE]?.id === top.id ? st[ABOVE].depth : top.extra > 0 ? top.extra - 1 : undefined;
+      if (depth !== undefined) {
+        top.extra = depth;
         top.search = search();
         return;
       }
@@ -96,7 +111,7 @@ export function createHistoryLayers({ win, write, urlEvent, pushEvent }: LayerEn
       return;
     }
     // an entry of a layer that is gone (the page was left, or Forward after a Back): not a stop, step over it
-    const id = (win.history.state as Record<string, unknown> | null)?.[MARK];
+    const id = state()?.[MARK];
     if (id !== undefined) win.history.back();
   }
 
@@ -106,10 +121,12 @@ export function createHistoryLayers({ win, write, urlEvent, pushEvent }: LayerEn
     win.addEventListener("popstate", onPop);
     win.addEventListener(urlEvent, () => {
       for (const l of stack) l.search = search();
+      stamp();
     });
     win.addEventListener(pushEvent, () => {
       const top = stack[stack.length - 1];
       if (top) top.extra += 1;
+      stamp();
     });
   }
 
