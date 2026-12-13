@@ -1,7 +1,7 @@
 name: Check
 
 # One run per PR push (agents always open a PR, so a separate push run was a duplicate); a newer push cancels the
-# older run of the same ref (about 4.5 min wall: 1 min build + 3 min shards). main runs the same checks, sharded the same way, on the Pages-path build in deploy-storybook.yml.
+# older run of the same ref. main runs the same checks, sharded the same way, on the Pages-path build in deploy-storybook.yml.
 on:
   pull_request:
   workflow_dispatch:
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # #387: a docs-only PR skips the six `ui` shards (the expensive part). Conservative: every changed file must be under
+  # #387: a docs-only PR skips the `ui` shards (the expensive part). Conservative: every changed file must be under
   # docs/drafts/ or be a top-level *.md other than README, AGENTS, CLAUDE and CHANGELOG (those feed generated mirrors the
   # shards test). docs/** elsewhere, public/docs/**, llms-full.txt, examples/**, plugin rules: all still run everything.
   # Anything unclear (workflow_dispatch, API error, no files) means NOT docs-only. build, windows and check always run.
@@ -87,14 +87,14 @@ jobs:
           retention-days: 1
 
   ui:
-    name: "ui (shard ${{ matrix.shard }}/6)"
+    name: "ui (shard ${{ matrix.shard }}/8)"
     needs: [build, changes]
     if: ${{ needs.changes.outputs.docs_only != 'true' }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -115,12 +115,12 @@ jobs:
 
       - name: Install WebKit and Firefox when this shard runs the IME test
         run: |
-          if npx playwright test --list --shard=${{ matrix.shard }}/6 | grep -q "hint-textarea-ime"; then
+          if npx playwright test --list --shard=${{ matrix.shard }}/8 | grep -q "hint-textarea-ime"; then
             npx playwright install --with-deps webkit firefox
           fi
 
-      - name: "Browser checks (docs and brand book: contrast AA both themes, axe, phone widths, theme, keyboard), shard ${{ matrix.shard }}/6"
-        run: npm run test:ui -- --shard=${{ matrix.shard }}/6
+      - name: "Browser checks (docs and brand book: contrast AA both themes, axe, phone widths, theme, keyboard), shard ${{ matrix.shard }}/8"
+        run: npm run test:ui -- --shard=${{ matrix.shard }}/8
 
   # #185: the plugin scripts' token lookup and no-network paths on Windows (cmd.exe has no printf or /dev/null). Node
   # built-ins only: no npm ci, no build, no browsers.

@@ -2,11 +2,11 @@ name: Deploy Semi Storybook to GitHub Pages
 
 # Deploy on release only (#286). The public docs change when a version is released, so they never show
 # components that no app can install yet.
-# - push to main: build, `npm run check` and the 6 browser shards run (main stays verified after every merge); no deploy.
+# - push to main: build, `npm run check` and the 8 browser shards run (main stays verified after every merge); no deploy.
 # - release published: the tagged commit is built, checked and deployed.
 # - workflow_dispatch: deploys only when it runs on a release tag (re-run a failed deploy: pick the tag as the ref);
 #   on a branch it builds and tests, no deploy.
-# Jobs: build -> ui (6 shards) -> deploy, so a failed deploy (or one shard) is re-run alone from the Actions page.
+# Jobs: build -> ui (8 shards) -> deploy, so a failed deploy (or one shard) is re-run alone from the Actions page.
 on:
   push:
     branches:
@@ -78,13 +78,13 @@ jobs:
           retention-days: 1
 
   ui:
-    name: "ui (shard ${{ matrix.shard }}/6)"
+    name: "ui (shard ${{ matrix.shard }}/8)"
     needs: build
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -105,12 +105,12 @@ jobs:
 
       - name: Install WebKit and Firefox when this shard runs the IME test
         run: |
-          if npx playwright test --list --shard=${{ matrix.shard }}/6 | grep -q "hint-textarea-ime"; then
+          if npx playwright test --list --shard=${{ matrix.shard }}/8 | grep -q "hint-textarea-ime"; then
             npx playwright install --with-deps webkit firefox
           fi
 
-      - name: "Browser checks on that build (contrast AA both themes, axe, theme, keyboard), shard ${{ matrix.shard }}/6"
-        run: npm run test:ui -- --shard=${{ matrix.shard }}/6
+      - name: "Browser checks on that build (contrast AA both themes, axe, theme, keyboard), shard ${{ matrix.shard }}/8"
+        run: npm run test:ui -- --shard=${{ matrix.shard }}/8
 
   # Only a release, or a manual run on a release tag (v*), publishes. A push to main and a manual run on a branch stop after `ui`.
   deploy:
