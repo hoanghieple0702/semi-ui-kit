@@ -20,7 +20,10 @@
     "./package.json": "./package.json",
     "./components.json": "./components.json",
     "./site": "./site/index.ts",
-    "./examples/list.json": "./examples/list.generated.json"
+    "./examples/list.json": "./examples/list.generated.json",
+    "./logos": "./src/logos/index.ts",
+    "./logos.json": "./logos/logos.json",
+    "./logos/*": "./logos/*"
   },
   "bin": {
     "semi-lint": "lint/semi-lint.mjs",
@@ -31,6 +34,7 @@
     "src",
     "styles",
     "tokens",
+    "logos",
     "lint",
     "cli",
     "brand",
