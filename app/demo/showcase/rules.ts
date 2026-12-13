@@ -12,8 +12,8 @@ export const PAGE_RULES: Record<string, Rule[]> = {
   "/demo/showcase/": [
     { n: 3, title: "Một khối chính", text: "Một KpiCard featured, không phải bốn thẻ ngang hàng; xu hướng ghi bằng chữ, không chỉ bằng màu.", section: "§19" },
     { n: 4, title: "Biểu đồ thay chữ", text: "Chart dùng màu chart-1…8, có bảng số liệu kèm theo; thẻ tách nhau bằng tông, không viền, không bóng.", section: "§0, §2, §5" },
-    { n: 5, title: "Danh sách chỉ đủ dùng", text: "Dòng chỉ có mã, khách, tiền, trạng thái; số điện thoại nằm trong hồ sơ. Badge tone chỉ ở thẻ.", section: "§0 Core 3, §3" },
-    { n: 6, title: "Đủ trạng thái", text: "Menu ⋯ ở tiêu đề đổi trạng thái: đang tải (skeleton), trống, lỗi (giữ dữ liệu, có Thử lại), không có quyền.", section: "§13, §13b, §13c" },
+    { n: 5, title: "Danh sách chỉ đủ dùng", text: "Dòng chỉ có mã, khách, tiền, trạng thái; số điện thoại nằm trong hồ sơ. Badge tone chỉ ở thẻ; dấu trạng thái là icon đặc.", section: "§0 Core 3, §3, §15" },
+    { n: 6, title: "Đủ trạng thái", text: "Menu ⋯ ở tiêu đề đổi trạng thái: đang tải (skeleton nhịp mờ, không lấp lánh), trống, lỗi (giữ dữ liệu, có Thử lại), không có quyền.", section: "§13, §13b, §13c" },
   ],
   "/demo/showcase/orders/": [
     { n: 3, title: "Thanh tìm và lọc dính", text: "Một lớp dính duy nhất; bộ lọc nằm trên URL; điện thoại dùng nút lọc trong SearchPill.", section: "§4d, §4e", here: false },
