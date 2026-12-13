@@ -54,7 +54,7 @@ function NavigationPanel({
   if (!pos || typeof document === "undefined") return null;
   return createPortal(
     <div
-      {...FLOATING_LAYER}
+      {...FLOATING_LAYER} data-control-size="regular"
       ref={panelRef}
       id={id}
       style={{ left: pos.left, top: pos.top, bottom: pos.bottom, width: pos.minWidth, maxHeight: pos.maxHeight }}

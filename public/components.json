@@ -4218,7 +4218,7 @@
       "kind": "constant",
       "module": "src/Table.tsx",
       "client": false,
-      "summary": "A body cell: the row height of the region's control size tier (36 small, 44 regular, 52 large; `h-row`, #383), never under the touch target on touch inside a text size."
+      "summary": "A body cell: the row height of the region's control size tier (36 small, 44 regular, 52 large; #383), never under the touch target on touch inside a text size. A small region pads it 4px, so a small row action keeps the row at 36."
     },
     {
       "name": "TABLE_ROW_HOVER",

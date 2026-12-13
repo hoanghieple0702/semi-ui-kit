@@ -59,9 +59,9 @@ export function Drawer({
   footer?: React.ReactNode;
   /** Focus the first text-like field when opening on devices with a physical keyboard (`(hover: hover) and (pointer: fine)`). Touch phones keep the keyboard closed. @default true */
   autoFocusFirstField?: boolean;
-  /** Width override for side drawers (e.g. "sm:max-w-lg"). */
   /** Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). */
   controlSize?: "small" | "regular" | "large";
+  /** Width override for side drawers (e.g. "sm:max-w-lg"). */
   className?: string;
   /**
    * Resting heights of a bottom sheet below `sm` (`side="bottom"` only): `medium` is half the screen, `large` nearly all

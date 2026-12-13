@@ -28,6 +28,7 @@
 //                                                     // (reason string = whole app, array = path prefixes)
 //     "brand": "@3dnoobs/brand",                   // the app's brand kit (docs/BRANDS.md): turns on brand-override
 //     "density": "compact", "typeScale": "contrast", "textSize": "dense" // the product's look (DESIGN_SYSTEM.md §19), = <html data-density / data-type-scale / data-text-size> (no textSize = dense; "legacy" = the v1.4.0 sizes)
+//     "controlSize": "regular",                    // = <html data-control-size> (#383); unset = the density's (compact: small)
 //   }
 // A rule that the Semi docs add and that can be grepped belongs here too (change it in the semi repo, not per app).
 import { spawnSync } from "node:child_process";
@@ -351,7 +352,7 @@ export const WARN = [
   // Apple consistency (#357): warnings first, errors in 1.0 (C-021); detection lands in the lint PR of the group.
   ["height-token", "A control's height is a token: h-control (34 pointer) or h-field (a field, 34), 44 on touch through --semi-touch-target; sm 28, pill 24 and lg 40 stay the size classes. Not a raw h-8 / h-9 / h-10 / h-12 on a button, field or row you press (icon tiles and avatars are not controls)."],
   // Control size tiers (#383): warning first, error in 1.0 (C-021).
-  ["control-size-mixed", "A bar has one control size (data-control-size=\"small|regular|large\" on the region, or controlSize on DataTable / FilterChipRow / Drawer / SegmentedControl / PillTabs): a size=\"sm\" Button beside regular fields or buttons of the same row gives two heights in one bar. Not a per-button size mix."],
+  ["control-size-mixed", "A bar has one control size (data-control-size=\"small|regular|large\" on the region, or controlSize on DataTable / FilterChipRow / Drawer / SegmentedControl / PillTabs): a size=\"sm\" Button beside a regular field, select, segmented control or tabs gives two heights in one bar. A product whose default is small (\"density\": \"compact\" or \"controlSize\": \"small\" in semi-lint.json) has nothing mixed."],
   ["focus-style", "One focus look: focus-visible:outline-2 outline-offset-2 outline-focus outline-solid (FOCUS_RING; inset on a scroll container or a row clipped by overflow). Not a focus-visible:ring-*, ring-offset-* or a focus colour of your own."],
   ["motion-raw", "Motion comes from the tokens: transition-hover / --motion-hover / --motion-slide. Not transition-all, and not a raw duration-* or ease-* on a control or surface."],
   ["raw-pill-button", "A round icon button is <Button iconOnly shape=\"round\" icon aria-label> from @semi/ui (it keeps the focus ring, the title and the hit area), not a hand-made rounded-full button with a tint / field fill."],
@@ -777,6 +778,8 @@ function removedClassReplacement(utility) {
   return REMOVED_COLOR_MAP[name];
 }
 
+/** The product's default control size (#383): "controlSize" of semi-lint.json (= data-control-size on <html>), else the density's. */
+const controlSizeOf = (cfg) => cfg.controlSize ?? (cfg.density === "compact" ? "small" : "regular");
 /** The product's text sizes (tokens.json product.textSize). */
 export const TEXT_SIZES = ["dense", "standard"];
 /** What an app gets with no data-text-size on <html>, no "textSize" in semi-lint.json, or a value Semi does not have (product.textSize.$default, #287). */
@@ -1322,7 +1325,7 @@ export function scan(paths, cfg, cwd) {
     }
     for (const [id, line] of shellHits(p, src, cwd)) if (!skipped(id, name)) add(id, name, line);
     for (const [id, line, detail] of warnHits(src))
-      if (!skipped(id, name) && !isAllowedByComment(rows, line, id) && !(id === "gradient-form" && isSemiScrollEdge(name, rows, line - 1, cwd))) warnings.push({ file: name, line, rule: id, message: detail || WARN.find(([w]) => w === id)[1] });
+      if (!skipped(id, name) && !isAllowedByComment(rows, line, id) && !(id === "control-size-mixed" && controlSizeOf(cfg) === "small") && !(id === "gradient-form" && isSemiScrollEdge(name, rows, line - 1, cwd))) warnings.push({ file: name, line, rule: id, message: detail || WARN.find(([w]) => w === id)[1] });
     for (const [id, line, detail] of textSizeHits(src, cfg, name))
       if (!skipped(id, name) && !isAllowedByComment(rows, line, id)) warnings.push({ file: name, line, rule: id, message: detail || WARN.find(([w]) => w === id)[1] });
     for (const [id, line, text] of tagHardHits(src)) if (!skipped(id, name)) hard.push({ file: name, line, rule: id, message: TAG_HARD.find(([h]) => h === id)[1], text });

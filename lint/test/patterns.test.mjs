@@ -266,3 +266,15 @@ test("control-size-mixed: a size=sm Button beside regular controls warns; a regi
   ])
     assert.deepEqual(mixed(code), [], code);
 });
+
+test("control-size-mixed is not said when the product default is small (compact density or controlSize in semi-lint.json)", () => {
+  const dir = mkdtempSync(join(tmpdir(), "semi-lint-"));
+  const file = join(dir, "page.tsx");
+  writeFileSync(file, `<div>\n  <Input />\n  <Button size="sm">A</Button>\n</div>\n`);
+  const found = (cfg) => scan([file], cfg, dir).warnings.some((w) => w.rule === "control-size-mixed");
+  assert.equal(found({}), true);
+  assert.equal(found({ density: "compact" }), false);
+  assert.equal(found({ controlSize: "small" }), false);
+  assert.equal(found({ density: "compact", controlSize: "regular" }), true);
+  rmSync(dir, { recursive: true, force: true });
+});

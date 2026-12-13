@@ -239,7 +239,7 @@ export function CustomSelect({
         pos &&
         createPortal(
           <div
-            {...FLOATING_LAYER}
+            {...FLOATING_LAYER} data-control-size="regular"
             ref={popRef}
             id={listId}
             role="listbox"

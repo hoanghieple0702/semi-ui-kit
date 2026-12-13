@@ -30,7 +30,9 @@
   --text-input: 1rem; /* Text you type in, below sm (max-sm:text-input on fields): iOS zooms into a field under 16px */
   --text-input--line-height: 1.5;
   --text-ui: 0.875rem; /* Content: list and table rows, form labels and help, field values, buttons, menu items, dialog text, body (14/22). 13px compact */
+  --semi-base-text-ui: 0.875rem;
   --text-ui--line-height: 1.5715;
+  --semi-base-text-ui--line-height: 1.5715;
   --text-control: 0.75rem; /* Chrome you press: nav items, toolbar and compact buttons, tabs, segments, small chips, breadcrumb links, never a form label (1.5.0+; 12/18, the same as text-chrome until the app sets data-text-size) */
   --text-control--line-height: 1.5;
   --text-chrome: 0.75rem; /* Meta that is not pressed: group labels, timestamps, counts, hints, captions, kbd, badges, tooltips (12/18); chrome you press is text-control (1.5.0+) */
@@ -1270,6 +1272,7 @@
   --density-spacing: 0.225rem;
   --semi-spacing: 0.225rem;
   --text-ui: 0.8125rem;
+  --semi-base-text-ui: 0.8125rem;
   --text-lead: 0.875rem;
 }
 
@@ -1278,10 +1281,11 @@
   --semi-spacing: 0.2875rem;
 }
 
-/* Product: control size (data-control-size="small|regular|large"); a density sets a default tier on an element with no tier of its own */
-[data-density="compact"]:not([data-control-size]) { /* default tier: small */
+/* Product: control size (data-control-size="small|regular|large"); a density sets a default tier where no element or ancestor picks one */
+[data-density="compact"]:not([data-control-size], [data-control-size] *) { /* default tier: small */
   --control-tier: 28px;
   --row-tier: 36px;
+  --semi-cell-pad: 4px;
   --semi-spacing-control: 28px;
   --semi-spacing-field: 28px;
   --semi-spacing-row: 36px;
@@ -1290,9 +1294,10 @@
   --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
 }
 
-[data-density="regular"]:not([data-control-size]) { /* default tier: regular */
+[data-density="regular"]:not([data-control-size], [data-control-size] *) { /* default tier: regular */
   --control-tier: 34px;
   --row-tier: 44px;
+  --semi-cell-pad: initial;
   --semi-spacing-control: 34px;
   --semi-spacing-field: 34px;
   --semi-spacing-row: 44px;
@@ -1301,9 +1306,10 @@
   --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
 }
 
-[data-density="airy"]:not([data-control-size]) { /* default tier: regular */
+[data-density="airy"]:not([data-control-size], [data-control-size] *) { /* default tier: regular */
   --control-tier: 34px;
   --row-tier: 44px;
+  --semi-cell-pad: initial;
   --semi-spacing-control: 34px;
   --semi-spacing-field: 34px;
   --semi-spacing-row: 44px;
@@ -1315,6 +1321,7 @@
 [data-control-size="small"] { /* Dense toolbars, filter bars, inspectors, row actions */
   --control-tier: 28px;
   --row-tier: 36px;
+  --semi-cell-pad: 4px;
   --semi-spacing-control: 28px;
   --semi-spacing-field: 28px;
   --semi-spacing-row: 36px;
@@ -1326,6 +1333,7 @@
 [data-control-size="regular"] { /* Forms, content, dialogs, page headers (default) */
   --control-tier: 34px;
   --row-tier: 44px;
+  --semi-cell-pad: initial;
   --semi-spacing-control: 34px;
   --semi-spacing-field: 34px;
   --semi-spacing-row: 44px;
@@ -1337,6 +1345,7 @@
 [data-control-size="large"] { /* One prominent call to action, onboarding, a store */
   --control-tier: 40px;
   --row-tier: 52px;
+  --semi-cell-pad: initial;
   --semi-spacing-control: 40px;
   --semi-spacing-field: 40px;
   --semi-spacing-row: 52px;
@@ -1375,7 +1384,9 @@
 /* Product: text size (data-text-size="dense|standard"; nothing set or an unknown value on <html> = dense, "legacy" on <html> = v1.4.0): dense = Tools and dashboards: content 15 on every device · standard = Consumer, store, reading: content 15 on desktop, 17 on touch */
 :is([data-text-size="dense"], [data-text-size="standard"], :root:where(:not([data-text-size="legacy"]))) {
   --text-ui: 0.9375rem;
+  --semi-base-text-ui: 0.9375rem;
   --text-ui--line-height: calc(22 / 15);
+  --semi-base-text-ui--line-height: calc(22 / 15);
   --text-lead: 1rem;
   --text-lead--line-height: calc(22 / 16);
   --text-input: 0.9375rem;
@@ -1411,7 +1422,9 @@
 :is([data-text-size="dense"], [data-text-size="standard"], :root:where(:not([data-text-size="legacy"]))) [data-density="compact"],
 [data-density="compact"] :is([data-text-size="dense"], [data-text-size="standard"], :root:where(:not([data-text-size="legacy"]))) {
   --text-ui: var(--semi-text-ui-compact);
+  --semi-base-text-ui: var(--semi-text-ui-compact);
   --text-ui--line-height: var(--semi-text-ui-compact--line-height);
+  --semi-base-text-ui--line-height: var(--semi-text-ui-compact--line-height);
   --text-lead: var(--semi-text-lead-compact);
   --text-lead--line-height: var(--semi-text-lead-compact--line-height);
   --text-input: var(--semi-text-input-compact);
@@ -1473,7 +1486,9 @@
   }
   :is([data-text-size="dense"], :root:where(:not([data-text-size="legacy"], [data-text-size="standard"]))) {
     --text-ui: 0.9375rem;
+    --semi-base-text-ui: 0.9375rem;
     --text-ui--line-height: calc(20 / 15);
+    --semi-base-text-ui--line-height: calc(20 / 15);
     --text-section: 1.25rem;
     --text-section--line-height: calc(25 / 20);
     --semi-text-ui-compact: 0.9375rem;
@@ -1483,7 +1498,9 @@
   }
   [data-text-size="standard"] {
     --text-ui: 1.0625rem;
+    --semi-base-text-ui: 1.0625rem;
     --text-ui--line-height: calc(22 / 17);
+    --semi-base-text-ui--line-height: calc(22 / 17);
     --text-section: 1.375rem;
     --text-section--line-height: calc(28 / 22);
     --semi-text-ui-compact: 1.0625rem;
@@ -1520,11 +1537,14 @@
 }
 
 /* A small control size region: content you press and read in it is text-control */
-[data-control-size="small"] {
+[data-control-size="small"][data-control-size] {
   --text-ui: var(--text-control);
   --text-ui--line-height: var(--text-control--line-height);
-  --text-input: var(--text-control);
-  --text-input--line-height: var(--text-control--line-height);
+}
+
+[data-control-size="small"] :is([data-control-size="regular"], [data-control-size="large"]) {
+  --text-ui: var(--semi-base-text-ui, 0.875rem);
+  --text-ui--line-height: var(--semi-base-text-ui--line-height, 1.5715);
 }
 
 /* In a tag, a badge, a check */

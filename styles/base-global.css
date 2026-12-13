@@ -23,6 +23,14 @@
 @utility h-11-touch {
   height: max(calc(var(--spacing) * 11), var(--semi-touch-target, 0rem));
 }
+/* A table cell's row height and padding (#383): the region's control size tier. The names matter, as for h-11-touch:
+   Tailwind sorts them right after `h-11` and `py-2`, so an app's taller `h-*` (or its own `py-*`) on a cell still wins. */
+@utility h-11-row {
+  height: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
+}
+@utility py-2-row {
+  padding-block: var(--semi-cell-pad, calc(var(--spacing) * 2));
+}
 /* `semi-large:` (#246): the same touch width, with or without a text size (the large page title, an opt-in). */
 @custom-variant semi-large {
   @media (width < 40rem) {

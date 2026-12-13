@@ -9138,7 +9138,7 @@ export default function DrawerNonModal() {
 | `footer` | `React.ReactNode` |  | Actions pinned to the bottom (MODAL_FOOT). |
 | `autoFocusFirstField` | `boolean` | `true` | Focus the first text-like field when opening on devices with a physical keyboard (`(hover: hover) and (pointer: fine)`). Touch phones keep the keyboard closed. |
 | `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Width override for side drawers (e.g. "sm:max-w-lg"). |
 | `detents` | `readonly DrawerDetent[]` |  | Resting heights of a bottom sheet below `sm` (`side="bottom"` only): `medium` is half the screen, `large` nearly all of it. Adds a grabber (a button that toggles the two) and dragging by the head; dragging down past the lowest closes. One of them alone is a fixed height. From `sm` up, and without it, the sheet is as tall as its content. |
 | `detent` | `'large' \| 'medium'` |  | The current detent (controlled). Pair with `onDetentChange`. |
 | `defaultDetent` | `'large' \| 'medium'` | `the lowest of `detents`` | The detent it opens at (uncontrolled). |
@@ -15773,6 +15773,31 @@ export default function DataTableStates() {
       />
     </div>
   );
+}
+```
+
+### A dense table: controlSize="small"
+
+Small region: 28px controls and 36px rows with a mouse, 44px on a phone. Give the region one size instead of size="sm" on a button here and there.
+
+```tsx
+"use client";
+
+import { Button, DataTable, type DataTableColumn } from "@semi/ui";
+
+type Printer = { id: string; name: string; hours: number };
+const ROWS: Printer[] = [
+  { id: "1", name: "Máy 01", hours: 128 },
+  { id: "2", name: "Máy 02", hours: 74 },
+];
+const COLUMNS: DataTableColumn<Printer>[] = [
+  { key: "name", header: "Tên máy", sortable: true },
+  { key: "hours", header: "Giờ in", numeric: true, sortable: true },
+  { key: "actions", header: "Thao tác", cell: (r) => <Button size="sm" iconOnly icon="edit" aria-label={`Sửa ${r.name}`} /> },
+];
+
+export default function DataTableControlSize() {
+  return <DataTable label="Máy in" rows={ROWS} columns={COLUMNS} getRowId={(r) => r.id} controlSize="small" />;
 }
 ```
 

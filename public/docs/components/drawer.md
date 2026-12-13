@@ -250,7 +250,7 @@ export default function DrawerNonModal() {
 | `footer` | `React.ReactNode` |  | Actions pinned to the bottom (MODAL_FOOT). |
 | `autoFocusFirstField` | `boolean` | `true` | Focus the first text-like field when opening on devices with a physical keyboard (`(hover: hover) and (pointer: fine)`). Touch phones keep the keyboard closed. |
 | `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
-| `className` | `string` |  |  |
+| `className` | `string` |  | Width override for side drawers (e.g. "sm:max-w-lg"). |
 | `detents` | `readonly DrawerDetent[]` |  | Resting heights of a bottom sheet below `sm` (`side="bottom"` only): `medium` is half the screen, `large` nearly all of it. Adds a grabber (a button that toggles the two) and dragging by the head; dragging down past the lowest closes. One of them alone is a fixed height. From `sm` up, and without it, the sheet is as tall as its content. |
 | `detent` | `'large' \| 'medium'` |  | The current detent (controlled). Pair with `onDetentChange`. |
 | `defaultDetent` | `'large' \| 'medium'` | `the lowest of `detents`` | The detent it opens at (uncontrolled). |
