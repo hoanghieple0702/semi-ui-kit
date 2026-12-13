@@ -92,16 +92,16 @@ export function OptionSheet({
       closeButton={false}
       history={history}
       footer={
-        <div className="flex gap-3 w-full">
+        <>
           {clearable && (
-            <Button variant="subtle" size="modal" fullWidth onClick={() => onChange([])} disabled={selected.length === 0}>
+            <Button variant="subtle" size="modal" onClick={() => onChange([])} disabled={selected.length === 0}>
               {t.clearSelection}
             </Button>
           )}
-          <Button variant="primary" size="modal" fullWidth onClick={onClose}>
+          <Button variant="primary" size="modal" onClick={onClose}>
             {t.selectDone}
           </Button>
-        </div>
+        </>
       }
     >
       <div

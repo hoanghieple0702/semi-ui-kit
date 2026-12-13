@@ -72,14 +72,14 @@ export function FilterSheet({
         closeButton={false}
         history
         footer={
-          <div className="flex gap-3 w-full">
-            <Button variant="subtle" size="modal" fullWidth onClick={onClear}>
+          <>
+            <Button variant="subtle" size="modal" onClick={onClear}>
               {t.clearFilters}
             </Button>
-            <Button variant="primary" size="modal" fullWidth onClick={onClose}>
+            <Button variant="primary" size="modal" onClick={onClose}>
               {resultCount === undefined ? t.selectDone : t.showResults(resultCount)}
             </Button>
-          </div>
+          </>
         }
       >
         <div data-semi="FilterSheet" className="-mx-5 -my-5 divide-y divide-divider">
