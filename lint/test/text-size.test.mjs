@@ -490,11 +490,12 @@ test("Icon: without a role no size is added, whatever the app passes; with one t
   const require = createRequire(import.meta.url);
   const ts = require("typescript");
   const utils = await import("../../styles/utils.ts");
+  const twins = await import("../../src/iconFilled.ts");
   const { createElement } = require("react");
   const { renderToStaticMarkup } = require("react-dom/server");
   const code = ts.transpileModule(readFileSync(join(root, "src/Icon.tsx"), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
   const mod = {};
-  new Function("exports", "require", code)(mod, (id) => (id.endsWith("styles/utils") ? utils : require(id)));
+  new Function("exports", "require", code)(mod, (id) => (id.endsWith("styles/utils") ? utils : id === "./iconFilled" ? twins : require(id)));
   const open = (props) => renderToStaticMarkup(createElement(mod.Icon, { name: "check", ...props })).match(/^<svg[^>]*>/)[0];
   const svg = (cls, { stroke = 2, style = "", title } = {}) => `<svg data-semi="Icon" class="semi-icon ${cls}" fill="none" stroke="currentColor" stroke-width="${stroke}"${style ? ` style="${style}"` : ""} viewBox="0 0 24 24" aria-hidden="${!title}"${title ? ' role="img"' : ""}>`;
   // `semi-icon shrink-0 ${className}`, "w-4 h-4" by default; the stroke goes through the variable the stylesheet reads
@@ -509,6 +510,9 @@ test("Icon: without a role no size is added, whatever the app passes; with one t
   assert.equal(open({ size: "lg", className: "icon-unset-4 text-muted" }), svg("shrink-0 icon-lg icon-unset-4 text-muted"));
   assert.equal(open({ size: "sm", strokeWidth: 2.5 }), svg("shrink-0 icon-sm", { stroke: 2.5, style: "--semi-icon-stroke:2.5" }));
   assert.equal(open({ className: "icon-md", strokeWidth: 2.5 }), svg("shrink-0 icon-md", { stroke: 2.5, style: "--semi-icon-stroke:2.5" }));
+  // #417: a twin is drawn solid; a name without one, or unknown, keeps the outline
+  assert.match(open({ name: "heart", filled: true }), /fill="currentColor" stroke="none"/);
+  for (const name of ["plus", "more", "nope"]) assert.match(open({ name, filled: true }), /fill="none" stroke="currentColor"/, name);
 });
 
 // The sample app's output on v1.5.1 (7f41ec9), recorded with its own semi-lint: `lintSample(scan, attr, cfg)` with

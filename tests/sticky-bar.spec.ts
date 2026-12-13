@@ -405,6 +405,22 @@ test("BarActions (#378): the lone main action is a round 44px icon-only button, 
   }
 });
 
+for (const density of ["", "airy"]) test(`BarActions (#402): a showLabel label longer than 24rem is cut inside the cap, density "${density}"`, async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 820 });
+  await page.goto("/demo/sticky-list/?bar=label");
+  await page.evaluate((d) => d && document.documentElement.setAttribute("data-density", d), density);
+  await pinBar(page);
+  const btn = page.locator("[data-sticky-bar] [data-bar-actions] button");
+  await btn.locator("span").evaluate((el) => (el.textContent = "Tạo đơn hàng mới và gửi xác nhận cho khách hàng qua email, tin nhắn"));
+  const g = await btn.evaluate((e) => {
+    const span = e.querySelector("span")!;
+    return { w: e.getBoundingClientRect().width, right: e.getBoundingClientRect().right, wrapRight: e.parentElement!.getBoundingClientRect().right, cut: span.scrollWidth - span.clientWidth };
+  });
+  expect(g.w).toBeLessThanOrEqual(24 * 16 + 1);
+  expect(g.right).toBeLessThanOrEqual(g.wrapRight + 1);
+  expect(g.cut).toBeGreaterThan(0);
+});
+
 test("BarActions (#378): the ••• menu button reports aria-expanded and gets focus back after Escape", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 820 });
   await page.goto("/demo/sticky-list/");

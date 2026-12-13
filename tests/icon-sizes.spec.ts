@@ -168,7 +168,7 @@ for (const id of ["dense", "standard"])
         }
         await page.goto("/components/button/");
         await textSize(page, id);
-        const xs = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main [data-semi=Button]")].filter((b) => /!h-6/.test(b.className) && b.querySelector("svg")).map((b) => b.querySelector("svg")!.getBoundingClientRect().width));
+        const xs = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main [data-semi=Button]")].filter((b) => b.className.includes("!h-[24px]") && b.querySelector("svg")).map((b) => b.querySelector("svg")!.getBoundingClientRect().width));
         expect(xs.length).toBeGreaterThan(0);
         expect(new Set(xs), `${v[0]} 24px buttons`).toEqual(new Set([isTouch(v) ? 16 : 15]));
       });
