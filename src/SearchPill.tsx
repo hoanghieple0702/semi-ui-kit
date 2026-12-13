@@ -143,7 +143,7 @@ export function StickyContextBar({
    * 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); wider content counts as
    * it is. The reserve does not depend on selection mode or the labels, so they do not change the bar's height. In a
    * narrower bar the filters drop to their own row and the search fills the first. Below 1024px they stack (the pill has
-   * `config`, the filters slot is `max-sm:hidden`). The list sits 16px under the bar.
+   * `config`, the filters slot is `max-sm:hidden`, except a `FilterChipRow inline`). The list sits 16px under the bar.
    */
   children: React.ReactNode;
   /** Accessible name of the region ("Tìm và lọc khách hàng"); leave it out when the bar holds only a search. */
@@ -208,7 +208,8 @@ export function SearchPill({
   /**
    * The one round button at the right end of the pill, below 640px only, that opens the page's config panel (filters and
    * sort together; there is no search field in the panel, the pill is the search). Wider screens show the filter row
-   * instead. The page keeps its panel open state and its filters; the button shows how many are on.
+   * instead. The page keeps its panel open state and its filters; the button shows how many are on. Exception:
+   * `FilterChipRow inline` stays on phones, and `config` holds only the sort (an `OptionSheet`).
    */
   config?: {
     onClick: () => void;

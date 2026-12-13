@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { FilterChipRow, FilterSheet, SearchPill, StickyContextBar, useFilterParams } from "@semi/ui";
+import { FilterChipRow, OptionSheet, SearchPill, StickyContextBar, useFilterParams } from "@semi/ui";
 
 const ORDERS = [
   { id: "1024", customer: "Nguyễn An", status: "new", total: 320 },
@@ -37,11 +37,21 @@ export default function FilterChipRowInline() {
     <div className="flex flex-col w-full min-w-0">
       <StickyContextBar pin={false} label="Tìm và lọc đơn hàng">
         {/* phones: the choices stay on the row; the sort moves to the pill's config button */}
-        <SearchPill value={q} onChange={setQ} label="Tìm đơn hàng" config={{ onClick: () => setOpen(true), badge: f.sort?.key === "total" ? 1 : 0, open }} />
+        <SearchPill value={q} onChange={setQ} label="Tìm đơn hàng" config={{ onClick: () => setOpen(true), badge: f.sort?.key === "total" ? 1 : 0, open, label: "Sắp xếp" }} />
         <FilterChipRow inline filters={f.filters} onChange={f.onChange} onClear={f.onClear} sort={f.sortDef} />
       </StickyContextBar>
       <p className="text-ui text-muted">{rows.map((o) => `#${o.id}`).join(" · ") || "—"}</p>
-      <FilterSheet open={open} onClose={() => setOpen(false)} title="Sắp xếp" filters={[]} onChange={f.onChange} onClear={f.onClear} sort={f.sortDef} />
+      {/* the sort alone: a FilterSheet would add "Xoá lọc", which clears the filter on the row */}
+      <OptionSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Sắp xếp"
+        options={f.sortDef!.options}
+        selected={[f.sortDef!.value]}
+        single
+        clearable={false}
+        onChange={([v]) => v && f.sortDef!.onChange(v)}
+      />
     </div>
   );
 }

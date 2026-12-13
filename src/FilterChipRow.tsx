@@ -109,6 +109,8 @@ const SEARCH_WIDTH = 320;
 const SEARCH_PANEL = "p-0 flex flex-col overflow-hidden w-80 sm:w-96 max-w-[calc(100vw-16px)]";
 const CHIP_ON = "bg-inverted text-on-inverted hover:bg-inverted-hover";
 const CHIP_OFF = "bg-subtle-button text-body hover:text-strong hover:bg-tint-hover";
+const selectionKey = (selected: string[]) => [...selected].sort().join("\n");
+
 // `inline` (#385): the most options shown in full, and the most shown as a segmented control ("All" not counted)
 const INLINE_MAX = 10;
 const SEGMENT_MAX = 5;
@@ -117,8 +119,16 @@ const SEGMENT_MAX = 5;
 function inlineFilter(filters: FilterDef[]): FilterDef | undefined {
   const def = filters.length === 1 ? filters[0] : undefined;
   if (!def || def.kind === "switch" || def.kind === "action") return undefined;
-  const count = (def.options ?? []).filter((o) => o.value !== def.clearValue).length;
-  return count > 0 && count <= INLINE_MAX ? def : undefined;
+  return countOptions(def) <= INLINE_MAX ? def : undefined;
+}
+
+/** The options of a filter without its `clearValue`. */
+const countOptions = (def: FilterDef) => (def.options ?? []).filter((o) => o.value !== def.clearValue).length;
+
+/** A single filter with an "All" option and few others: a SegmentedControl, whose first segment already clears. */
+function isSegmented(def: FilterDef) {
+  const count = countOptions(def);
+  return def.kind === "single" && count > 0 && count <= SEGMENT_MAX && count < (def.options ?? []).length;
 }
 
 /**
@@ -129,8 +139,18 @@ function InlineOptions({ def, onChange }: { def: FilterDef; onChange: (selected:
   const options = def.options ?? [];
   const single = def.kind === "single";
   const current = def.selected[0] ?? def.clearValue;
-  const hasAll = options.some((o) => o.value === def.clearValue);
-  if (single && hasAll && options.length - 1 <= SEGMENT_MAX) {
+  // options that load later: hold the row's height (the control the filter most likely gets), never show the other layout
+  if (countOptions(def) === 0)
+    return (
+      <span aria-hidden inert className="invisible shrink-0 flex items-center">
+        {single && def.clearValue ? (
+          <SegmentedControl label={def.label} value="" onChange={() => {}} options={[{ key: "", label: "\u00a0" }]} />
+        ) : (
+          <span className={CHIP} />
+        )}
+      </span>
+    );
+  if (isSegmented(def)) {
     return (
       <SegmentedControl
         label={def.label}
@@ -431,11 +451,15 @@ export function FilterChipRow({
   label?: string;
   /**
    * Show every option of the page's one filter on the row, one tap each, instead of a chip with a popover. It takes effect
-   * when `filters` holds exactly one `multi` or `single` filter with at most 10 options ("All", the `clearValue`, not
-   * counted): a single filter with "All" and up to 5 others is a SegmentedControl, else one toggle chip per option. With
-   * more options, more filters or another kind the row is as without it. Leave it off where the labels are too long for
-   * one row, or the page has page views too. While in effect, keep the row on phones (no `max-sm:hidden`): it scrolls
-   * sideways, and below 640px `sort`, "Chọn" and `trailing` are hidden (the sort goes to SearchPill `config`).
+   * when `filters` holds exactly one `multi` or `single` filter with at most 10 options and there is no `leading`: a
+   * single filter with a `clearValue` option and up to 5 others is a SegmentedControl, else one toggle chip per option.
+   * The `clearValue` option is not counted, also when it is a default view rather than "All" (up to 6 segments or 11
+   * chips then). With more options, more filters, another kind or `leading` views the row is as without it; while the
+   * options are still empty (loading) the row holds its height and shows none. Leave it off where the labels are too
+   * long for one row. While in effect, keep the row on phones (no `max-sm:hidden`, no PhoneFilterBar): it scrolls
+   * sideways; below 640px `sort`, "Chọn" and `trailing` are hidden (the sort goes to SearchPill `config`), and so is
+   * "Xoá lọc" beside a SegmentedControl ("All" does it). A `selection` is then entered by ticking a row (keep the rows'
+   * checkboxes shown), and its bar takes the place of the choices on the same line.
    * @default false
    */
   inline?: boolean;
@@ -452,20 +476,31 @@ export function FilterChipRow({
 
   const hasRight = Boolean(sort || selection || trailing);
 
-  const inlineDef = inline ? inlineFilter(filters) : undefined;
+  const inlineDef = inline && !leading ? inlineFilter(filters) : undefined;
+  // what this row last asked for: such a change never scrolls it, the user is already where they tapped
+  const sent = useRef<string | null>(null);
+  const change = (def: FilterDef, selected: string[]) => {
+    sent.current = selectionKey(selected);
+    onChange(def.key, selected);
+  };
 
   const cue = useScrollCue(ref, [filters.length, selecting, inlineDef?.options?.length]);
 
-  // a chosen chip off the edge (a shared link on a phone) scrolls into the row's view; only the row moves
-  const chosen = inlineDef?.selected.join("\n");
+  // `inline`: a chosen chip off the edge scrolls into view on mount or when the choice comes from outside (a shared link,
+  // Back); only the row moves
+  const chosen = inlineDef && selectionKey(inlineDef.selected);
+  const optionCount = inlineDef?.options?.length;
   useEffect(() => {
+    const own = sent.current;
+    sent.current = null;
     const el = ref.current;
+    if (chosen === undefined || own === chosen) return;
     const on = el?.querySelector('[aria-pressed="true"]');
     if (!el || !on) return;
     const [r, box, pad] = [on.getBoundingClientRect(), el.getBoundingClientRect(), cueInset(el)];
     if (r.left < box.left) el.scrollLeft -= box.left + pad - r.left;
     else if (r.right > box.right) el.scrollLeft += r.right - box.right + pad;
-  }, [chosen]);
+  }, [chosen, optionCount]);
 
   useEffect(() => {
     const el = ref.current;
@@ -504,19 +539,23 @@ export function FilterChipRow({
   return (
     <div data-semi="FilterChipRow" data-filter-row="" className={cn("min-h-control flex semi-touch:flex-wrap items-center gap-2 min-w-0", className)}>
       {leading && <div data-filter-leading="" className="shrink-0 flex items-center gap-1 pr-2 border-r border-divider">{leading}</div>}
-      <div data-filter-chips="" className="relative flex-1 min-w-0 semi-touch:min-w-40">
+      {/* `inline` while selecting, on a phone: the selection bar takes the choices' place; they keep the row's height */}
+      <div data-filter-chips="" className={cn("relative flex-1 min-w-0 semi-touch:min-w-40", inlineDef && selecting && "max-sm:invisible max-sm:flex-none max-sm:w-0 max-sm:!min-w-0 max-sm:-mr-2 max-sm:overflow-hidden")}>
         {cue.prev}
         <div ref={ref} role="group" aria-label={label ?? inlineDef?.label ?? t.filters} style={cue.style} className="flex items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar scroll-smooth py-0.5 px-0.5 -mx-0.5">
           {inlineDef ? (
-            <InlineOptions def={inlineDef} onChange={(s) => onChange(inlineDef.key, s)} />
+            <InlineOptions def={inlineDef} onChange={(s) => change(inlineDef, s)} />
           ) : (
             filters.map((f) => <FilterChip key={f.key} def={f} onChange={(s) => onChange(f.key, s)} />)
           )}
           {active && onClear && (
             <button
               type="button"
-              onClick={onClear}
-              className="shrink-0 h-control pointer-coarse:max-sm:min-h-11 pointer-coarse:max-sm:min-w-11 semi-touch:min-h-(--semi-touch-target) semi-touch:min-w-(--semi-touch-target) px-2 rounded-control text-control font-medium text-muted hover:text-strong transition-hover outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-solid cursor-pointer"
+              onClick={() => {
+                sent.current = "";
+                onClear();
+              }}
+              className={cn("shrink-0 h-control pointer-coarse:max-sm:min-h-11 pointer-coarse:max-sm:min-w-11 semi-touch:min-h-(--semi-touch-target) semi-touch:min-w-(--semi-touch-target) px-2 rounded-control text-control font-medium text-muted hover:text-strong transition-hover outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-solid cursor-pointer", inlineDef && isSegmented(inlineDef) && "max-sm:hidden")}
             >
               {t.clearFilters}
             </button>
@@ -533,12 +572,12 @@ export function FilterChipRow({
           aria-label={selecting ? t.bulkActions : undefined}
           className={cn(
             "shrink-0 flex items-center gap-1.5 pl-2 border-l border-divider semi-touch:data-wrapped:border-transparent semi-touch:data-wrapped:-ml-2 semi-touch:data-wrapped:mr-2",
-            inlineDef && !selecting && "max-sm:hidden",
+            inlineDef && (selecting ? "max-sm:shrink max-sm:flex-1 max-sm:min-w-0 max-sm:pl-0 max-sm:border-l-0" : "max-sm:hidden"),
           )}
         >
           {selecting && selection ? (
             <>
-              <span role="status" aria-live="polite" aria-atomic="true" className="text-ui font-semibold text-strong tabular-nums whitespace-nowrap px-1">
+              <span role="status" aria-live="polite" aria-atomic="true" className={cn("text-ui font-semibold text-strong tabular-nums whitespace-nowrap px-1", inlineDef && "max-sm:mr-auto max-sm:min-w-0 max-sm:truncate")}>
                 {t.nSelected(selection.selected.length)}
               </span>
               {moreItems && moreItems.length > 0 && (

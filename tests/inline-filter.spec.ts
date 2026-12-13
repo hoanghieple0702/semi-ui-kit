@@ -104,6 +104,7 @@ for (const width of [320, 390, 1024]) {
       expect(m.lines, id).toBeLessThanOrEqual(8); // one line (the Xoá lọc button and segments differ by their insets)
       expect(m.spill, id).toBeLessThanOrEqual(0);
       expect(m.page, id).toBeLessThanOrEqual(0);
+      if (width === 1024) expect(m.content, `${id} fits beside the search`).toBeLessThanOrEqual(m.view + 1);
     }
     info.annotations.push({ type: "widths", description: measured.join("; ") });
     console.log(`${width}px ${measured.join("; ")}`);
@@ -114,6 +115,105 @@ for (const width of [320, 390, 1024]) {
       await expect(row(page, id).getByRole("button", { name, exact: true })).toHaveAttribute("aria-pressed", "true");
       expect(await height(id), id).toBe(before);
     }
+    const before = await height("seg");
+    await row(page, "seg").getByRole("radio", { name: "Đóng gói" }).click();
+    await expect(page).toHaveURL(/seg\.seg=packing/);
+    expect(await height("seg"), "seg").toBe(before);
+  });
+}
+
+async function selectionKeepsHeight(page: Page, id: string) {
+  const height = async () => (await bar(page, id).boundingBox())!.height;
+  const before = await height();
+  await page.getByRole("checkbox", { name: `Đơn 1 (${id})` }).check();
+  await expect(row(page, id).getByRole("status")).toBeVisible();
+  expect(await height(), `${id} selecting`).toBe(before);
+  return async () => {
+    await row(page, id).getByRole("button", { name: "Xong" }).click();
+    await expect(row(page, id).getByRole("status")).toBeHidden();
+    expect(await height(), `${id} done`).toBe(before);
+  };
+}
+
+for (const touch of [false, true]) {
+  test.describe(`phone selection, ${touch ? "touch" : "mouse"}`, () => {
+    test.use({ hasTouch: touch, isMobile: touch });
+    for (const width of [320, 390]) {
+      test(`at ${width}px the selection bar takes the choices' place on the same line`, async ({ page }) => {
+        await open(page, width);
+        await expect(page.locator('[data-semi="PhoneFilterBar"]')).toHaveCount(0);
+        for (const id of ["seg", "multi"]) {
+          const choice = row(page, id).locator('[role="radio"], [aria-pressed]').first();
+          await expect(choice).toBeVisible();
+          const done = await selectionKeepsHeight(page, id);
+          await expect(choice).toBeHidden();
+          const spill = await row(page, id).evaluate((el) => {
+            const right = el.getBoundingClientRect().right;
+            return Math.max(...[...el.querySelectorAll("[data-selection-bar] button")].map((b) => b.getBoundingClientRect().right - right));
+          });
+          expect(spill, id).toBeLessThanOrEqual(0.5);
+          await done();
+          await expect(choice).toBeVisible();
+        }
+      });
+    }
+  });
+}
+
+test("on a phone no Xoá lọc squeezes the segmented control; chips keep it", async ({ page }) => {
+  await open(page, 320, "?seg.seg=new&multi.multi=v1");
+  await expect(row(page, "seg").getByRole("radio", { name: "Mới" })).toHaveAttribute("aria-checked", "true");
+  await expect(row(page, "seg").getByRole("button", { name: "Xoá lọc" })).toBeHidden();
+  await expect(row(page, "multi").getByRole("button", { name: "Xoá lọc" })).toHaveCount(1);
+});
+
+const scrollLeft = (page: Page, id: string) => row(page, id).locator('[role="group"]').evaluate((e) => e.scrollLeft);
+
+test("a multi pick leaves the row where it is, with the first chosen chip off the edge", async ({ page }) => {
+  await open(page, 390, "?multi.multi=v1");
+  const group = row(page, "multi").locator('[role="group"]');
+  await group.evaluate((e) => e.scrollTo({ left: e.scrollWidth, behavior: "instant" }));
+  const at = await scrollLeft(page, "multi");
+  expect(at).toBeGreaterThan(50);
+  for (const name of ["Kênh 6", "Kênh 5", "Kênh 6"]) {
+    const chip = row(page, "multi").getByRole("button", { name, exact: true });
+    await chip.click();
+    await page.waitForTimeout(400); // a smooth scroll would show by now
+    expect(await scrollLeft(page, "multi"), name).toBe(at);
+    await expect(chip).toBeFocused();
+  }
+});
+
+test("without inline a pressed chip off the edge never scrolls the row", async ({ page }) => {
+  await open(page, 320, "?plain.v6=1");
+  const chip = page.getByTestId("plain").getByRole("button", { name: "Chỉ đơn 6" });
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await page.waitForTimeout(400);
+  expect(await scrollLeft(page, "plain")).toBe(0);
+});
+
+test("options that load later: no popover chip first, the height holds", async ({ page }) => {
+  await open(page, 390);
+  const late = row(page, "late");
+  await expect(late.getByRole("button")).toHaveCount(0);
+  await expect(late.getByRole("radio")).toHaveCount(0);
+  const before = (await late.boundingBox())!.height;
+  await page.getByTestId("late").getByRole("button", { name: "Tải" }).click();
+  await expect(late.getByRole("radiogroup")).toBeVisible();
+  expect((await late.boundingBox())!.height).toBe(before);
+});
+
+// the same-row layout (#380) with `inline`: beside the search while the bar holds 16rem + 30rem, else under it
+for (const [width, beside] of [[800, true], [740, false]] as const) {
+  test(`inline in a ${width}px bar at lg: ${beside ? "one row" : "stacked"}, also while selecting`, async ({ page }) => {
+    await open(page, 1280);
+    await page.getByTestId("seg").evaluate((e, w) => (e.style.width = `${w}px`), width);
+    const search = (await page.getByTestId("seg").locator("[data-field-frame]").boundingBox())!;
+    const filters = (await row(page, "seg").boundingBox())!;
+    if (beside) expect(filters.x).toBeGreaterThan(search.x + search.width - 1);
+    else expect(filters.y).toBeGreaterThan(search.y + search.height - 1);
+    const done = await selectionKeepsHeight(page, "seg");
+    await done();
   });
 }
 
