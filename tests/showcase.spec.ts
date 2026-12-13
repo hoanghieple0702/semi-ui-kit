@@ -58,7 +58,7 @@ test("showcase: leaving unsaved settings from the command palette asks first", a
   await open(page, "settings/");
   await page.getByRole("textbox", { name: /Tên kho/ }).fill("Kho phụ");
   await page.keyboard.press("ControlOrMeta+k");
-  await page.getByRole("dialog", { name: "Tìm hoặc tạo" }).getByRole("option", { name: "Đơn hàng" }).click();
+  await page.getByRole("dialog", { name: "Tìm hoặc tạo" }).getByRole("option", { name: "Đơn hàng", exact: true }).click();
   await page.getByRole("alertdialog").getByRole("button", { name: "Ở lại" }).click();
   await expect(page).toHaveURL(/\/demo\/showcase\/settings\/$/);
   await expect(page.getByRole("textbox", { name: /Tên kho/ })).toHaveValue("Kho phụ");
@@ -71,4 +71,22 @@ test("showcase: a legend row points at its region", async ({ page }) => {
     await page.getByRole("dialog", { name: "Luật trên màn hình này" }).getByRole("button", { name: new RegExp(row) }).click();
     await expect(page.locator(`[data-region="${n}"]`)).toHaveClass(/outline-solid/);
   }
+});
+
+// #427: a plain <a> gets no basePath from Next. The Pages build (push to main and release) runs this under one.
+test("showcase: ⌘↵ and middle-click on a palette item open it under the app's base path", async ({ page, context }) => {
+  const orders = `${(process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "")}${ROOT}orders/`;
+  await open(page, "");
+  await page.keyboard.press("ControlOrMeta+k");
+  const palette = page.getByRole("dialog", { name: "Tìm hoặc tạo" });
+  const item = palette.getByRole("option", { name: "Đơn hàng", exact: true });
+  const newTab = async (act: () => Promise<unknown>) => {
+    const [tab] = await Promise.all([context.waitForEvent("page"), act()]);
+    await tab.waitForURL((url) => url.pathname === orders);
+    await tab.close();
+  };
+  await palette.getByRole("combobox").fill("Đơn hàng");
+  await expect(item).toHaveAttribute("aria-selected", "true");
+  await newTab(() => page.keyboard.press("ControlOrMeta+Enter"));
+  await newTab(() => item.click({ button: "middle" }));
 });

@@ -1032,7 +1032,8 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
   to two as chips, more collapse into "Bộ lọc"), or `collapseFilters` for its `left`, and `secondaryActions`.
 - The app-wide "Tìm hoặc tạo" box is one `CommandPalette` in the root layout (⌘K / Ctrl+K, `openCommandPalette()`):
   places from the layout, each page's actions and records from `useRegisterCommands`; groups under `text-overline`
-  headings; ⌘↵ opens an item with `href` in a new tab.
+  headings; ⌘↵ opens an item with `href` in a new tab, under the app's `basePath` (write `href` as for `next/link`; an
+  address another app serves on the same origin must be an absolute URL).
 
 ## 4e. StickyContextBar behaviour
 
@@ -8582,7 +8583,7 @@ listbox; the active option follows aria-activedescendant so focus never leaves t
 | `label` | `string` |  | Accessible name of the listbox (default from the locale). |
 | `inputEnd` | `React.ReactNode` |  | Shown at the end of the input row (an Esc key cap). |
 | `footer` | `React.ReactNode` |  | Shown under the list (a key legend). |
-| `onOpenInNewTab` | `(item: CommandItem) => void` |  | ⌘↵ / Ctrl+↵ on an item with `href` (default: open `href` in a new tab). |
+| `onOpenInNewTab` | `(item: CommandItem) => void` |  | ⌘↵ / Ctrl+↵ on an item with `href` (default: open `href`, under the app's `basePath`, in a new tab). |
 
 ### CommandDialog
 

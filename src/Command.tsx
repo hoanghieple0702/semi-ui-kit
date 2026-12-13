@@ -5,6 +5,7 @@
 // box (L1) with coloured action tiles, a key legend and ⌘↵ to open in a new tab, fed by the items pages register
 // (useRegisterCommands). Matching ignores case and Vietnamese marks.
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import Link from "next/link";
 import { createPortal, flushSync } from "react-dom";
 import { Icon, IconTile, type IconName, type TileTone } from "./Icon";
 import { Kbd } from "./Kbd";
@@ -12,6 +13,7 @@ import { useDialog } from "./a11y";
 import { useSemiLocale } from "./locale";
 import { normalizeSearch } from "./listQuery";
 import { cn } from "../styles/utils";
+import { underBasePath } from "./basePath";
 import { scrollFade } from "./scrollFade";
 
 export interface CommandItem {
@@ -30,7 +32,11 @@ export interface CommandItem {
   hint?: string;
   /** Colour of the icon tile in a `size="lg"` list (actions); places and records stay grey. */
   tone?: TileTone;
-  /** The address the item opens: ⌘↵ / Ctrl+↵ (and a middle or ⌘-click) open it in a new tab. Enter still runs `onSelect`. */
+  /**
+   * The address the item opens: ⌘↵ / Ctrl+↵ (and a middle or ⌘-click) open it in a new tab. Enter still runs
+   * `onSelect`. An in-app route is written as for `next/link`, without the app's `basePath` (one that already starts
+   * with it is kept).
+   */
   href?: string;
 }
 
@@ -111,7 +117,7 @@ export function Command({
   inputEnd?: React.ReactNode;
   /** Shown under the list (a key legend). */
   footer?: React.ReactNode;
-  /** ⌘↵ / Ctrl+↵ on an item with `href` (default: open `href` in a new tab). */
+  /** ⌘↵ / Ctrl+↵ on an item with `href` (default: open `href`, under the app's `basePath`, in a new tab). */
   onOpenInNewTab?: (item: CommandItem) => void;
 }) {
   const t = useSemiLocale();
@@ -122,6 +128,7 @@ export function Command({
   const listRef = useRef<HTMLDivElement>(null);
   useEffect(() => scrollFade(listRef.current));
   const inputRef = useRef<HTMLInputElement>(null);
+  const rootLink = useRef<HTMLAnchorElement>(null);
   // Inside a dialog the focus trap focuses `data-autofocus` after it has recorded the opener (React's own `autoFocus`
   // runs before it, so the trap took the input for the opener and gave focus back to the page body). The trap focuses
   // it on every device, touch too: a palette exists to type (decision #342). Outside any dialog (inline) no trap
@@ -159,7 +166,8 @@ export function Command({
     else {
       // an in-app address in a new tab (a link click, so popup blockers and the browser's own rules apply)
       const a = document.createElement("a");
-      a.href = it.href;
+      // next/link alone knows the basePath: read it off a link to the app's root
+      a.href = underBasePath(it.href, rootLink.current?.getAttribute("href"));
       a.target = "_blank";
       a.rel = "noopener";
       a.click();
@@ -260,6 +268,7 @@ export function Command({
         ))}
       </div>
       {footer}
+      {items.some((it) => it.href) && <Link ref={rootLink} href="/" prefetch={false} hidden tabIndex={-1} aria-hidden />}
     </div>
   );
 }

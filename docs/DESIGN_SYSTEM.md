@@ -601,7 +601,8 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
   to two as chips, more collapse into "Bộ lọc"), or `collapseFilters` for its `left`, and `secondaryActions`.
 - The app-wide "Tìm hoặc tạo" box is one `CommandPalette` in the root layout (⌘K / Ctrl+K, `openCommandPalette()`):
   places from the layout, each page's actions and records from `useRegisterCommands`; groups under `text-overline`
-  headings; ⌘↵ opens an item with `href` in a new tab.
+  headings; ⌘↵ opens an item with `href` in a new tab, under the app's `basePath` (write `href` as for `next/link`; an
+  address another app serves on the same origin must be an absolute URL).
 
 ## 4e. StickyContextBar behaviour
 
