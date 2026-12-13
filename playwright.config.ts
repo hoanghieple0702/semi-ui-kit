@@ -16,6 +16,8 @@ export const PRERENDER_PORT = BASE_PORT + 2;
 export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
+  // CI runners have 4 cores; the default (half of them) left two idle (#398).
+  workers: process.env.CI ? 4 : undefined,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: { baseURL: `http://127.0.0.1:${PORT}`, ...(process.env.PW_CHROMIUM ? { launchOptions: { executablePath: process.env.PW_CHROMIUM } } : { channel: "chrome" }), colorScheme: "dark" },
   webServer: [
