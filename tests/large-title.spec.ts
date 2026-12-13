@@ -25,9 +25,15 @@ async function ready(p: Page) {
 }
 async function go(p: Page, path: string, { size, theme }: { size?: string | null; theme?: string } = {}) {
   await p.addInitScript(() => {
-    const w = window as unknown as { shift: number };
+    const w = window as unknown as { shift: number; shifts: { at: number; value: number; from: string[] }[] };
     w.shift = 0;
-    new PerformanceObserver((l) => l.getEntries().forEach((e) => (w.shift += (e as unknown as { value: number }).value))).observe({ type: "layout-shift", buffered: true });
+    w.shifts = [];
+    type Shift = PerformanceEntry & { value: number; sources: { node: Node | null }[] };
+    new PerformanceObserver((l) => (l.getEntries() as Shift[]).forEach((e) => {
+      w.shift += e.value;
+      const from = e.sources.map(({ node }) => (node instanceof Element ? `${node.tagName} ${node.getAttribute("data-route-slot") ?? node.getAttribute("data-do") ?? ""}`.trim() : String(node?.nodeName)));
+      w.shifts.push({ at: e.startTime, value: e.value, from });
+    })).observe({ type: "layout-shift", buffered: true });
   });
   await p.goto(`${URL}/${path}`);
   await ready(p);
@@ -675,7 +681,14 @@ test("the server HTML has the whole title; nothing shifts when the page hydrates
       await p.setViewportSize(viewport);
       await go(p, mode);
       await state(p, isLarge(viewport) ? "rest" : null);
-      expect(await p.evaluate(() => (window as unknown as { shift: number }).shift), `${mode} ${viewport.width}`).toBe(0);
+      // Hydration, so from the end of parsing: a slow runner paints a half-parsed page, and a button without its text
+      // yet moves when the text arrives (#398). Not the right slot either: it streams in over a skeleton wider than one
+      // icon button, which shifts by itself whenever the skeleton was painted.
+      const moved = await p.evaluate(() => {
+        const parsed = (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming).domInteractive;
+        return (window as unknown as { shifts: { at: number; value: number; from: string[] }[] }).shifts.filter((s) => s.at >= parsed && !s.from.every((f) => f === "DIV right"));
+      });
+      expect(moved, `${mode} ${viewport.width}`).toEqual([]);
     }
 });
 
