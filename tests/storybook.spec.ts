@@ -175,6 +175,15 @@ test("the menu marks the page you are on, and follows navigation", async ({ page
   await expect(nav.locator('a[href$="/components/button/"]')).not.toHaveAttribute("aria-current", "page");
 });
 
+test("system theme follows prefers-color-scheme", async ({ browser }) => {
+  for (const scheme of ["light", "dark"] as const) {
+    const page = await browser.newPage({ colorScheme: scheme });
+    await open(page, "/components/", "system");
+    expect(await page.evaluate(() => (window as unknown as { __firstPaintTheme?: string }).__firstPaintTheme)).toBe(scheme);
+    await page.close();
+  }
+});
+
 test("an example switches to its exact code and copies the page markdown", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page, "/components/button/", "dark");

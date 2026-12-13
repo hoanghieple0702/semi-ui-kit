@@ -1,6 +1,5 @@
 // Every sample brand (./samples.mjs) generated with two sets of generator parameters (./params.mjs), side by side:
 // the check a core change of the generator needs before it ships (`semi-brand compare`).
-// No Node imports: the docs site runs it in the browser.
 import { deltaE } from "./color.mjs";
 import { generateBrand } from "./generate.mjs";
 import { SAMPLES } from "./samples.mjs";

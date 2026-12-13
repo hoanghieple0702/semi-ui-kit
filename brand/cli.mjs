@@ -16,6 +16,7 @@ import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateBrand } from "./generate.mjs";
 import { compareSamples, comparisonOk, formatComparison } from "./compare.mjs";
+import { PARAMS } from "./params.mjs";
 
 const pkgRoot = fileURLToPath(new URL("..", import.meta.url));
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
@@ -283,7 +284,16 @@ function main(argv) {
         console.error("semi-brand compare: --params cần một file JSON (object params)");
         return 2;
       }
-      after = readJson(argv[i + 1]);
+      try {
+        after = readJson(argv[i + 1]);
+      } catch {
+        after = null;
+      }
+      // Anything else would be compared as "no change" and pass without checking.
+      if (!after || typeof after !== "object" || Array.isArray(after) || Object.keys(after).some((k) => !(k in PARAMS))) {
+        console.error(`semi-brand compare: --params phải là một object JSON chỉ gồm khoá của PARAMS (${Object.keys(PARAMS).join(", ")})`);
+        return 2;
+      }
     }
     const rows = compareSamples({ tokens: readJson(join(pkgRoot, "tokens/tokens.json")) }, { after });
     console.log(formatComparison(rows));
