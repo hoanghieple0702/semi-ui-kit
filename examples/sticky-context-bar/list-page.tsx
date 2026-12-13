@@ -2,12 +2,12 @@
 
 import { useMemo, useState } from "react";
 import {
+  BarActions,
   Button,
   FilterChipRow,
   FilterPanel,
   Item,
   PageTitle,
-  PhoneFilterBar,
   SearchPill,
   StickyContextBar,
   ViewSwitch,
@@ -53,7 +53,8 @@ export default function StickyContextBarListPage() {
     return sort === "name" ? [...r].sort((a, b) => a.name.localeCompare(b.name, "vi")) : r;
   }, [q, sel, sort]);
   const sortDef = { value: sort, onChange: setSort, options: SORTS };
-  const active = filters.filter((f) => f.selected.length > 0).length;
+  // the badge of the pill's config button: filter groups with a selection, plus 1 when the sort is not the default
+  const active = filters.filter((f) => f.selected.length > 0).length + (sort !== SORTS[0].value ? 1 : 0);
   return (
     // the scrolling content panel of the page: STICKY_TOOLBAR bleeds into its side padding (px-4 sm:px-6, as AppShell's)
     <div className="w-full min-w-0 h-96 overflow-y-auto overscroll-contain rounded-card bg-panel px-4 sm:px-6 pt-2.5 pb-4">
@@ -67,16 +68,23 @@ export default function StickyContextBarListPage() {
         }
       />
       <StickyContextBar label="Tìm và lọc nhà cung cấp">
-        <SearchPill value={q} onChange={setQ} label="Tìm nhà cung cấp" placeholder="Tìm tên nhà cung cấp…" focusKey="/" />
+        <SearchPill
+          value={q}
+          onChange={setQ}
+          label="Tìm nhà cung cấp"
+          placeholder="Tìm tên nhà cung cấp…"
+          focusKey="/"
+          config={{ onClick: () => setPanel(true), badge: active, open: panel }}
+          actions={<BarActions actions={[{ key: "add", label: "Thêm nhà cung cấp", icon: "plus", primary: true, onSelect: () => toast({ title: "Thêm nhà cung cấp" }) }]} />}
+        />
         <FilterChipRow
-          className="max-md:hidden"
+          className="max-sm:hidden"
           filters={filters}
           onChange={onChange}
           onClear={() => setSel({})}
           sort={sortDef}
           trailing={<ViewSwitch view={view} onViewChange={setView} />}
         />
-        <PhoneFilterBar className="md:hidden" activeCount={active} onOpenFilters={() => setPanel(true)} filtersOpen={panel} sort={sortDef} />
       </StickyContextBar>
       <ul className={view === "grid" ? "grid grid-cols-2 gap-group" : "flex flex-col"}>
         {rows.map((s) => (

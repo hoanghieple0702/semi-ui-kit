@@ -93,7 +93,7 @@ export default function StickyReaderDemoLayout({ children }: { children: React.R
               label="Tìm thư"
               focusKey="/"
               debounce={0}
-              trailing={<BarActions actions={barActions} />}
+              actions={<BarActions actions={barActions} />}
             />
           </StickyContextBar>
         }

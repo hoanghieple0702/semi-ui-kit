@@ -389,7 +389,7 @@ const ALONE: [string, string, number, string][] = [
   ["side-panel", "[data-semi=SidePanelToggle] svg", 14, "icon-lg"],
   ["workspace-layout", "main [data-semi=Stepper] svg", 16, "icon-lg"],
   ["menu", "main button[data-semi=Menu].w-control svg", 16, "icon-lg"],
-  ["../demo/sticky-list", "[data-semi=BarActions] button svg", 14, "icon-lg"],
+  ["../demo/sticky-list", "[data-semi=BarActions] button svg", 24, "icon-lg"],
   ["toggle", "main [data-semi=Toggle]:not(:has(svg ~ *)) svg, main [data-semi=ToggleGroup] button svg:only-child", 16, "icon-lg"],
   ["card-actions", "main [data-semi=CardActions] button svg", 16, "icon-md"],
   ["code-block", "main [data-semi=CodeBlock] button svg", 14, "icon-md-control"],

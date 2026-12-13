@@ -285,7 +285,7 @@ test("focus pins on short list, chips do not pin, filter/sort/search keep state,
   expect(cleaned).toEqual({ host: false, pin: "", view: "" });
 });
 
-test("BarActions slot: 2-slot cap, [•••][main] order, 8px gap, inset matches '/' hint, hidden on focus & out of a11y tree", async ({ page }) => {
+test("BarActions slot (#378, #355): outside the pill, several actions are one ••• menu, 44px, hidden on focus & out of a11y tree", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 820 });
   await page.goto("/demo/sticky-list/");
   await page.waitForFunction(() => {
@@ -294,16 +294,12 @@ test("BarActions slot: 2-slot cap, [•••][main] order, 8px gap, inset match
   });
 
   const field = page.locator("[data-sticky-bar] [data-field-frame]");
-  const actionsWrap = field.locator("[data-bar-actions]");
+  const actionsWrap = page.locator("[data-sticky-bar] [data-bar-actions]");
 
-  // Unpinned: BarActions is hidden (out of a11y tree) and measure "/" hint inset from field right edge.
+  // Unpinned: BarActions is hidden (out of the a11y tree) and the pill takes the whole row.
   await expect(actionsWrap).toBeHidden();
-  await expect(field.getByRole("button", { name: "Tạo đơn" })).toHaveCount(0);
-  const hintInset = await page.evaluate(() => {
-    const f = document.querySelector("[data-sticky-bar] [data-field-frame]")!.getBoundingClientRect();
-    const k = document.querySelector("[data-sticky-bar] [data-field-frame] kbd")!.getBoundingClientRect();
-    return f.right - k.right;
-  });
+  await expect(page.locator("[data-sticky-bar]").getByRole("button", { name: "Thao tác khác" })).toHaveCount(0);
+  const wideWidth = (await field.boundingBox())!.width;
 
   // Pin by wheel down.
   const bodyBox = await page.locator("[data-page-body]").boundingBox();
@@ -311,31 +307,34 @@ test("BarActions slot: 2-slot cap, [•••][main] order, 8px gap, inset match
   await expect(page.locator("[data-sticky-bar]")).toHaveAttribute("data-stuck", "");
   await expect(actionsWrap).toBeVisible();
 
-  // At most 2 slots: [•••][Tạo đơn], ••• on left, 8px apart, last inset matches "/" hint.
+  // Three actions: ONE round ••• button, outside the pill (not a child of it), as high as the pill.
   const buttons = actionsWrap.locator("button");
-  await expect(buttons).toHaveCount(2);
-  await expect(buttons.nth(0)).toHaveAttribute("aria-label", "Thao tác khác");
-  await expect(buttons.nth(1)).toHaveAttribute("aria-label", "Tạo đơn");
-
+  await expect(buttons).toHaveCount(1);
+  await expect(buttons.first()).toHaveAttribute("aria-label", "Thao tác khác");
+  await expect(field.locator("[data-bar-actions]")).toHaveCount(0);
   await page.waitForTimeout(300); // the slot widens in 150ms
   const geom = await page.evaluate(() => {
     const f = document.querySelector("[data-sticky-bar] [data-field-frame]")!.getBoundingClientRect();
-    const btns = Array.from(document.querySelectorAll("[data-bar-actions] button")).map((b) => b.getBoundingClientRect());
-    return {
-      gap: btns[1].left - btns[0].right,
-      lastInset: f.right - btns[1].right,
-      orderOk: btns[0].left < btns[1].left,
-    };
+    const b = document.querySelector("[data-bar-actions] button")!.getBoundingClientRect();
+    return { w: b.width, h: b.height, fh: f.height, gap: b.left - f.right, inside: b.left < f.right };
   });
-  expect(geom.orderOk).toBe(true);
+  expect(geom.inside).toBe(false);
+  expect(Math.abs(geom.h - geom.fh)).toBeLessThanOrEqual(1);
+  expect(Math.abs(geom.w - geom.h)).toBeLessThanOrEqual(1);
   expect(Math.abs(geom.gap - 8)).toBeLessThanOrEqual(1);
-  expect(Math.abs(geom.lastInset - hintInset)).toBeLessThanOrEqual(1.5);
+  expect((await field.boundingBox())!.width).toBeLessThan(wideWidth);
 
-  // Focusing the search field hides BarActions (out of a11y tree); blurring restores them.
+  // The menu lists the primary first, then the others in order.
+  await buttons.first().click();
+  const items = page.getByRole("menuitem");
+  await expect(items).toHaveText(["Tạo đơn", "Làm mới", "Xuất CSV"]);
+  await page.keyboard.press("Escape");
+
+  // Focusing the search field hides BarActions (out of a11y tree) and the pill is wide again; blurring restores them.
   const searchInput = page.locator("[data-sticky-bar] input[type='search']");
   await searchInput.focus();
   await expect(actionsWrap).toBeHidden();
-  await expect(field.getByRole("button", { name: "Tạo đơn" })).toHaveCount(0);
+  await expect(page.locator("[data-sticky-bar]").getByRole("button", { name: "Thao tác khác" })).toHaveCount(0);
   await searchInput.blur();
   await expect(actionsWrap).toBeVisible();
 });

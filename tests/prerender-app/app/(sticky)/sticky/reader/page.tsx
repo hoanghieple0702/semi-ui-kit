@@ -64,7 +64,7 @@ export default function StickyReaderPage() {
             label="Tìm thư"
             focusKey="/"
             debounce={0}
-            trailing={<BarActions actions={barActions} />}
+            actions={<BarActions actions={barActions} />}
           />
         </StickyContextBar>
       }
