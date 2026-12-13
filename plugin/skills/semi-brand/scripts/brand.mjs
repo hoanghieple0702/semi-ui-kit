@@ -13,7 +13,7 @@
 //   node brand.mjs update --cwd <dir>               newest @semi/ui, "semi" range, rebuild, suggest the version bump
 //   node brand.mjs bump --cwd <dir> patch|minor|major|<x.y.z>
 //   node brand.mjs colors <logo.svg>                brand colours used in an SVG logo (most used first, greys left out)
-//   create … --from <brand.json>                    take every choice from a brand.json (the docs Brand preview copies one)
+//   create … --from <brand.json>                    take every choice from a brand.json
 //   set keys for the guideline: tone=friendly|neutral|formal address=bạn we="3D Noobs" emoji=false
 //        imagery="…"
 //        product="…" audience="…" personality=nhanh,vui,đáng tin logo=assets/logo.svg logoDark=… mark=…
@@ -285,7 +285,7 @@ if (cmd === "colors") {
 
 if (cmd === "create") {
   if (opts.from) {
-    // A brand.json from the docs Brand preview or another kit: its choices become the flags below.
+    // A brand.json from another kit: its choices become the flags below.
     const src = readJson(resolve(cwd, opts.from));
     // Pre-1.0 keys (neutral, primaryStyle, styles, accent, color) are not carried over.
     for (const k of ["name", "package", "primary", "secondary"]) if (src[k] && !opts[k]) opts[k] = src[k];

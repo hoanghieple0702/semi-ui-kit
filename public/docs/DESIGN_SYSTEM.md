@@ -500,12 +500,8 @@ the right. Props: `title`, `productName` (home bar), `logo` / `logoIcon`, `homeH
   screen (a panel's own action is `BTN_SUBTLE`).
 - **There is no Home button.** Clicking the logo + title returns home in the same tab; pass `onHome` when leaving needs
   a confirmation. The bar is full width, `h-13`, `bg-app/95 backdrop-blur-xl border-b border-divider`, sticky.
-- Tool apps (an editor around a canvas / 3D view): left `SidePanel` (320 px, collapses to a rail with the sidebar
-  icon), sections `p-3 sm:p-3.5 border-b border-divider`, labels `text-ui font-medium text-muted`, rarely used
-  options under a collapsed "Tuỳ chọn khác". Floating canvas controls come from `@semi/ui/styles` (`VIEWPORT_TOOLBAR`
-  top centre, `VIEWPORT_PILL` undo/redo bottom centre, `VIEWPORT_ROUND_BTN` bottom left, `VIEWPORT_BADGE` bottom
-  right). Phones: canvas on top, settings in a bottom sheet titled with the app name. No file open: a start screen
-  whose heading is the app's name and whose big tile is the app's icon in its tone.
+- Tool apps (an editor around a canvas / 3D view, with `SidePanel` and the floating canvas controls) are an extension:
+  [`TOOL_APPS.md`](./TOOL_APPS.md).
 
 ## 4c. Density & hierarchy budgets
 
@@ -645,7 +641,8 @@ with a preview) is a `WorkspaceLayout`: a `bg-panel-3 rounded-panel` control pan
 scrolls inside) and the result on the right, side by side from **832px of the layout's own width** (panel + 16px gap + a
 result of at least 436px; a container query, not the window: the shell's menu, a `SubNav` or a narrow pane count;
 1.5.0+, before: from a 1024px window). Top of the panel: the tool's parts as a full-width `ToggleGroup`, then
-`WorkspaceHeader` (round back link named by where it goes, the tool name as the page `h1`, one muted line). Then
+`WorkspaceHeader` (round back link named by where it goes, the tool name as the page `h1`, an optional muted line only for data the screen shows nowhere else, such as a due date
+or owner). Then
 `WorkspaceSection`s (a `text-overline` label, a counter "3/8", a small text action); inside, cards of lines with a
 `Stepper`, a `DropZone`, a `HintTextarea`. The **main action** is pinned to the panel's bottom (one primary
 `fullWidth`, a secondary beside it at most). Narrower than that, the panel stacks above the result and its action stays at the
@@ -1157,7 +1154,8 @@ are the app's); the parts draw it and report `onSend` / `onStop` / `onRetry` / `
   status badge: pending / running / done / error / awaiting; opens to the input and output as JSON), `TaskList` (the
   plan: step marks + "2/5 bước"; the running step is `aria-current`), `ActionConfirmation` (human in the loop: every
   outward-facing, paid or irreversible action waits for Cho phép / Từ chối, and the outcome stays in the log; `danger`
-  for what cannot be undone), `Terminal` (command + streamed output, follows the end unless scrolled up, exit code),
+  for what cannot be undone; stricter than the two levels for a person's own actions (§14c): an agent's such action is
+  never left to its own risk judgment), `Terminal` (command + streamed output, follows the end unless scrolled up, exit code),
   `FileTree` (keyboard tree with A / M / D change marks), `Sources` + `Citation` (numbered links that match),
   `ContextMeter` (context window ring in the composer `toolbar`; amber from 80%, red from 95%). Details stay behind
   disclosures and are never live regions: only the answer is announced. Example to copy: the *Agent workspace* block (`semi add agent-run`).
@@ -1173,8 +1171,21 @@ are the app's); the parts draw it and report `onSend` / `onStop` / `onRetry` / `
 **Semantic Icon Guide** in `docs/ICONS.md`: every icon has an explicit purpose, do's & don'ts, and canonical action mapping
 (e.g. `trash` for delete, `close` for dialog dismiss, `refresh` for sync, `sliders` for process parameters, `user` for profile, `filter` for search filters).
 
-Round caps and joins. **Outline by default**, beside text, in lists and toolbars. **Filled** (`<Icon filled>`) for emphasis: status marks (also a grey status), the selected item, tab bars, swipe actions; a glyph without a filled twin stays
-outline. **The stroke follows the text beside it**: the role's own under a text size (TOKENS.md), 2 without one, thicker
+Round caps and joins. **Outline by default**, beside text, in lists and toolbars. **Filled** (`<Icon filled>`) for
+emphasis, and only where the glyph says a state (Apple's SF Symbols `.fill` practice). A name has a twin
+(`src/iconFilled.ts`, shown on `/icons/`) when it is one of:
+
+| Group | When to fill | Examples |
+|---|---|---|
+| Status | the mark of a state, also a grey one (a grey `Badge` with a category icon stays outline; `Alert` and a status tone always fill) | `check`, `alert`, `clock`, `block`, `packageCheck` |
+| Selection and toggle | on, chosen, active (off stays outline) | `heart`, `star`, `thumbsUp`, `thumbsDown`, `pin`, `bell`, `lock`, `filter`, `mic` |
+| Navigation destination | the selected tab or rail item | `home`, `grid`, `user`, `inbox`, `cart`, `settings` |
+| Swipe action | the glyph on the coloured surface | `trash`, `pin`, `mail` |
+| Media transport | playback controls | `play`, `pause`, `stop`, `skipForward` |
+
+Plain verbs and shapes (`plus`, `close`, `search`, `refresh`, chevrons, arrows, `more`, the editor set, brand marks) have
+none and stay outline; `filled` on them (or on an unknown name) draws the outline. A new twin is one original even-odd
+path in the 24 box, as large as the outline with its stroke, legible at 16px. **The stroke follows the text beside it**: the role's own under a text size (TOKENS.md), 2 without one, thicker
 beside semibold and bold text. Never write `strokeWidth` (`thick-stroke`). One size, one stroke and optical alignment in
 one list. Size by role (1.5.0+): `<Icon size="xs|sm|md|md-control|lg|xl">`
 (a tag or check · chevron, close, in-field, meta · beside `text-ui` · beside `text-control` · icon-only bar button, tab bar ·

@@ -37,7 +37,7 @@ test("every tier is max(tier, touch target): the control, field and row tokens a
   }
 });
 
-test("the shape tokens stay plain px (the Design Lab edits them); the CSS reads the tier variable first; sm / lg are fixed", () => {
+test("the shape tokens stay plain px; the CSS reads the tier variable first; sm / lg are fixed", () => {
   const s = tokens.shape;
   assert.deepEqual(["spacing-control", "spacing-field", "spacing-row", "spacing-control-sm", "spacing-control-lg"].map((k) => s[k].value), ["34px", "34px", "44px", "28px", "40px"]);
   for (const [k, v] of [["spacing-control", "var(--control-tier, 34px)"], ["spacing-field", "var(--control-tier, 34px)"], ["spacing-row", "var(--row-tier, 44px)"]]) assert.ok(css.includes(`--semi-${k}: ${v};`), k);

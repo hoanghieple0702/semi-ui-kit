@@ -9,7 +9,7 @@ import { a11yHits, lowContrast } from "./contrast";
 import { densityAudit } from "../lint/density.mjs";
 
 const DOC_PAGES = docs.map((d) => `/components/${d.id}/`);
-const PAGES = ["/", "/components/", "/foundations/", "/foundations/text-size/", "/icons/", "/logos/", "/brand/", "/lab/", "/demo/app-shell/", ...DOC_PAGES];
+const PAGES = ["/", "/components/", "/foundations/", "/foundations/text-size/", "/icons/", "/logos/", "/demo/app-shell/", ...DOC_PAGES];
 /** Pages checked at phone width: the gallery shows one example of every doc. */
 const THEMES = ["dark", "light"] as const;
 const example = (page: Page, id: string) => page.locator(`[data-example="${id}"]`);
@@ -175,6 +175,15 @@ test("the menu marks the page you are on, and follows navigation", async ({ page
   await expect(nav.locator('a[href$="/components/button/"]')).not.toHaveAttribute("aria-current", "page");
 });
 
+test("system theme follows prefers-color-scheme", async ({ browser }) => {
+  for (const scheme of ["light", "dark"] as const) {
+    const page = await browser.newPage({ colorScheme: scheme });
+    await open(page, "/components/", "system");
+    expect(await page.evaluate(() => (window as unknown as { __firstPaintTheme?: string }).__firstPaintTheme)).toBe(scheme);
+    await page.close();
+  }
+});
+
 test("an example switches to its exact code and copies the page markdown", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page, "/components/button/", "dark");
@@ -216,129 +225,6 @@ test("one look: the docs offer no style switch, and a leftover data-style change
   await expect(page.getByRole("radiogroup", { name: "Style" })).toHaveCount(0);
   await page.evaluate(() => document.documentElement.setAttribute("data-style", "soft"));
   expect(await radius()).toBe("12px");
-});
-
-test("brand preview: a #brand= link sets the brand fills on every page, passes contrast in both themes, and turns off", async ({ page }) => {
-  const brand = { name: "Blue Co", package: "@blue/brand", primary: "#2563EB", fonts: { sans: "Manrope" } };
-  const hash = Buffer.from(JSON.stringify(brand)).toString("base64url");
-  const primary = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--semi-primary").trim().toLowerCase());
-  const canvas = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--semi-canvas").trim().toLowerCase());
-  await open(page, `/components/#brand=${hash}`, "dark");
-  await expect(page.getByText("Blue Co", { exact: true })).toBeVisible();
-  for (const theme of THEMES) {
-    await pickTheme(page, theme === "dark" ? "Tối" : "Sáng");
-    // 1.0: the brand fill is the brand colour as given, the same in both themes; the surfaces stay Semi's neutrals.
-    await expect.poll(primary).toBe("#2563eb");
-    await expect.poll(canvas).toBe(theme === "dark" ? "#101010" : "#f4f4f4");
-    expect(await lowContrast(page)).toEqual([]);
-  }
-  await pickTheme(page, "Tối");
-  await page.goto("/components/button/"); // stays on across pages (applied once the page hydrates)
-  await expect.poll(primary).toBe("#2563eb");
-  await page.getByRole("button", { name: "Tắt xem trước brand" }).click();
-  await expect.poll(primary).toBe("#00ae42"); // Semi's own green again
-});
-
-// ─── Design Lab (docs/LAB.md) ───────────────────────────────────────────────────────────────────────────────────
-
-/** Computed `prop` of a fresh element with `cls` inside a wrapper with `attrs` (data-density, data-theme …). */
-const probe = (page: Page, attrs: Record<string, string>, cls: string, prop: string) =>
-  page.evaluate(
-    ([a, c, p]) => {
-      const w = document.createElement("div");
-      for (const [k, v] of Object.entries(a as Record<string, string>)) w.setAttribute(k, v);
-      const el = document.createElement("div");
-      el.className = c as string;
-      w.appendChild(el);
-      document.body.appendChild(w);
-      const v = getComputedStyle(el).getPropertyValue(p as string);
-      w.remove();
-      return v;
-    },
-    [attrs, cls, prop] as const,
-  );
-const labHash = (d: object) => Buffer.from(JSON.stringify({ $semiLab: 1, type: {}, density: {}, typeScale: {}, shape: {}, params: {}, ...d })).toString("base64url");
-const px = (v: string) => `${parseFloat(v) * (v.endsWith("rem") ? 16 : 1)}px`;
-
-test("Design Lab: every value it edits reaches the utility apps use (no value is frozen at build time)", async ({ page }) => {
-  // Each type size and each shape token with a utility gets a distinct value; the real utility must follow it.
-  const sizes = Object.keys(tokens.type).filter((k) => !k.includes("--") && !(tokens.type as Record<string, { deprecated?: boolean }>)[k]?.deprecated);
-  const type = Object.fromEntries(sizes.map((k, i) => [k, `${30 + i}px`]));
-  const shape: [string, string, string, string][] = [
-    ["radius-chip", "0.5625rem", "rounded-chip", "border-top-left-radius"],
-    ["radius-control", "0.6875rem", "rounded-control", "border-top-left-radius"],
-    ["radius-card", "1.3125rem", "rounded-card", "border-top-left-radius"],
-    ["radius-panel", "1.8125rem", "rounded-panel", "border-top-left-radius"],
-    ["spacing-control", "47px", "h-control", "height"],
-    ["spacing-field", "53px", "h-field", "height"],
-    ["spacing", "0.3125rem", "p-4", "padding-top"],
-  ];
-  const shapeDraft = { ...Object.fromEntries(shape.map(([k, v]) => [k, v])), "card-border": "3px solid red", "font-weight-title": "800" };
-  await open(page, `/components/#lab=${labHash({ type, shape: shapeDraft })}`, "dark");
-  await expect(page.getByText("Design Lab", { exact: true })).toBeVisible();
-  for (const [k, v] of Object.entries(type)) await expect.poll(() => probe(page, {}, k, "font-size"), { message: k }).toBe(v);
-  for (const attrs of [{}, { "data-theme": "light" }]) {
-    for (const [k, v, cls, prop] of shape) expect(await probe(page, attrs, cls, prop), k).toBe(k === "spacing" ? px(`${parseFloat(v) * 4}rem`) : px(v));
-    expect(await probe(page, attrs, "border-card", "border-top-width"), "card-border").toBe("3px");
-    expect(await probe(page, attrs, "font-title", "font-weight"), "font-weight-title").toBe("800");
-  }
-});
-
-test("Design Lab: a control size draft reaches a regular density and a pinned popup (#383)", async ({ page }) => {
-  await open(page, `/components/#lab=${labHash({ shape: { "spacing-control": "36px", "spacing-field": "38px", "spacing-row": "48px" } })}`, "dark");
-  await expect(page.getByText("Design Lab", { exact: true })).toBeVisible();
-  for (const attrs of [{ "data-density": "regular" }, { "data-density": "airy" }, { "data-control-size": "regular" }] as Record<string, string>[]) {
-    await expect.poll(() => probe(page, attrs, "h-control", "height"), { message: JSON.stringify(attrs) }).toBe("36px");
-    expect(await probe(page, attrs, "h-field", "height"), JSON.stringify(attrs)).toBe("38px");
-    expect(await probe(page, attrs, "h-row", "height"), JSON.stringify(attrs)).toBe("48px");
-  }
-  expect(await probe(page, { "data-control-size": "small" }, "h-control", "height")).toBe("28px"); // the other tiers are not shape tokens
-});
-
-// The opt-out only (#287): the Lab draft is read against v1.4.0's type values (compact keeps its own 13px); with nothing set
-// compact text-ui is dense's own 14 on desktop.
-test("Design Lab: a draft follows every page, keeps each density its own values, pauses, and its tabs pass AA", async ({ page }) => {
-  const draft = { type: { "text-ui": "17px", "text-chrome": "11px" }, density: { compact: { spacing: "0.3rem" } }, shape: { "radius-card": "1.5rem" } };
-  await optOut(page);
-  await open(page, `/components/button/#lab=${labHash(draft)}`, "dark");
-  await expect.poll(() => probe(page, {}, "text-ui", "font-size")).toBe("17px");
-  expect(await probe(page, {}, "rounded-card", "border-top-left-radius")).toBe("24px");
-  expect(await probe(page, { "data-theme": "light" }, "rounded-card", "border-top-left-radius")).toBe("24px"); // nested theme scopes too
-  expect(await probe(page, { "data-density": "compact" }, "text-ui", "font-size")).toBe("13px"); // compact keeps its own size
-  expect(await probe(page, { "data-density": "compact" }, "p-4", "padding-top")).toBe("19.2px");
-  await page.goto("/components/"); // stored: stays on across pages
-  await expect.poll(() => probe(page, {}, "text-ui", "font-size")).toBe("17px");
-  await page.getByRole("button", { name: "Tạm tắt bản nháp Lab (xem bản gốc)" }).click();
-  await expect.poll(() => probe(page, {}, "text-ui", "font-size")).toBe("14px");
-  await page.getByRole("button", { name: "Bật lại bản nháp Lab" }).click();
-  await expect.poll(() => probe(page, {}, "text-ui", "font-size")).toBe("17px");
-
-  // Every tab of the Lab, both themes: the sample brands of the colour tab included.
-  await page.goto(`/lab/#lab=${labHash({ ...draft, params: { hoverStep: 0.08 } })}`);
-  await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}" });
-  for (const theme of THEMES) {
-    await pickTheme(page, theme === "dark" ? "Tối" : "Sáng");
-    for (const tab of ["Chữ", "Hình khối", "Màu", "Thay đổi"]) {
-      await page.getByRole("tab", { name: new RegExp(`^${tab}`) }).click();
-      expect(await lowContrast(page), `${theme} · ${tab}`).toEqual([]);
-      const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
-      expect(violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${tab}: ${v.id}`)).toEqual([]);
-    }
-  }
-  await expect(page.getByRole("cell", { name: "hoverStep" })).toBeVisible();
-  await page.getByRole("button", { name: "Bỏ bản nháp" }).click();
-  await page.getByRole("alertdialog").getByRole("button", { name: "Bỏ bản nháp" }).click();
-  await expect(page.getByText("Bản nháp đang trống")).toBeVisible();
-  expect(await probe(page, {}, "text-ui", "font-size")).toBe("14px");
-});
-
-test("system theme follows prefers-color-scheme", async ({ browser }) => {
-  for (const scheme of ["light", "dark"] as const) {
-    const page = await browser.newPage({ colorScheme: scheme });
-    await open(page, "/components/", "system");
-    expect(await page.evaluate(() => (window as unknown as { __firstPaintTheme?: string }).__firstPaintTheme)).toBe(scheme);
-    await page.close();
-  }
 });
 
 // ─── Components ──────────────────────────────────────────────────────────────────────────────────────────────────

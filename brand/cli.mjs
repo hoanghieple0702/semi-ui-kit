@@ -5,9 +5,8 @@
 //   semi-brand preview   build, then serve the kit's own preview site locally (http://localhost:4600, --port N)
 //   semi-brand site      build, then export the preview site as static files to .preview/out (GitHub Pages;
 //                        SEMI_BRAND_BASE_PATH=/<repo> sets the path it is served under)
-//   semi-brand storybook print the Semi Storybook "Brand preview" link for this brand.json (before a kit exists)
 //   semi-brand compare   the sample brands (brand/samples.mjs) with the current generator parameters and with
-//                        --params <file> (a Design Lab patch or a params object): exit 1 when a sample loses a pair.
+//                        --params <file> (a JSON object of generator params): exit 1 when a sample loses a pair.
 //                        Runs anywhere (no brand.json needed); used before a core change of brand/params.mjs ships.
 // The preview site template ships in @semi/ui (brand/preview) and is copied into .preview/ (gitignored) on each run,
 // so a newer @semi/ui brings a newer preview.
@@ -17,8 +16,8 @@ import { extname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { generateBrand } from "./generate.mjs";
 import { compareSamples, comparisonOk, formatComparison } from "./compare.mjs";
+import { PARAMS } from "./params.mjs";
 
-const PREVIEW_URL = "https://hoanghuynh296.github.io/semi-ui-kit/brand/"; // the docs site reads #brand= on every page
 const pkgRoot = fileURLToPath(new URL("..", import.meta.url));
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 
@@ -282,11 +281,19 @@ function main(argv) {
     let after;
     if (i > 0) {
       if (!argv[i + 1] || !existsSync(argv[i + 1])) {
-        console.error("semi-brand compare: --params cần một file JSON (patch của Design Lab hoặc object params)");
+        console.error("semi-brand compare: --params cần một file JSON (object params)");
         return 2;
       }
-      const raw = readJson(argv[i + 1]);
-      after = raw.$semiLab ? raw.params ?? {} : raw;
+      try {
+        after = readJson(argv[i + 1]);
+      } catch {
+        after = null;
+      }
+      // Anything else would be compared as "no change" and pass without checking.
+      if (!after || typeof after !== "object" || Array.isArray(after) || Object.keys(after).some((k) => !(k in PARAMS))) {
+        console.error(`semi-brand compare: --params phải là một object JSON chỉ gồm khoá của PARAMS (${Object.keys(PARAMS).join(", ")})`);
+        return 2;
+      }
     }
     const rows = compareSamples({ tokens: readJson(join(pkgRoot, "tokens/tokens.json")) }, { after });
     console.log(formatComparison(rows));
@@ -294,18 +301,13 @@ function main(argv) {
     console.log(ok ? "semi-brand compare: không brand mẫu nào mất cặp màu đạt AA" : "semi-brand compare: có brand mẫu mất cặp màu đạt AA (dòng ✗)");
     return ok ? 0 : 1;
   }
-  if (!["build", "check", "preview", "site", "storybook"].includes(cmd)) {
-    console.log("usage: semi-brand build | check | preview [--port N] | site | storybook   (in a brand kit repo with brand.json)\n       semi-brand compare [--params <file>]   (sample brands, current vs new generator parameters)");
+  if (!["build", "check", "preview", "site"].includes(cmd)) {
+    console.log("usage: semi-brand build | check | preview [--port N] | site   (in a brand kit repo with brand.json)\n       semi-brand compare [--params <file>]   (sample brands, current vs new generator parameters)");
     return cmd ? 2 : 0;
   }
   if (!existsSync(join(cwd, "brand.json"))) {
     console.error("semi-brand: không thấy brand.json ở thư mục này (tạo brand kit bằng /semi-brand)");
     return 2;
-  }
-  if (cmd === "storybook") {
-    const json = readFileSync(join(cwd, "brand.json"), "utf8");
-    console.log(`${PREVIEW_URL}#brand=${Buffer.from(JSON.stringify(JSON.parse(json))).toString("base64url")}`);
-    return 0;
   }
   let built;
   try {

@@ -161,7 +161,7 @@ test("brand block: facts that alone pass the 2.5k cap fail the build", () => {
   rmSync(dir, { recursive: true });
 });
 
-test("semi-brand build writes the kit, check catches a stale file, storybook encodes brand.json", () => {
+test("semi-brand build writes the kit, check catches a stale file", () => {
   const dir = mkdtempSync(join(tmpdir(), "semi-brand-"));
   writeFileSync(join(dir, "brand.json"), JSON.stringify(brand({ name: "3D Noobs", package: "@3dnoobs/brand" }), null, 2));
   execFileSync("node", [CLI, "build"], { cwd: dir });
@@ -170,8 +170,6 @@ test("semi-brand build writes the kit, check catches a stale file, storybook enc
   execFileSync("node", [CLI, "check"], { cwd: dir });
   writeFileSync(join(dir, "brand.json"), JSON.stringify(brand({ name: "3D Noobs", package: "@3dnoobs/brand", primary: "#2563EB" })));
   assert.throws(() => execFileSync("node", [CLI, "check"], { cwd: dir, stdio: "pipe" }));
-  const url = execFileSync("node", [CLI, "storybook"], { cwd: dir, encoding: "utf8" }).trim();
-  assert.equal(JSON.parse(Buffer.from(url.split("#brand=")[1], "base64url").toString()).primary, "#2563EB");
   rmSync(dir, { recursive: true });
 });
 

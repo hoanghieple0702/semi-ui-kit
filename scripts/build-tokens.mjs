@@ -7,7 +7,7 @@ import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-// px → rem for font sizes, the style selectors, the touch floor of the control sizes and the utility-only keys are shared with the Design Lab (scripts/lab.mjs).
+// px → rem for font sizes, the style selectors, the touch floor of the control sizes and the utility-only keys come from scripts/token-css.mjs.
 import { aaErrors, contrastCss, contrastErrors, contrastUtilities, iconUtilities, SHAPE_SELECTORS, shapeValue, textSizeCss, toRem, UTILITY_KEYS, shapeBases, tiered, withTextBase } from "./token-css.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");

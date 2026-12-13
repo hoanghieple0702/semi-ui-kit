@@ -1,5 +1,5 @@
-// Shared by scripts/build-tokens.mjs (tokens.css) and scripts/lab.mjs (the Design Lab's live preview), so a value
-// tried in the Lab is written the way the build writes it. No Node imports: the docs site runs it in the browser.
+// Used by scripts/build-tokens.mjs (tokens.css), the foundations script, the brand generator and the tests. No Node
+// imports.
 
 /**
  * Font sizes are written in px in tokens.json (easy to read) and emitted in rem, so text follows the browser's default
