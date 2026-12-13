@@ -7,7 +7,7 @@ chiều cao control, khoảng cách của density, màu hover sinh cho nút bran
 
 ## Cách dùng
 
-1. Mở **Design Lab** trên docs (menu "Bắt đầu"), hoặc `npm run dev` rồi vào `http://localhost:3000/lab/`.
+1. Mở **Design Lab** của docs tại <https://hoanghuynh296.github.io/semi-ui-kit/lab/> (không có trong menu), hoặc `npm run dev` rồi vào `http://localhost:3000/lab/`.
 2. Đổi giá trị ở các tab:
    - **Chữ:** cỡ chữ (px) và line height của từng `text-*`; cỡ chữ riêng của density `compact` / `airy` và của type scale
      `contrast`; font giao diện / tiêu đề, độ đậm tiêu đề (`font-weight-title`) và font của số lớn.

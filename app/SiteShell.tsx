@@ -15,7 +15,8 @@ import { InspectorToggle } from "./inspector/InspectorToggle";
 
 const ICON_COUNT = Object.keys(ICONS).length;
 
-/** Semi's own docs: the shared DocsShell (site/) plus the Semi pages and the style / brand previews. */
+/** Semi's own docs: the shared DocsShell (site/) plus the Semi pages and the style / brand previews. `/brand/` and `/lab/`
+ *  are not in the menu (#415): they open by URL. */
 const START: ShellNavSection[] = [
   {
     label: "Bắt đầu",
@@ -24,8 +25,6 @@ const START: ShellNavSection[] = [
       { id: "components", label: "Tất cả component", shortLabel: "UI", icon: "grid", href: "/components/" },
       { id: "foundations", label: "Foundations", shortLabel: "Tokens", icon: "palette", href: "/foundations/" },
       { id: "icons", label: "Icons", shortLabel: "Icons", icon: "shapes", href: "/icons/" },
-      { id: "brand", label: "Brand preview", shortLabel: "Brand", icon: "palette", href: "/brand/" },
-      { id: "lab", label: "Design Lab", shortLabel: "Lab", icon: "sliders", href: "/lab/" },
     ],
   },
 ];

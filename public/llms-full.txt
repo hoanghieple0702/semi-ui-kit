@@ -2784,7 +2784,7 @@ Mở thư mục đó bằng Claude Code (hoặc agent có plugin `ui-kit`).
 | Font | Geist (+ Montserrat Alternates cho hero, tab lớn) | Font giao diện bắt buộc; font hiển thị tuỳ chọn (không có thì dùng font giao diện). Chọn trong danh sách, hoặc tên một Google Font có tiếng Việt |
 | Giọng văn | Thân thiện · gọi "bạn" · không emoji | Agent soạn nháp 2 nên / 2 không nên và câu mẫu cho nút, lỗi, trạng thái trống để bạn sửa |
 
-Đã có `brand.json` (vd. copy từ trang Brand preview của docs bằng "Copy lệnh cho agent")? Dán vào `/semi-brand`: agent
+Đã có `brand.json` (vd. copy từ trang Brand preview của docs, <https://hoanghuynh296.github.io/semi-ui-kit/brand/>, bằng "Copy lệnh cho agent")? Dán vào `/semi-brand`: agent
 lấy mọi lựa chọn trong đó và chỉ hỏi phần còn thiếu.
 
 👉 *Bạn làm:* chọn. *Agent làm:* tạo repo kit (`package.json`, `brand.json`, workflow GitHub Pages), cài `@semi/ui`

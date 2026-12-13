@@ -175,6 +175,21 @@ test("the menu marks the page you are on, and follows navigation", async ({ page
   await expect(nav.locator('a[href$="/components/button/"]')).not.toHaveAttribute("aria-current", "page");
 });
 
+test("Brand preview and Design Lab are not in the menu or on the home page, but open by URL (#415)", async ({ page }) => {
+  const hidden = 'a[href$="/brand/"], a[href$="/lab/"]';
+  await open(page, "/", "dark");
+  await expect(page.locator("aside").getByRole("link", { name: "Icons", exact: true })).toBeVisible();
+  await expect(page.locator(hidden)).toHaveCount(0);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("header").getByRole("button", { name: "Mở menu" }).click();
+  await expect(page.getByRole("dialog").getByRole("link", { name: "Icons", exact: true })).toBeVisible();
+  await expect(page.locator(hidden)).toHaveCount(0);
+  for (const [path, title] of [["/brand/", "Brand preview"], ["/lab/", "Design Lab"]]) {
+    await open(page, path, "dark");
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+  }
+});
+
 test("an example switches to its exact code and copies the page markdown", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await open(page, "/components/button/", "dark");
@@ -275,7 +290,7 @@ test("Design Lab: every value it edits reaches the utility apps use (no value is
   ];
   const shapeDraft = { ...Object.fromEntries(shape.map(([k, v]) => [k, v])), "card-border": "3px solid red", "font-weight-title": "800" };
   await open(page, `/components/#lab=${labHash({ type, shape: shapeDraft })}`, "dark");
-  await expect(page.getByText("Design Lab", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Design Lab \d+ thay đổi/)).toBeVisible(); // the draft's badge: applied
   for (const [k, v] of Object.entries(type)) await expect.poll(() => probe(page, {}, k, "font-size"), { message: k }).toBe(v);
   for (const attrs of [{}, { "data-theme": "light" }]) {
     for (const [k, v, cls, prop] of shape) expect(await probe(page, attrs, cls, prop), k).toBe(k === "spacing" ? px(`${parseFloat(v) * 4}rem`) : px(v));
@@ -286,7 +301,7 @@ test("Design Lab: every value it edits reaches the utility apps use (no value is
 
 test("Design Lab: a control size draft reaches a regular density and a pinned popup (#383)", async ({ page }) => {
   await open(page, `/components/#lab=${labHash({ shape: { "spacing-control": "36px", "spacing-field": "38px", "spacing-row": "48px" } })}`, "dark");
-  await expect(page.getByText("Design Lab", { exact: true })).toBeVisible();
+  await expect(page.getByText(/^Design Lab \d+ thay đổi/)).toBeVisible(); // the draft's badge: applied
   for (const attrs of [{ "data-density": "regular" }, { "data-density": "airy" }, { "data-control-size": "regular" }] as Record<string, string>[]) {
     await expect.poll(() => probe(page, attrs, "h-control", "height"), { message: JSON.stringify(attrs) }).toBe("36px");
     expect(await probe(page, attrs, "h-field", "height"), JSON.stringify(attrs)).toBe("38px");

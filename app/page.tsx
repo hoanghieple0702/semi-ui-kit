@@ -21,7 +21,6 @@ const START: { href: string; icon: IconName; title: string; text: string }[] = [
   { href: "/components/", icon: "grid", title: "Component", text: `${list.length} trang, ví dụ chạy thật, API sinh từ TypeScript.` },
   { href: "/foundations/", icon: "palette", title: "Foundations", text: "Token bề mặt, bậc chữ, hình khối và thang chữ cho cả hai theme." },
   { href: "/icons/", icon: "shapes", title: "Icons", text: `${ICON_COUNT} icon theo ngữ nghĩa, tìm theo tên hoặc ý định, bấm để copy.` },
-  { href: "/brand/", icon: "sparkles", title: "Brand preview", text: "Xem một thương hiệu trên mọi component trước khi tạo brand kit." },
 ];
 
 const INSTALL = `npm install github:hoanghuynh296/semi-ui-kit#v${pkg.version}
@@ -42,7 +41,7 @@ export default function HomePage() {
         </p>
       </div>
 
-      <section className="grid gap-3 @2xl:grid-cols-2 @5xl:grid-cols-4">
+      <section className="grid gap-3 @2xl:grid-cols-3">
         {START.map((s) => (
           <Link key={s.href} href={s.href} className={`${CARD_HOVER} p-card space-y-2 outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 focus-visible:outline-solid`}>
             <Icon name={s.icon} className="w-5 h-5 text-muted" />
