@@ -683,3 +683,24 @@ test("Page collapseHeader (#367): server HTML is the open page with a hidden sho
   await expect(page.locator("[data-page-reveal]")).toHaveAttribute("aria-expanded", "false");
   expect(errors).toEqual([]);
 });
+
+test("the showcase under Next's App Router (#371): every screen is prerendered; ⌘K lists its commands; delete asks first and Hoàn tác restores across screens", async ({ page, request }) => {
+  for (const route of ["", "/orders", "/inbox", "/settings", "/assistant"]) expect((await request.get(`${BASE}/demo/showcase${route}`)).ok(), route).toBe(true);
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${BASE}/demo/showcase/orders`);
+  await page.getByRole("cell", { name: "KM-2080" }).click();
+  await expect(page).toHaveURL(/\?open=KM-2080$/);
+  await page.getByRole("button", { name: "Xoá đơn" }).click();
+  await page.getByRole("alertdialog").getByRole("button", { name: "Xoá" }).click();
+  await expect(page.getByRole("cell", { name: "KM-2080" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Hoàn tác" }).click();
+  await expect(page.getByRole("cell", { name: "KM-2080" })).toBeVisible();
+  await page.keyboard.press("ControlOrMeta+k");
+  await expect(page.getByRole("dialog", { name: "Tìm hoặc tạo" }).getByRole("option", { name: "Xem luật trên màn hình này" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Luật" }).click();
+  await expect(page.getByRole("dialog", { name: "Luật trên màn hình này" })).toContainText("Bảo vệ theo rủi ro");
+  expect(errors).toEqual([]);
+});

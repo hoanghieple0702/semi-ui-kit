@@ -131,15 +131,7 @@ export default function ShowcaseOrders() {
       title="Đơn hàng"
       toolbar={
         <StickyContextBar label="Tìm và lọc đơn hàng">
-          <Region n={3}>
-            <SearchPill
-              value={q}
-              onChange={(v) => f.setParams({ q: v || null }, "replace")}
-              label="Tìm đơn hàng"
-              placeholder="Tìm mã đơn, khách hàng…"
-              focusKey="/"
-            />
-          </Region>
+          <SearchPill value={q} onChange={(v) => f.setParams({ q: v || null }, "replace")} label="Tìm đơn hàng" placeholder="Tìm mã đơn, khách hàng…" focusKey="/" />
           <FilterChipRow
             className="max-md:hidden"
             leading={<SegmentedControl label="Trạng thái đơn" value={view} onChange={setView} options={views} />}

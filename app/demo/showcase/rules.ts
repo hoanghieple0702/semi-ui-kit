@@ -16,7 +16,7 @@ export const PAGE_RULES: Record<string, Rule[]> = {
     { n: 6, title: "Đủ trạng thái", text: "Menu ⋯ ở tiêu đề đổi trạng thái: đang tải (skeleton), trống, lỗi (giữ dữ liệu, có Thử lại), không có quyền.", section: "§13, §13b, §13c" },
   ],
   "/demo/showcase/orders/": [
-    { n: 3, title: "Thanh tìm và lọc dính", text: "Một lớp dính duy nhất; bộ lọc nằm trên URL; điện thoại dùng nút lọc trong SearchPill.", section: "§4d, §4e" },
+    { n: 3, title: "Thanh tìm và lọc dính", text: "Một lớp dính duy nhất; bộ lọc nằm trên URL; điện thoại dùng nút lọc trong SearchPill.", section: "§4d, §4e", here: false },
     { n: 4, title: "Bảng và chọn hàng", text: "Cột phụ tự gập khi hẹp; bấm một dòng mở hồ sơ; không có cột checkbox khi chưa chọn.", section: "§4d" },
     { n: 5, title: "Hồ sơ chồng lên danh sách", text: "DetailOverlay mở bằng ?open=, Back đóng, ‹ › chuyển; chi tiết nhạy cảm chỉ ở đây.", section: "§4, §9", here: false },
     { n: 6, title: "Bảo vệ theo rủi ro", text: "Xoá đơn (tiền) hỏi trước rồi vẫn cho Hoàn tác; hoàn tất đơn chạy ngay và cho Hoàn tác.", section: "§0 Core 4, §14c", here: false },
