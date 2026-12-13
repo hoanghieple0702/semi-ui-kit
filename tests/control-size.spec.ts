@@ -97,7 +97,7 @@ test("body-mounted dialogs pin regular under a small product default", async ({ 
   await html(page, { "data-control-size": "small" });
   for (const name of ["ConfirmHost", "TaskHost", "ChatPanel", "FilterPanel", "DetailOverlay"]) {
     await page.getByTestId("dialogs").getByRole("button", { name }).click();
-    const layer = page.locator(`[data-semi="${name}"]`);
+    const layer = page.locator(`[data-semi="${name}"]`).first(); // ChatPanel: the body wrapper, then the panel
     await expect(layer, name).toHaveAttribute("data-control-size", "regular");
     expect(await layer.evaluate((el) => getComputedStyle(el).getPropertyValue("--control-tier")), name).toBe("");
     await page.reload();
