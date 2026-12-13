@@ -28,3 +28,16 @@ test("the more dots are at least a sixth of the box tall", async ({ page }) => {
   });
   expect(dot).toBeGreaterThanOrEqual(3.5);
 });
+
+test("the filled view copies the filled usage from a card and offers every icon when nothing filled matches", async ({ page }) => {
+  await page.goto(`${BASE}/icons/?q=thumbsDown`);
+  await page.getByRole("button", { name: "Bản vẽ: Mọi icon" }).click();
+  await page.getByRole("option", { name: "Có bản tô đặc" }).click();
+  await page.getByTitle('Copy <Icon name="thumbsDown" filled />').click();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('<Icon name="thumbsDown" filled />');
+
+  await page.getByRole("searchbox").fill("horizontalRule");
+  await expect(page.getByText("Không có icon tô đặc nào khớp “horizontalRule”")).toBeVisible();
+  await page.getByRole("button", { name: "Mọi icon", exact: true }).click();
+  await expect(page.getByTitle('Copy <Icon name="horizontalRule" />')).toBeVisible();
+});

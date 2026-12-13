@@ -88,8 +88,9 @@ export const ICONS = {
   eyeOff: "M3 3l18 18M10.6 5.1A9.8 9.8 0 0112 5c6 0 9.5 7 9.5 7a16 16 0 01-2.7 3.6M6.6 6.6A15.6 15.6 0 002.5 12S6 19 12 19a9.6 9.6 0 005.4-1.6M9.9 9.9a3 3 0 004.2 4.2",
   image: "M4 5h16a1 1 0 011 1v12a1 1 0 01-1 1H4a1 1 0 01-1-1V6a1 1 0 011-1zm-1 11l5-5 5 5m-2-2l2-2 5 5M15.5 9.5h.01",
   minus: "M5 12h14",
-  // stroked rings, not stroked points: the dots are 3.75 across, as heavy as the icons beside them
-  more: "M5 11.125a.875.875 0 100 1.75.875.875 0 000-1.75z M12 11.125a.875.875 0 100 1.75.875.875 0 000-1.75z M19 11.125a.875.875 0 100 1.75.875.875 0 000-1.75z",
+  // stroked rings, not stroked points: the dots are 3.75 across, as heavy as the icons beside them; the inner ring keeps
+  // them solid under a thin stroke
+  more: "M5 11.125a.875.875 0 100 1.75.875.875 0 000-1.75z M5 11.75a.25.25 0 100 .5.25.25 0 000-.5z M12 11.125a.875.875 0 100 1.75.875.875 0 000-1.75z M12 11.75a.25.25 0 100 .5.25.25 0 000-.5z M19 11.125a.875.875 0 100 1.75.875.875 0 000-1.75z M19 11.75a.25.25 0 100 .5.25.25 0 000-.5z",
   sparkles: "M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3zm7 12l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z",
   send: "M5 12h13M12 5l7 7-7 7",
   mail: "M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M22 7l-8.991 5.727a2 2 0 0 1-2.009 0L2 7",

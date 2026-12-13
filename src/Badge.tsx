@@ -3,6 +3,7 @@
 import React from "react";
 import { type SemanticTone, BADGE_ICON, BADGE_BASE, BADGE_OVERLAY } from "../styles/surfaces";
 import { Icon, type IconName } from "./Icon";
+import { STATUS_MARKS } from "./iconFilled";
 import { cn } from "../styles/utils";
 
 export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
@@ -12,7 +13,7 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
    * blur, strong text); never on a page or card surface.
    */
   tone?: SemanticTone | "overlay";
-  /** Icon from the Semi registry; replaces the tone's default icon. */
+  /** Icon from the Semi registry; replaces the tone's default icon. Filled on a status tone; on `"gray"` only a status mark is. */
   icon?: IconName;
   /** @deprecated No dot is drawn. */
   dot?: boolean;
@@ -59,12 +60,14 @@ export function Badge({
     ? cn(BADGE_BASE, "px-2", BADGE_OVERLAY)
     : cn("inline-flex items-center gap-1 font-medium whitespace-nowrap", tone === "gray" ? "text-muted" : "text-body");
   const iconName = icon ?? (overlay ? undefined : TONE_ICON[tone]);
+  // a status is a filled mark; a grey label with a category icon (a user, a box) stays outline
+  const filled = !overlay && !!iconName && (tone !== "gray" || STATUS_MARKS.has(iconName));
   return (
     <span data-semi="Badge"
       className={cn(toneCls, sizeCls, className)}
       {...props}
     >
-      {iconName && <Icon name={iconName} filled={!overlay} size="xs" className={cn("shrink-0", !overlay && BADGE_ICON[tone])} />}
+      {iconName && <Icon name={iconName} filled={filled} size="xs" className={cn("shrink-0", !overlay && BADGE_ICON[tone])} />}
       <span>{children}</span>
     </span>
   );

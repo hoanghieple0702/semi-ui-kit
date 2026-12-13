@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..", "..");
@@ -112,4 +113,29 @@ test("#417 filled twins: each is a real icon, only for icons with a state; separ
   const outline = block(iconSrc, "export const ICONS = {", "\n} as const");
   assert.deepEqual(outline.match(/^.* m-?[\d.].*$/gm), null);
   assert.match(iconSrc, /filled \? FILLED_ICONS\[name\] : undefined/);
+});
+
+test("#417 Badge: a status tone fills its icon, a grey badge only a status mark", async () => {
+  const require = createRequire(import.meta.url);
+  const ts = require("typescript");
+  const { createElement } = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const twins = await import("../../src/iconFilled.ts");
+  const utils = await import("../../styles/utils.ts");
+  const load = (file, stubs) => {
+    const code = ts.transpileModule(readFileSync(join(root, file), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
+    const mod = {};
+    new Function("exports", "require", code)(mod, (id) => stubs[id] ?? require(id));
+    return mod;
+  };
+  const icon = load("src/Icon.tsx", { "../styles/utils": utils, "./iconFilled": twins });
+  const { Badge } = load("src/Badge.tsx", { "../styles/utils": utils, "../styles/surfaces": { BADGE_ICON: {} }, "./Icon": icon, "./iconFilled": twins });
+  const fill = (props) => renderToStaticMarkup(createElement(Badge, props, "x")).match(/<svg[^>]* fill="(\w+)"/)[1];
+  assert.equal(fill({ icon: "user" }), "none");
+  assert.equal(fill({ icon: "box", tone: "gray" }), "none");
+  assert.equal(fill({ icon: "pause" }), "currentColor");
+  assert.equal(fill({ icon: "minus" }), "currentColor");
+  assert.equal(fill({ icon: "user", tone: "blue" }), "currentColor");
+  assert.equal(fill({ tone: "emerald" }), "currentColor");
+  for (const n of twins.STATUS_MARKS) assert.ok(twins.FILLED_ICONS[n], n);
 });

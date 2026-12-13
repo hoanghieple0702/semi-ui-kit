@@ -1179,7 +1179,7 @@ emphasis, and only where the glyph says a state (Apple's SF Symbols `.fill` prac
 
 | Group | When to fill | Examples |
 |---|---|---|
-| Status | the mark of a state, also a grey one | `check`, `alert`, `clock`, `block`, `packageCheck` |
+| Status | the mark of a state, also a grey one (a grey `Badge` with a category icon stays outline; `Alert` and a status tone always fill) | `check`, `alert`, `clock`, `block`, `packageCheck` |
 | Selection and toggle | on, chosen, active (off stays outline) | `heart`, `star`, `thumbsUp`, `thumbsDown`, `pin`, `bell`, `lock`, `filter`, `mic` |
 | Navigation destination | the selected tab or rail item | `home`, `grid`, `user`, `inbox`, `cart`, `settings` |
 | Swipe action | the glyph on the coloured surface | `trash`, `pin`, `mail` |

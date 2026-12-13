@@ -159,9 +159,9 @@ export default function IconsPage() {
                   active={isSelected}
                   onClick={() => {
                     setSelectedIconName(name as IconName);
-                    handleCopy(name);
+                    handleCopy(name, variant === "filled");
                   }}
-                  title={`Copy ${usage(name)}`}
+                  title={`Copy ${usage(name, variant === "filled")}`}
                   className="flex flex-col items-center justify-center gap-2 text-center"
                 >
                   <span className="inline-flex h-10 min-w-10 shrink-0 items-center justify-center gap-3 rounded-control bg-item-selected px-2.5 text-strong">
@@ -181,8 +181,9 @@ export default function IconsPage() {
               <EmptyState
                 className="col-span-full"
                 icon="search"
-                title={`Không có icon nào khớp “${search}”`}
-                description="Thử từ khoá tiếng Việt như “xoá”, “thanh toán”, “giao hàng”, “máy chủ”."
+                title={variant === "filled" ? `Không có icon tô đặc nào khớp “${search}”` : `Không có icon nào khớp “${search}”`}
+                description={variant === "filled" ? "Icon này có thể chỉ có nét viền." : "Thử từ khoá tiếng Việt như “xoá”, “thanh toán”, “giao hàng”, “máy chủ”."}
+                action={variant === "filled" ? <Button variant="subtle" onClick={() => setVariant("all")}>Mọi icon</Button> : undefined}
               />
             )}
           </div>
