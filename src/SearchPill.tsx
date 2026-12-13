@@ -95,7 +95,7 @@ export function BarActions({
           trigger={
             <Tooltip content={overflowLabel}>
               <Button size="md" shape="round" variant="surface" className="!size-11 !p-0" aria-label={overflowLabel}>
-                <Icon name="more" filled size="lg" className="icon-unset-6" />
+                <Icon name="more" size="lg" className="icon-unset-6" />
               </Button>
             </Tooltip>
           }
