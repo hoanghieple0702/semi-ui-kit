@@ -4,12 +4,24 @@ import { PRERENDER_PORT } from "../playwright.config";
 
 const PRERENDER_BASE = `http://127.0.0.1:${PRERENDER_PORT}`;
 
+// The hold at the pin ends after 120ms without a wheel event, so a gap between two notches of one gesture is part of
+// what is tested. Measured by the runner it grows with the machine's load and a held gesture becomes two (#398): the
+// page's clock is paused instead, and only `pause` moves it on. Native scrolling is not on that clock.
+async function pauseClock(page: Page) {
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+}
+/** `ms` of page time after what was just sent has been handled (real time for the browser's own scroll). */
+async function pause(page: Page, ms: number) {
+  await page.waitForTimeout(ms);
+  await page.clock.runFor(ms);
+}
+
 /** Sends a realistic trackpad wheel sequence: initial deltas followed by a decelerating momentum tail. */
 async function trackpadWheel(page: Page, x: number, y: number, deltas: number[], gapMs = 16) {
   await page.mouse.move(x, y);
   for (const dy of deltas) {
     await page.mouse.wheel(0, dy);
-    if (gapMs > 0) await page.waitForTimeout(gapMs);
+    if (gapMs > 0) await pause(page, gapMs);
   }
 }
 
@@ -50,6 +62,7 @@ const pinReady = (page: Page) =>
 for (const t of SCROLL_TARGETS) {
   test(`${t.name}: sticks without a stall, holds at the pin on a hard upward scroll, then releases on the next`, async ({ page }) => {
     await page.setViewportSize({ width: t.width, height: 700 });
+    await page.clock.install();
     await page.goto(t.url);
     await pinReady(page);
     const box = (await page.locator(t.over).first().boundingBox())!;
@@ -73,11 +86,12 @@ for (const t of SCROLL_TARGETS) {
     await expect(page.locator("[data-sticky-bar]")).toHaveAttribute("data-stuck", "");
 
     // One hard upward gesture, no pause: it is held at the pin and the bar stays stuck.
+    await pauseClock(page);
     const cx = box.x + box.width / 2;
     const cy = Math.min(600, box.y + Math.min(200, box.height / 2));
     await trackpadWheel(page, cx, cy, Array(Math.ceil(at / step) + 4).fill(-step));
     await expect.poll(top).toBeGreaterThanOrEqual(pin - 1);
-    await page.waitForTimeout(400);
+    await pause(page, 400);
     expect(await top(), "held at the pin").toBeLessThanOrEqual(pin + 1);
     await expect(page.locator("[data-sticky-bar]")).toHaveAttribute("data-stuck", "");
 
@@ -132,6 +146,7 @@ test("a wheel the browser will not let us cancel is clamped back at the pin, not
 
 test("a run of notches that is native at first and reaches the pin later ends at the pin", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 700 });
+  await page.clock.install();
   await page.goto("/demo/sticky-list/");
   await pinReady(page);
   const pin = await page.evaluate(() => parseFloat(document.getElementById("main")!.style.getPropertyValue("--sticky-pin")));
@@ -139,13 +154,20 @@ test("a run of notches that is native at first and reaches the pin later ends at
   await page.mouse.move(box.x + box.width / 2, box.y + 100);
   const top = () => page.evaluate(() => document.getElementById("main")!.scrollTop);
   await page.evaluate((y) => { document.getElementById("main")!.scrollTop = y; }, pin + 216);
+  await pauseClock(page);
+  await page.evaluate(() => {
+    const w = window as unknown as { wheels: number };
+    w.wheels = 0;
+    addEventListener("wheel", () => w.wheels++, { capture: true, passive: true });
+  });
   for (let i = 0; i < 4; i++) {
     await page.mouse.wheel(0, -100);
-    await page.waitForTimeout(50);
+    await expect.poll(() => page.evaluate(() => (window as unknown as { wheels: number }).wheels)).toBe(i + 1);
+    await pause(page, 50);
     expect(await top(), "never above the pin").toBeGreaterThanOrEqual(pin - 1);
   }
   await expect.poll(top).toBeGreaterThanOrEqual(pin - 1);
-  await page.waitForTimeout(400);
+  await pause(page, 400);
   expect(await top()).toBeLessThanOrEqual(pin + 1);
 });
 
@@ -224,6 +246,7 @@ test("a filter or sort change keeps the stuck bar stuck, also with few or no res
 
 test("focus pins on short list, chips do not pin, filter/sort/search keep state, and unmount cleans CSS vars", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 820 });
+  await page.clock.install();
   await page.goto("/demo/sticky-list/?short=1");
   await page.waitForFunction(() => {
     const m = document.getElementById("main");
@@ -249,9 +272,13 @@ test("focus pins on short list, chips do not pin, filter/sort/search keep state,
 
   // Focusing the search input on a short list (2 rows) smoothly pins it in <= 250ms.
   const searchInput = page.locator("[data-sticky-bar] input[type='search']");
+  // On the page's clock: a loaded runner draws too few frames to read a wall-clock 350ms as the pin's 250ms (#398).
+  await pauseClock(page);
   await searchInput.focus();
   await expect(page.locator("[data-sticky-bar]")).toHaveAttribute("data-searching", "");
-  await page.waitForTimeout(350);
+  await page.clock.runFor(250 + 20); // the pin's duration and the frame that ends it
+  await expect.poll(async () => (await readMetrics(page, "[data-page-body]")).stuck).toBe(true); // marked on the scroll event
+  await page.clock.resume();
   m = await readMetrics(page, "[data-page-body]");
   expect(m.stuck).toBe(true);
   expect(Math.abs(m.mainScroll - m.pinVar)).toBeLessThanOrEqual(2);
