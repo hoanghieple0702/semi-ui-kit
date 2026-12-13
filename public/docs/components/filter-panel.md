@@ -1,10 +1,11 @@
 # Filter panel
 
-Filters on phones: one segmented pill (the page's views · Bộ lọc with the count · sort and view settings) that opens a full-screen panel: sort first, booleans as switches, one accordion per filter (a radio group for a single-choice one, with a search field over it when `searchable`), “Xem N kết quả” at the bottom. From sm the panel is a side sheet, also the “Bộ lọc” panel of a page with more filters than its chip row shows.
+Filters on phones. Behind the SearchPill `config` button: FilterSheet, a bottom sheet. On a page with views or selection: PhoneFilterBar, one segmented pill (the page's views · Bộ lọc with the count · sort and view settings) that opens a full-screen panel: sort first, booleans as switches, one accordion per filter (a radio group for a single-choice one, with a search field over it when `searchable`), “Xem N kết quả” at the bottom. From sm the panel is a side sheet, also the “Bộ lọc” panel of a page with more filters than its chip row shows.
 
 ## When to use
 
-- Below md on every page that has a FilterChipRow on desktop (same filters, same state).
+- A phone list page whose SearchPill `config` button opens FilterSheet (same filters and state as the desktop FilterChipRow; not needed for one `inline` filter).
+- Below md on a page with views or selection: PhoneFilterBar + FilterPanel.
 - A desktop page whose filters do not fit in chips (many facets, a date range): a Bộ lọc button opens the panel as a side sheet.
 
 ## Use something else when

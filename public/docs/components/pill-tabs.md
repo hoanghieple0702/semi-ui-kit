@@ -4,7 +4,7 @@ Default section tabs for pages with 5+ sections or sections with icons (settings
 
 ## When to use
 
-- 5+ sections of one page, or sections with icons (Cấu hình: Hộp thư, Nhóm thư, Nguồn khách, Mặt hàng, Mẫu thư, Data Hub, Doanh nghiệp, Người dùng).
+- 5+ sections of one page, or sections with icons.
 - Section switching that needs URL state (?tab=) or an unsaved-changes guard (onBeforeChange).
 
 ## Use something else when

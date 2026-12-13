@@ -71,7 +71,7 @@ Full rules: `node_modules/@semi/ui/docs/DESIGN_SYSTEM.md` (§0 first).
   (one column centred at 1536px, 16px padding + 64px bottom); **two-column** for an area with sub-pages (240px `SubNav`
   card + 4px gap + main card, padding 24, stacking below `md`); **list + reader** for mail, tickets and chat
   (`hideList` / `Page hideSubNav` when people need the room of a pane, 1.5.0+, never a hide button of your own). Rhythm
-  32 / 28 / 32 / 16 / 8 (`PageSection`, `PageGrid`). A work page's `PageTitle` is 18 / 400 on the row of its main action;
+  32 / 28 / 32 / 16 / 8 (`PageSection`, `PageGrid`). A work page's `PageTitle` is 22 / 500 on the row of its main action;
   `variant="reading"` (44 / 500 display) only on reading pages. `font-display` only for the hero, a reading page's
   title, big tabs, editorial heads.
 - **Actions** (`DESIGN_SYSTEM.md` §9, G1–G12): other ways to start the main job go under it in a `SplitButton`
@@ -97,12 +97,12 @@ Full rules: `node_modules/@semi/ui/docs/DESIGN_SYSTEM.md` (§0 first).
 - **List pages** (`DESIGN_SYSTEM.md` §4d): a list people search and filter opens with `StickyContextBar` (`SearchPill`
   with `BarActions` in `actions`, `FilterChipRow` with `sort` and `selection` from `sm`, on phones the pill's `config`
   button opening `FilterPanel`, `PhoneFilterBar` only with views or selection), no `ResultLine`, filter and sort state in the URL (`useFilterParams`), chips on one line,
-  never wrapped rows; the filter bar is the one sticky layer (a table's `stickyHeader` and a tab bar's `sticky` only when
+  never wrapped rows; from 1024px `StickyContextBar` puts filters and sort on the search's row by itself (the search shrinks), so never lay them out by hand; the filter bar is the one sticky layer (a table's `stickyHeader` and a tab bar's `sticky` only when
   nothing else holds the top); bulk actions swap in place on the filter row at the same height (`useListSelection`).
   **One filter with at most 10 options** ("All" not counted): show them all, `<FilterChipRow inline>`, on phones too
   (no `max-sm:hidden`, no `PhoneFilterBar`; the sort goes to `config` + `OptionSheet`; rows keep their checkboxes, the
   selection bar replaces the choices on the same line), unless the labels do not fit one row.
-- **Shape and size** (`DESIGN_SYSTEM.md` §4): 34px regular (44 on touch); SegmentedControl, PillTabs, Slider, Switch and chips are always capsules, Button, Toggle and ToggleGroup only at touch size, and SearchPill and the banner search field are always capsules; ordinary fields and containers are rounded rectangles; an inner shape is the outer radius minus its inset (`rounded-in-card-2`); one focus outline (`FOCUS_RING`), never `ring-*`.
+- **Shape and size** (`DESIGN_SYSTEM.md` §4): heights by size tier, 34px regular (44 on touch); SegmentedControl, PillTabs, Slider, Switch and chips are always capsules, Button, Toggle and ToggleGroup only at touch size, and SearchPill and the banner search field are always capsules; ordinary fields and containers are rounded rectangles; an inner shape is the outer radius minus its inset (`rounded-in-card-2`); one focus outline (`FOCUS_RING`), never `ring-*`.
 - **Density budgets** (`DESIGN_SYSTEM.md` §4c, measured by `semi density`): at most three frames inside each other, four
   text sizes and three colours (brand + status) in one box, text 12px from a box's sides and 8px from its top and
   bottom, a list row at least `h-control` tall, 8px or more between boxes, one line between two things (no `border-b` on

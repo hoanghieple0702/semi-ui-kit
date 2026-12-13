@@ -1,10 +1,10 @@
 # Page title
 
-PageTitle is the 18 / 400 UI sans heading of a work page on the same row as the page's main action (`actions`), with `variant="reading"` (44 / 500 display face, text-title-xl) for one-column reading pages only.
+PageTitle is the 22 / 500 UI sans heading of a work page on the same row as the page's main action (`actions`), with `variant="reading"` (44 / 500 display face, text-title-xl) for one-column reading pages only.
 
 ## When to use
 
-- The first line of every page (PageTitle).
+- The first line of a page (PageTitle), unless TextTabs is its heading.
 - A list page's title row: the title and the page's action (one `inverse` or `primary` button, plus RefreshButton or ⋯ Menu) above a StickyContextBar (PageTitle actions).
 - A title that is large on touch and collapses into the route header while the page scrolls (PageTitle / Page largeTitle, opt-in, 1.5.0+).
 

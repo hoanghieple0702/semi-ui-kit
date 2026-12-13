@@ -1,6 +1,6 @@
 # Select
 
-CustomSelect: pick one value from a list, in a field, in a toolbar, inline in a row or bare. Never the native <select>.
+CustomSelect: pick one value from a list, in a field, in a toolbar, inline in a row or bare. Never the native <select>. Below 640px it opens as a bottom sheet (sheet={false} keeps the popover).
 
 ## When to use
 
