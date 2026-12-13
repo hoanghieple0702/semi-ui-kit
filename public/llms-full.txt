@@ -3712,7 +3712,7 @@ never a density fraction (no 28.8 / 25.2px):
 - **Text:** where the attribute says `small` (a region or `<html>`), `text-ui` reads `text-control`; a regular or large region inside
   reads the product's `text-ui` again. `text-input` never shrinks (iOS zooms into a field under 16px). Compact density's default
   `small` changes heights only, not text.
-- **Table cells** pad 4px in a small region, so a row with a `size="sm"` action stays 36.
+- **Table cells** pad 8px top and bottom, 4px in a small region (plain px at every density), so a row with a `size="sm"` action stays 36.
 - **Density** keeps its job (type sizes, the spacing unit) and sets a default tier on an element with no tier of its own:
   `compact` is `small`, `regular` and `airy` are `regular`. An explicit `data-control-size` on that element or around it wins.
 - **Touch** (< 40rem, inside a text size): every tier is `max(tier, 44px)` through `--semi-touch-target` (the larger wins), rows

@@ -74,6 +74,11 @@ export const shapeValue = (tokens, key) => (tokens.product.textSize.$target.rais
  * the sizes each combination takes as --semi-<token>-<compact|contrast|even>, and the combination's rules (one more
  * attribute, so they win over a lone [data-density] / [data-type-scale]) read the nearest text size's.
  */
+/** Shape tokens a control size tier replaces (#383): a scope that sets the shape again (:root, [data-theme], a Lab draft)
+ * keeps the tier it sits in. */
+export const TIERED = { "spacing-control": "control-tier", "spacing-field": "control-tier", "spacing-row": "row-tier" };
+export const tiered = (key, value) => (TIERED[key] ? `var(--${TIERED[key]}, ${value})` : value);
+
 /** Gives every declaration of text-ui a twin (--semi-base-text-ui): a regular / large control size region nested in a small
  * one (which reads text-control) takes the product's text back from it (#383). */
 export const withTextBase = (css) =>

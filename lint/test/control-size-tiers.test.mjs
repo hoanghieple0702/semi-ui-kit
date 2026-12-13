@@ -10,8 +10,10 @@ const tiers = Object.fromEntries(Object.entries(tokens.product.controlSize).filt
 
 test("tiers: small 28 / regular 34 / large 40, rows control + 2 x inset (4 / 5 / 6), whole px (no 28.8 fractions)", () => {
   const px = (v) => Number(/^(\d+)px$/.exec(v)?.[1]);
-  assert.deepEqual(Object.fromEntries(Object.entries(tiers).map(([k, t]) => [k, [px(t.control), px(t.row)]])), { small: [28, 36], regular: [34, 44], large: [40, 52] });
-  assert.deepEqual(Object.values(tiers).map((t) => (px(t.row) - px(t.control)) / 2), [4, 5, 6]);
+  const regular = { control: tokens.shape["spacing-control"].value, row: tokens.shape["spacing-row"].value };
+  const all = Object.values({ ...tiers, regular });
+  assert.deepEqual(all.map((t) => [px(t.control), px(t.row)]), [[28, 36], [34, 44], [40, 52]]);
+  assert.deepEqual(all.map((t) => (px(t.row) - px(t.control)) / 2), [4, 5, 6]);
 });
 
 test("density defaults: compact is small, regular and airy are regular (C-071)", () => {
@@ -20,7 +22,7 @@ test("density defaults: compact is small, regular and airy are regular (C-071)",
   for (const id of Object.keys(d)) assert.ok(css.includes(`[data-density="${id}"]:not([data-control-size], [data-control-size] *) {`), id);
   const rule = (sel) => css.slice(css.indexOf(sel)).split("}")[0];
   assert.match(rule('[data-density="compact"]:not('), /--control-tier: 28px;\n  --row-tier: 36px;/);
-  assert.match(rule('[data-density="airy"]:not('), /--control-tier: 34px;/);
+  assert.match(rule('[data-density="airy"]:not('), /--control-tier: initial;[^}]*--semi-spacing-control: 34px;/);
 });
 
 test("every tier is max(tier, touch target): the control, field and row tokens are raised on touch", () => {
@@ -33,12 +35,10 @@ test("every tier is max(tier, touch target): the control, field and row tokens a
   }
 });
 
-test("the tokens read the tier variable and default to regular; sm / lg are fixed px", () => {
+test("the shape tokens stay plain px (the Design Lab edits them); the CSS reads the tier variable first; sm / lg are fixed", () => {
   const s = tokens.shape;
-  assert.equal(s["spacing-control"].value, "var(--control-tier, 34px)");
-  assert.equal(s["spacing-field"].value, "var(--control-tier, 34px)");
-  assert.equal(s["spacing-row"].value, "var(--row-tier, 44px)");
-  assert.deepEqual([s["spacing-control-sm"].value, s["spacing-control-lg"].value], ["28px", "40px"]);
+  assert.deepEqual(["spacing-control", "spacing-field", "spacing-row", "spacing-control-sm", "spacing-control-lg"].map((k) => s[k].value), ["34px", "34px", "44px", "28px", "40px"]);
+  for (const [k, v] of [["spacing-control", "var(--control-tier, 34px)"], ["spacing-field", "var(--control-tier, 34px)"], ["spacing-row", "var(--row-tier, 44px)"]]) assert.ok(css.includes(`--semi-${k}: ${v};`), k);
 });
 
 test("a small region never shrinks typed text (iOS zoom), and only it pads a cell 4px", () => {

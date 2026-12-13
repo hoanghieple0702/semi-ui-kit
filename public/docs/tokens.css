@@ -1295,8 +1295,8 @@
 }
 
 [data-density="regular"]:not([data-control-size], [data-control-size] *) { /* default tier: regular */
-  --control-tier: 34px;
-  --row-tier: 44px;
+  --control-tier: initial;
+  --row-tier: initial;
   --semi-cell-pad: initial;
   --semi-spacing-control: 34px;
   --semi-spacing-field: 34px;
@@ -1307,8 +1307,8 @@
 }
 
 [data-density="airy"]:not([data-control-size], [data-control-size] *) { /* default tier: regular */
-  --control-tier: 34px;
-  --row-tier: 44px;
+  --control-tier: initial;
+  --row-tier: initial;
   --semi-cell-pad: initial;
   --semi-spacing-control: 34px;
   --semi-spacing-field: 34px;
@@ -1330,9 +1330,9 @@
   --spacing-row: max(var(--semi-spacing-row), var(--semi-touch-target, 0rem));
 }
 
-[data-control-size="regular"] { /* Forms, content, dialogs, page headers (default) */
-  --control-tier: 34px;
-  --row-tier: 44px;
+[data-control-size="regular"] { /* Forms, content, dialogs, page headers (default): the shape tokens spacing-control, spacing-field and spacing-row (34 / 34 / 44) */
+  --control-tier: initial;
+  --row-tier: initial;
   --semi-cell-pad: initial;
   --semi-spacing-control: 34px;
   --semi-spacing-field: 34px;

@@ -8,8 +8,10 @@ import { classCss } from "./text-sizes";
 const URL = `http://127.0.0.1:${PRERENDER_PORT}/table-touch`;
 // "legacy": the opt-out on <html> (v1.4.0 / 1.5.0 rows); "": nothing set, dense since #287
 const SIZES = ["legacy", "", "dense", "standard"];
-/** Rows of 1.5.0: 44px times the density unit. */
-const ROWS: Record<string, number> = { "": 44, regular: 44, compact: 39.6, airy: 50.6 };
+/** Rows are the control size tier (#383): 44px, 36 where compact density picks the small tier; no longer times the density unit. */
+const ROWS: Record<string, number> = { "": 44, regular: 44, compact: 36, airy: 44 };
+/** An app's own h-* still scales with the density unit. */
+const UNIT: Record<string, number> = { "": 4, regular: 4, compact: 3.6, airy: 4.6 };
 const VIEWS: [number, boolean][] = [[375, true], [820, true], [1280, true], [375, false], [1280, false]];
 
 async function set(page: Page, size: string, density: string) {
@@ -49,7 +51,7 @@ for (const view of VIEWS) {
         const rows = Math.max(px, target);
         for (const id of ["click", "select", "still", "loading", "own"]) await every(page, id, rows, at);
         // The app's own height on the cell: what beat h-11 before still does, taller or shorter; h-10 never did.
-        const u = px / 11;
+        const u = UNIT[density];
         await every(page, "own-h-10", rows, at);
         await every(page, "own-h-12", 12 * u, at);
         await every(page, "own-h-16", 16 * u, at);
@@ -100,7 +102,7 @@ for (const view of [[375, true], [375, false], [1280, false]] as [number, boolea
         const plain = all.find((h) => !h.sortable)!;
         for (const h of all) expect.soft(Math.abs(h.top - plain.top), `${at} "${h.text}" beside a plain header`).toBeLessThanOrEqual(0.1);
         // The opt-out: 36px times the density unit, 44px where the sort buttons are 44px (no border line since 1.12.0).
-        const u = ROWS[density] / 11;
+        const u = UNIT[density];
         if (size === "legacy") expect.soft(Math.abs(all[0].height - (touch && width < 640 ? 11 * u : 9 * u)), `${at} header ${all[0].height}`).toBeLessThan(0.1);
       }
     await docs.close();
