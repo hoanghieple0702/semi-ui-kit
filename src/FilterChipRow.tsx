@@ -588,9 +588,9 @@ export function FilterChipRow({
   const showMore = inBar ? selection?.moreActions !== undefined : Boolean(moreItems?.length);
   const selectionBar = selection && (
     <>
-      <span role="status" aria-live="polite" aria-atomic="true" className={cn("text-ui font-semibold text-strong tabular-nums whitespace-nowrap px-1", inlineDef && "max-sm:mr-auto max-sm:shrink-0", inBar && "lg:grid lg:justify-items-end")}>
-        <span className={cn(inBar && "lg:col-start-1 lg:row-start-1")}>{selecting && t.nSelected(selection.selected.length)}</span>
-        {/* in the bar from lg the widest count gives the width, so no count and no font can change it */}
+      <span className={cn("text-ui font-semibold text-strong tabular-nums whitespace-nowrap px-1", inlineDef && "max-sm:mr-auto max-sm:shrink-0", inBar && "lg:grid lg:justify-items-end")}>
+        <span role="status" aria-live="polite" aria-atomic="true" className={cn(inBar && "lg:col-start-1 lg:row-start-1")}>{selecting && t.nSelected(selection.selected.length)}</span>
+        {/* in the bar from lg the widest count gives the width, so no count and no font can change it; outside the live region */}
         {inBar && <span aria-hidden className="hidden lg:block lg:invisible lg:col-start-1 lg:row-start-1">{t.nSelected(99999)}</span>}
       </span>
       {showMore && (
