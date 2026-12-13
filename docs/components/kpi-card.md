@@ -51,7 +51,7 @@ export default function KpiCardRow() {
 | `icon` | `IconName` |  | Optional icon before the label. Most KPI rows read better without one. |
 | `iconTone` | `TileTone` |  | Colour of the icon. Unset = neutral (text-muted). Give a colour only when it means something (a status), never one decorative colour per card. |
 | `featured` | `boolean` | `false` | The screen's main number: larger figure, spans two columns of the grid it sits in. Use one per row at most. |
-| `loading` | `boolean` | `false` | Show a shimmer skeleton in place of the value while loading. |
+| `loading` | `boolean` | `false` | Show a pulsing skeleton in place of the value while loading. |
 | `action` | `React.ReactNode` |  | A control that opens or acts on this figure (one icon-only button or link), at the end of the label row. |
 | `chart` | `React.ReactNode` |  | A small chart of the figure's trend (`Sparkline`), under the figure and its sub line. |
 | `className` | `string` | `""` |  |

@@ -10,7 +10,7 @@ import { cn } from "../styles/utils";
 import { WORKSPACE_BOX, WORKSPACE_ROOM } from "./workspaceBox";
 import { skeletonCellClass } from "./skeletonShape";
 
-/** One shimmering block; size and radius come from className (default rounded-control). */
+/** One pulsing block (opacity only, never a shimmer sheen); size and radius come from className (default rounded-control). */
 export function Skeleton({ className = "", style }: { className?: string; style?: React.CSSProperties }) {
   return <div data-semi="Skeleton" className={`shimmer rounded-control ${className}`} style={style} aria-hidden />;
 }

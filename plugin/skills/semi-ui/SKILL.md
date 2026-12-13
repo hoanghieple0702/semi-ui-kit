@@ -121,7 +121,8 @@ existing screen skip the draft, and the owner may skip it for a task: then build
 ## Page recipes
 
 Each recipe names the components in order, then its phone form. Start from the block or example named; replace the
-sample data. Every page has its loading (`loading.tsx` → `PageSkeleton` of its shape), error (`error.tsx` →
+sample data. Every page has its loading (`loading.tsx` → `PageSkeleton` of its shape; it pulses, never a shimmer
+sheen, also on a register / sign-up page), error (`error.tsx` →
 `ErrorState`) and empty states.
 
 | Page | Desktop (1280) | Phone (375) |

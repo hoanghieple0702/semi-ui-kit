@@ -2844,7 +2844,7 @@
       "kind": "component",
       "module": "src/Skeleton.tsx",
       "client": true,
-      "summary": "One shimmering block; size and radius come from className (default rounded-control).",
+      "summary": "One pulsing block (opacity only, never a shimmer sheen); size and radius come from className (default rounded-control).",
       "props": [
         "className",
         "style"
