@@ -217,6 +217,7 @@ export default function TabsWhenToUseWhich() {
 | `label` * | `string` |  | Accessible name of the tab list ("Cấu hình"). |
 | `idPrefix` | `string` |  | Optional id prefix when the page renders its own `role="tabpanel"` below: tab `${idPrefix}-tab-${key}` controls panel `${idPrefix}-panel`. Omit when passing `children` or item `content` (ids are generated automatically). |
 | `children` | `React.ReactNode` |  | Active panel content; omit to use per-item `content` or render the panel yourself. |
+| `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
 | `className` | `string` |  |  |
 | `panelClassName` | `string` | `"pt-7"` |  |
 

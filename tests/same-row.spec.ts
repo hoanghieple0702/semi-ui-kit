@@ -109,8 +109,9 @@ for (const t of [
   { url: "/demo/sticky-list/", scope: "", sorts: ["Giá trị cao", "Khách A-Z", "Mã tăng dần"], widths: [730, 750, 760, 770, 780, 800] },
   { url: "/components/list-page/", scope: '[data-example="list-page/page"]', sorts: ["Giá trị cao", "Tên khách", "Mới nhất"], widths: [960, 990, 1010, 1020, 1030, 1040, 1060] },
 ]) {
-  test(`${t.url}: near the threshold selection mode and sort keep the bar's height`, async ({ page }) => {
+  for (const size of ["regular", "small"]) test(`${t.url}, ${size} controls: near the threshold selection mode and sort keep the bar's height`, async ({ page }) => {
     await open(page, t.url, 1440);
+    await page.evaluate((s) => document.documentElement.setAttribute("data-control-size", s), size);
     const bar = page.locator(`${t.scope} ${BAR}`.trim());
     await bar.locator("[data-field-frame]").waitFor();
     const height = async () => (await bar.boundingBox())!.height;

@@ -50,6 +50,14 @@ test("labCss: px in rem like the build, the shape on :root and every theme scope
   assert.match(css, /\[data-density="compact"\] \{[^}]*--text-ui: 0\.8125rem;/);
 });
 
+test("labCss: a control size draft also reaches the regular tier (a density, a pinned popup)", () => {
+  const css = labCss(draft({ shape: { "spacing-control": "36px" } }), sources);
+  assert.match(css, /:root,\n\[data-theme\] \{[^}]*--semi-shape-spacing-control: 36px;/);
+  const built = readFileSync(new URL("../../tokens/tokens.css", import.meta.url), "utf8");
+  for (const sel of ['[data-density="regular"]:not(', '[data-control-size="regular"] {'])
+    assert.match(built.slice(built.indexOf(sel)).split("}")[0], /--semi-spacing-control: var\(--semi-shape-spacing-control\);/, sel);
+});
+
 test("validateDraft: unknown keys, wrong units and unknown params are refused", () => {
   assert.deepEqual(validateDraft(draft({ type: { "text-ui": "15px", "text-ui--line-height": "1.4" } }), sources), []);
   const errors = validateDraft(

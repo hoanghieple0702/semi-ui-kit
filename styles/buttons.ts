@@ -46,13 +46,13 @@ export const BTN_DANGER_SUBTLE = `${BASE} px-3 bg-danger-bg hover:bg-danger-bg-h
 export const BTN_ICON = "semi-icon-btn w-control !px-0 pointer-coarse:max-sm:min-h-11 pointer-coarse:max-sm:min-w-11 semi-touch:min-h-(--semi-touch-target) semi-touch:min-w-(--semi-touch-target)";
 
 /** Compact (28px, text-control 12px) for dense rows and toolbars: add to any BTN_* constant. */
-export const BTN_SM = "!h-7 !px-2.5 !text-control";
+export const BTN_SM = "!h-control-sm !px-2.5 !text-control";
 
 /** Smallest (24px, text-control 12px): the inverse pill of a list title row, chips of actions. Add to any BTN_* constant. */
 export const BTN_XS = "!h-6 !px-2 !text-control";
 
 /** Large CTA (40px, 14px / 500, the control radius): the one call to action of a page header (#189; lint `one-large-button`). Add to any BTN_* constant. */
-export const BTN_LG = "!h-10 !px-4 !text-ui";
+export const BTN_LG = "!h-control-lg !px-4 !text-ui";
 
 /** Small pill CTA (24px, text-control 12px / 500, fully rounded) (#189). Add to any BTN_* constant. */
 export const BTN_PILL = "!h-6 !px-2.5 !text-control !rounded-full";
@@ -85,7 +85,7 @@ export const MODAL_BTN_DANGER_SUBTLE = `${MODAL_BASE} bg-danger-bg hover:bg-dang
 
 /**
  * 44px touch target on a phone with a touch screen (`pointer-coarse` + `max-sm`): the button itself grows to at least
- * 44 × 44px (min-height / min-width win over the `!h-7` / `!w-7` of sm / xs). Real size, not a pseudo-element, so it
+ * 44 × 44px (min-height / min-width win over the `!h-control-sm` / `!w-control-sm` of sm / xs). Real size, not a pseudo-element, so it
  * never covers a neighbour and never overflows a scroll row. A mouse, a tablet and a desktop keep the drawn size.
  * The shared touch-target pair (docs/DESIGN_SYSTEM.md "Touch targets"): BTN_HIT grows a control that sits in a dense row
  * (pager, view switch, step nav), HIT_AREA (styles/utils.ts) adds an invisible 44px area around an isolated small one.
@@ -106,7 +106,7 @@ const MODAL: Record<ButtonVariantName, string> = {
 /** The size classes added to a variant's md constant. */
 const SIZE: Record<Exclude<ButtonSizeName, "md" | "modal">, string> = { pill: BTN_PILL, xs: BTN_XS, sm: BTN_SM, lg: BTN_LG };
 /** Icon-only width per size (square; pill is a circle), and the size TOUCH_ROW spaces it for (#250). */
-const ICON_W: Partial<Record<ButtonSizeName, string>> = { pill: "semi-icon-btn-xs !w-6", xs: "semi-icon-btn-xs !w-6", sm: "semi-icon-btn-sm !w-7", lg: "!w-10" };
+const ICON_W: Partial<Record<ButtonSizeName, string>> = { pill: "semi-icon-btn-xs !w-6", xs: "semi-icon-btn-xs !w-6", sm: "semi-icon-btn-sm !w-control-sm", lg: "!w-control-lg" };
 /** A className that positions the button itself (then it is already a containing block: no `relative`). */
 const POSITIONED = /(^|\s)(?:[\w-]+:)*(absolute|fixed|sticky)(?=\s|$)/;
 

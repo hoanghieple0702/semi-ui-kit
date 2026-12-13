@@ -278,8 +278,8 @@ for (const id of SIZES)
           expect(rail.right, `${at}: a row with a trailing control`).toBeGreaterThan(0);
           const from = rail.line.map((x) => Math.round((x - rail.centre) * 10) / 10);
           if (id === "legacy" && density === "compact") {
-            // the opt-out, as on v1.4.0: the 28.8px logo and the nav icons start at the left of the column (1.13: 34px, not 32px, so 1px further left)
-            expect([...new Set(from)].map((n) => n + 0).sort((a, b) => a - b), `${at} ${rail.line}`).toEqual([-2.6, 0]);
+            // the opt-out keeps its left-aligned rows; compact's rail column is the small tier (#383: 28px), so those icons sit 0.4px off
+            expect([...new Set(from)].map((n) => n + 0).sort((a, b) => a - b), `${at} ${rail.line}`).toEqual([0, 0.4]);
             continue;
           }
           if (id === "legacy") {

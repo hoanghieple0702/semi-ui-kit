@@ -1357,7 +1357,7 @@ function PhoneDrawer({
   };
 
   const menu = (
-    <div ref={ref} role="dialog" aria-modal="true" aria-labelledby={titleId} data-over-sheet={over ? "" : undefined} className={cn("md:hidden fixed inset-0 bg-panel flex flex-col pt-[env(safe-area-inset-top)]", over ? "z-modal text-body" : "z-drawer")}>
+    <div ref={ref} data-control-size="regular" role="dialog" aria-modal="true" aria-labelledby={titleId} data-over-sheet={over ? "" : undefined} className={cn("md:hidden fixed inset-0 bg-panel flex flex-col pt-[env(safe-area-inset-top)]", over ? "z-modal text-body" : "z-drawer")}>
       <div className="flex items-center gap-2 h-14 px-2 shrink-0">
         {level ? (
           <button type="button" data-drawer-back="" onClick={back} className={cn("flex items-center gap-2 h-11 semi-touch:min-h-(--semi-touch-target) px-2 rounded-control text-ui font-semibold text-strong hover:bg-tint transition-hover cursor-pointer min-w-0", FOCUS_RING)}>

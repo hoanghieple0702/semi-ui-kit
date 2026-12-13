@@ -239,7 +239,7 @@ export function HintTextarea({
         pos &&
         createPortal(
           <div
-            {...FLOATING_LAYER}
+            {...FLOATING_LAYER} data-control-size="regular"
             id={listId}
             role="listbox"
             aria-label={trigger!.hint}

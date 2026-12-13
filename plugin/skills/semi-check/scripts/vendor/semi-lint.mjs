@@ -28,6 +28,7 @@
 //                                                     // (reason string = whole app, array = path prefixes)
 //     "brand": "@3dnoobs/brand",                   // the app's brand kit (docs/BRANDS.md): turns on brand-override
 //     "density": "compact", "typeScale": "contrast", "textSize": "dense" // the product's look (DESIGN_SYSTEM.md §19), = <html data-density / data-type-scale / data-text-size> (no textSize = dense; "legacy" = the v1.4.0 sizes)
+//     "controlSize": "regular",                    // = <html data-control-size> (#383); unset = the density's (compact: small)
 //   }
 // A rule that the Semi docs add and that can be grepped belongs here too (change it in the semi repo, not per app).
 import { spawnSync } from "node:child_process";
@@ -350,6 +351,8 @@ export const WARN = [
   ["hand-press", "One press for buttons and controls (#218, DESIGN_SYSTEM.md §4g): PRESS from @semi/ui/styles (motion-safe:active:scale-[0.98], none under reduced motion), already on every Semi control. Rows, cards, list items and tiles never shrink: they keep their hover fill while pressed (PRESSABLE). Not a hand-written active:scale-*."],
   // Apple consistency (#357): warnings first, errors in 1.0 (C-021); detection lands in the lint PR of the group.
   ["height-token", "A control's height is a token: h-control (34 pointer) or h-field (a field, 34), 44 on touch through --semi-touch-target; sm 28, pill 24 and lg 40 stay the size classes. Not a raw h-8 / h-9 / h-10 / h-12 on a button, field or row you press (icon tiles and avatars are not controls)."],
+  // Control size tiers (#383): warning first, error in 1.0 (C-021).
+  ["control-size-mixed", "A bar has one control size (data-control-size=\"small|regular|large\" on the region, or controlSize on DataTable / FilterChipRow / Drawer / SegmentedControl / PillTabs): a size=\"sm\" Button beside a regular field, select, segmented control or tabs gives two heights in one bar. A product whose default is small (\"density\": \"compact\" or \"controlSize\": \"small\" in semi-lint.json) has nothing mixed."],
   ["focus-style", "One focus look: focus-visible:outline-2 outline-offset-2 outline-focus outline-solid (FOCUS_RING; inset on a scroll container or a row clipped by overflow). Not a focus-visible:ring-*, ring-offset-* or a focus colour of your own."],
   ["motion-raw", "Motion comes from the tokens: transition-hover / --motion-hover / --motion-slide. Not transition-all, and not a raw duration-* or ease-* on a control or surface."],
   ["raw-pill-button", "A round icon button is <Button iconOnly shape=\"round\" icon aria-label> from @semi/ui (it keeps the focus ring, the title and the hit area), not a hand-made rounded-full button with a tint / field fill."],
@@ -664,6 +667,35 @@ export function patternHits(code) {
     } else if (!INTERACTIVE_CLS.test(cls)) continue;
     push("height-token", m.index);
   }
+  // control-size-mixed (#383): within one parent (sibling lines at one indent, no shallower line between), a size="sm"
+  // Button beside a field, select, segmented control or pills that sit at the region's size.
+  // A line inside a region that sets a small tier is consistent (unless a nearer element sets regular or large back).
+  const CONTROL_SIZE = /(?<![\w-])(?:data-control-size|controlSize)\s*=/;
+  const smallTag = (tag) => CONTROL_SIZE.test(tag) && !/(?:data-control-size|controlSize)\s*=\s*\{?\s*["'](?:regular|large)["']/.test(tag);
+  const inSmallRegion = (at) => {
+    const own = openStack(code.slice(0, at)).map((e) => tagFrom(code, e.index).text).filter((tag) => CONTROL_SIZE.test(tag));
+    return own.length > 0 && smallTag(own[own.length - 1]);
+  };
+  {
+    const lines = code.split("\n");
+    const FIELDISH = /^\s*<(?:Input|Select|Combobox|MultiCombobox|SegmentedControl|PillTabs|SearchPill|DatePicker)\b/;
+    const indent = (l) => l.match(/^\s*/)[0].length;
+    let off = 0;
+    const starts = lines.map((l) => { const o = off; off += l.length + 1; return o; });
+    for (let i = 0; i < lines.length; i++) {
+      if (!/^\s*<Button\b[^\n]*\ssize="sm"/.test(lines[i]) || inSmallRegion(starts[i])) continue;
+      const ind = indent(lines[i]);
+      let found = false;
+      for (const dir of [-1, 1])
+        for (let j = i + dir, n = 0; j >= 0 && j < lines.length && n < 12 && !found; j += dir, n++) {
+          if (!lines[j].trim()) continue;
+          if (indent(lines[j]) < ind) break;
+          // a field that sets the small tier itself matches the sm button
+          if (indent(lines[j]) === ind && FIELDISH.test(lines[j]) && !smallTag(tagFrom(code, starts[j] + ind).text)) found = true;
+        }
+      if (found) push("control-size-mixed", starts[i]);
+    }
+  }
   // focus-style (#357): one focus look (FOCUS_RING), not a ring: a focus ring + offset, a ring-focus halo.
   for (const m of code.matchAll(/(?<![\w-])(?:[\w[\]:()-]+:)?(?:focus|focus-visible|focus-within):(?:ring-(?:\d|inset|offset-\w+|focus)(?![\w-]))/g)) push("focus-style", m.index);
   // motion-raw (#357): transition-all, and a raw duration-* / ease-* instead of the --motion-* tokens.
@@ -754,6 +786,8 @@ function removedClassReplacement(utility) {
   return REMOVED_COLOR_MAP[name];
 }
 
+/** The product's default control size (#383): "controlSize" of semi-lint.json (= data-control-size on <html>), else the density's. */
+const controlSizeOf = (cfg) => cfg.controlSize ?? (cfg.density === "compact" ? "small" : "regular");
 /** The product's text sizes (tokens.json product.textSize). */
 export const TEXT_SIZES = ["dense", "standard"];
 /** What an app gets with no data-text-size on <html>, no "textSize" in semi-lint.json, or a value Semi does not have (product.textSize.$default, #287). */
@@ -1299,7 +1333,7 @@ export function scan(paths, cfg, cwd) {
     }
     for (const [id, line] of shellHits(p, src, cwd)) if (!skipped(id, name)) add(id, name, line);
     for (const [id, line, detail] of warnHits(src))
-      if (!skipped(id, name) && !isAllowedByComment(rows, line, id) && !(id === "gradient-form" && isSemiScrollEdge(name, rows, line - 1, cwd))) warnings.push({ file: name, line, rule: id, message: detail || WARN.find(([w]) => w === id)[1] });
+      if (!skipped(id, name) && !isAllowedByComment(rows, line, id) && !(id === "control-size-mixed" && controlSizeOf(cfg) === "small") && !(id === "gradient-form" && isSemiScrollEdge(name, rows, line - 1, cwd))) warnings.push({ file: name, line, rule: id, message: detail || WARN.find(([w]) => w === id)[1] });
     for (const [id, line, detail] of textSizeHits(src, cfg, name))
       if (!skipped(id, name) && !isAllowedByComment(rows, line, id)) warnings.push({ file: name, line, rule: id, message: detail || WARN.find(([w]) => w === id)[1] });
     for (const [id, line, text] of tagHardHits(src)) if (!skipped(id, name)) hard.push({ file: name, line, rule: id, message: TAG_HARD.find(([h]) => h === id)[1], text });

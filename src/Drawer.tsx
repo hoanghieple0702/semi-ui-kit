@@ -32,6 +32,7 @@ const PANEL: Record<"right" | "left" | "bottom" | "top", string> = {
 };
 
 export function Drawer({
+  controlSize,
   open,
   onClose,
   title: titleProp,
@@ -58,6 +59,8 @@ export function Drawer({
   footer?: React.ReactNode;
   /** Focus the first text-like field when opening on devices with a physical keyboard (`(hover: hover) and (pointer: fine)`). Touch phones keep the keyboard closed. @default true */
   autoFocusFirstField?: boolean;
+  /** Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). */
+  controlSize?: "small" | "regular" | "large";
   /** Width override for side drawers (e.g. "sm:max-w-lg"). */
   className?: string;
   /**
@@ -224,7 +227,7 @@ export function Drawer({
   );
 
   return createPortal(
-    <div data-semi="Drawer" className={cn("fixed inset-0 z-modal", (!modal || closing) && "pointer-events-none")}>
+    <div data-semi="Drawer" data-control-size={controlSize} className={cn("fixed inset-0 z-modal", (!modal || closing) && "pointer-events-none")}>
       {modal && (
         <div
           className={cn("absolute inset-0 bg-overlay backdrop-blur-sm", sheet && "semi-sheet-backdrop")}
