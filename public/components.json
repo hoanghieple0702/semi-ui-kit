@@ -2643,7 +2643,7 @@
       "kind": "component",
       "module": "src/SearchPill.tsx",
       "client": true,
-      "summary": "Page actions that move inside `SearchPill`'s `trailing` slot while `StickyContextBar` is pinned (`data-stuck`) and hide while the search field has focus (`data-searching`, 150ms fade, out of the accessibility tree and taking zero layout space when hidden so the `\"/\"` shortcut hint never shifts). Always renders at most **2 slots**, in the title row's order (`[•••][main action]`, 8px apart, last button inset matching the `\"/\"` hint): with more than two actions (or any `menu` items), the main action stays on the right and the rest collapse into `•••` on the left.",
+      "summary": "Page actions shown **outside** the pill, at its right, while `StickyContextBar` is pinned (`data-stuck`): pass it to `SearchPill`'s `actions`. They hide while the search field has focus (`data-searching`, 150ms fade, out of the accessibility tree and taking zero layout space when hidden), so the pill takes the whole row then. One action (and no `menu`) is its own round button; more than one are all in a single round `•••` menu button (filled dots), the `primary` first, then the others in order, then `menu`. Buttons are 44px, as high as the pill.",
       "props": [
         "actions",
         "menu",
@@ -2681,6 +2681,8 @@
         "focusKey",
         "shortcut",
         "trailing",
+        "config",
+        "actions",
         "className"
       ],
       "doc": "docs/components/search-pill.md"

@@ -4,13 +4,12 @@
 // focus-pin in 250ms ease-out, pinned BarActions slot) and its wide pill search.
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "./Button";
-import { BAR_ICON } from "./barIcon";
 import { Icon, type IconName } from "./Icon";
 import { Menu, Tooltip } from "./Overlay";
 import { useSemiLocale } from "./locale";
 import { useStickyBarPin } from "./stickyBar";
 import { STICKY_TOOLBAR } from "../styles/surfaces";
-import { cn, TOUCH_ROW } from "../styles/utils";
+import { cn, HIT_AREA } from "../styles/utils";
 import { holdPending, subscribeUrl } from "./urlState";
 
 /** A sort choice shown by FilterChipRow / PhoneFilterBar (a menu) and FilterPanel (a row of chips). */
@@ -20,31 +19,36 @@ export interface SortDef {
   onChange: (value: string) => void;
 }
 
-/** One page action shown inside `SearchPill` via `BarActions` while `StickyContextBar` is pinned. */
+/** One page action shown by `BarActions` at the right of `SearchPill` while `StickyContextBar` is pinned. */
 export interface BarAction {
   key: string;
   label: string;
   icon: IconName;
   onSelect?: () => void;
-  /** Marks the page's main action (always placed last, on the right, matching the title row). */
+  /** Marks the page's main action (listed first in the `•••` menu; the lone button of a bar is `inverse`). */
   primary?: boolean;
   /**
-   * Button variant when shown directly in the bar. Defaults to `"inverse"` for `primary` actions (matching content-card
-   * title rows) and `"ghost"` for secondary actions. Pass `"primary"` only if the page's title-row action itself is the
+   * Button variant when it is the only action of the bar. Defaults to `"inverse"` for `primary` actions (matching content-card
+   * title rows) and `"surface"` for others. Pass `"primary"` only if the page's title-row action itself is the
    * brand primary button.
    */
-  variant?: "inverse" | "primary" | "subtle" | "ghost";
+  variant?: "inverse" | "primary" | "subtle" | "surface" | "ghost";
+  /**
+   * Keep the label next to the icon when the action is the only one of the bar. Only where the icon alone is unclear,
+   * could be mistaken for another or several buttons look alike; default: icon only (the label is the accessible name
+   * and the tooltip).
+   */
+  showLabel?: boolean;
   disabled?: boolean;
 }
 
 /**
- * Page actions that move inside `SearchPill`'s `trailing` slot while `StickyContextBar` is pinned (`data-stuck`) and
- * hide while the search field has focus (`data-searching`, 150ms fade, out of the accessibility tree and taking zero
- * layout space when hidden so the `"/"` shortcut hint never shifts).
+ * Page actions shown **outside** the pill, at its right, while `StickyContextBar` is pinned (`data-stuck`): pass it to
+ * `SearchPill`'s `actions`. They hide while the search field has focus (`data-searching`, 150ms fade, out of the
+ * accessibility tree and taking zero layout space when hidden), so the pill takes the whole row then.
  *
- * Always renders at most **2 slots**, in the title row's order (`[•••][main action]`, 8px apart, last button inset
- * matching the `"/"` hint): with more than two actions (or any `menu` items), the main action stays on the right and
- * the rest collapse into `•••` on the left.
+ * One action (and no `menu`) is its own round button; more than one are all in a single round `•••` menu button
+ * (filled dots), the `primary` first, then the others in order, then `menu`. Buttons are 44px, as high as the pill.
  */
 export function BarActions({
   actions,
@@ -52,55 +56,51 @@ export function BarActions({
   moreLabel,
   className,
 }: {
-  /** Primary and secondary page actions (in title-row order: secondary left, `primary` last). */
+  /** Primary and secondary page actions. */
   actions: BarAction[];
-  /** Extra overflow items always placed inside the `•••` menu. */
+  /** Extra overflow items, always inside the `•••` menu (after `actions`). */
   menu?: BarAction[];
-  /** Accessible name and tooltip of the `•••` overflow button (default locale `moreActions`). */
+  /** Accessible name and tooltip of the `•••` button (default locale `moreActions`). */
   moreLabel?: string;
   className?: string;
 }) {
   const t = useSemiLocale();
-  const hasMenu = Boolean(menu && menu.length > 0);
-  if (!actions.length && !hasMenu) return null;
-  const ordered = [...actions.filter((a) => !a.primary), ...actions.filter((a) => a.primary)];
-  const hasOverflow = hasMenu || ordered.length > 2;
-  const rest = [...(menu ?? []), ...(hasOverflow && ordered.length > 1 ? ordered.slice(0, -1) : [])];
-  const shown = hasOverflow ? ordered.slice(-1) : ordered;
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" && ref.current?.closest("[data-field-frame]")) {
+      console.warn("[semi] BarActions is inside the SearchPill: pass it to SearchPill `actions` (outside the pill) instead of `trailing`; its 44px buttons overflow the pill's border.");
+    }
+  });
+  const all = [...actions.filter((a) => a.primary), ...actions.filter((a) => !a.primary), ...(menu ?? [])];
+  if (!all.length) return null;
   const overflowLabel = moreLabel ?? t.moreActions;
-
+  const one = all.length === 1 ? all[0] : null;
+  // the buttons are the pill's 44px; the slot sits outside the pill (inside it they would overflow its border, #355)
   return (
-    <div data-semi="BarActions" data-bar-actions="" className={cn("semi-bar-actions", TOUCH_ROW, className)}>
-      {rest.length > 0 && (
+    <div ref={ref} data-semi="BarActions" data-bar-actions="" className={cn("semi-bar-actions", className)}>
+      {one ? (
+        <Tooltip content={one.label}>
+          {one.showLabel ? (
+            <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} icon={one.icon} className="!h-11 px-4" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect}>
+              {one.label}
+            </Button>
+          ) : (
+            <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} iconOnly icon={one.icon} className="!size-11 [&>svg]:icon-unset-5" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect} />
+          )}
+        </Tooltip>
+      ) : (
         <Menu
           label={overflowLabel}
-          items={rest.map((a) => ({
-            label: a.label,
-            icon: a.icon,
-            disabled: a.disabled,
-            onSelect: a.onSelect,
-          }))}
+          items={all.map((a) => ({ label: a.label, icon: a.icon, disabled: a.disabled, onSelect: a.onSelect }))}
           trigger={
             <Tooltip content={overflowLabel}>
-              <Button size="sm" variant="ghost" iconOnly icon="more" className={BAR_ICON} aria-label={overflowLabel} />
+              <Button size="md" shape="round" variant="surface" className="!size-11 !p-0" aria-label={overflowLabel}>
+                <Icon name="more" filled size="lg" className="icon-unset-6" />
+              </Button>
             </Tooltip>
           }
         />
       )}
-      {shown.map((a) => (
-        <Tooltip key={a.key} content={a.label}>
-          <Button
-            size="sm"
-            variant={a.variant ?? (a.primary ? "inverse" : "ghost")}
-            iconOnly
-            icon={a.icon}
-            className={BAR_ICON}
-            aria-label={a.label}
-            disabled={a.disabled}
-            onClick={a.onSelect}
-          />
-        </Tooltip>
-      ))}
     </div>
   );
 }
@@ -165,6 +165,8 @@ export function SearchPill({
   focusKey,
   shortcut,
   trailing,
+  config,
+  actions,
   className,
 }: {
   value: string;
@@ -185,6 +187,25 @@ export function SearchPill({
   shortcut?: string;
   /** Extra tools at the right end (pinned `<BarActions />`, image search, voice). */
   trailing?: React.ReactNode;
+  /**
+   * The one round button at the right end of the pill, below 640px only, that opens the page's config panel (filters and
+   * sort together; there is no search field in the panel, the pill is the search). Wider screens show the filter row
+   * instead. The page keeps its panel open state and its filters; the button shows how many are on.
+   */
+  config?: {
+    onClick: () => void;
+    /** Filter groups with a selection, plus 1 when the sort is not the default. 0 hides the badge. */
+    badge?: number;
+    /** Accessible name and tooltip (default locale `filtersAndSort`, which also says the count). */
+    label?: string;
+    /** The panel is open (`aria-expanded`). */
+    open?: boolean;
+  };
+  /**
+   * Outside the pill, at its right: the page's `<BarActions />`. With it the pill and the actions are one row; the
+   * pill takes the whole row while the actions are hidden.
+   */
+  actions?: React.ReactNode;
   className?: string;
 }) {
   const t = useSemiLocale();
@@ -258,7 +279,7 @@ export function SearchPill({
   };
   // outline-offset-0 is deliberate (the one capsule that does not use offset 2): the focus outline of the pill frame sits ON its
   // border, like every field frame (data-field-frame), instead of floating 2px outside it. DESIGN_SYSTEM, capsule rule.
-  return (
+  const pill = (
     <div data-semi="SearchPill" data-field-frame="" className={cn("flex items-center gap-2 h-11 semi-touch:min-h-(--semi-touch-target) ps-4 pe-1.5 rounded-full bg-field border border-field-line focus-within:border-field-line-focus focus-within:bg-field-focus has-[input:focus-visible]:outline-solid has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-0 has-[input:focus-visible]:outline-focus transition-colors", className)}>
       <Icon name="search" size="sm" className="[--semi-icon-unset:18px] text-muted shrink-0" />
       <input
@@ -298,7 +319,32 @@ export function SearchPill({
           </kbd>
         )
       )}
+      {config && (
+        <Button
+          variant="ghost"
+          size="md"
+          shape="round"
+          iconOnly
+          icon="sliders"
+          badge={config.badge}
+          aria-label={config.label ?? t.filtersAndSort(config.badge ?? 0)}
+          aria-haspopup="dialog"
+          aria-expanded={config.open ?? false}
+          data-pill-config=""
+          onClick={config.onClick}
+          // a 36px circle inside the 42px of the pill (the 1px border and 3px around it); the touch size is an invisible area
+          // (HIT_AREA), not the drawn size, so the button never grows out of the pill (#355)
+          className={cn("!size-9 !min-h-0 !min-w-0 pointer-coarse:max-sm:!min-h-0 pointer-coarse:max-sm:!min-w-0 semi-touch:!min-h-0 semi-touch:!min-w-0 [&>svg]:icon-unset-5 shrink-0 sm:hidden", HIT_AREA)}
+        />
+      )}
       {trailing}
+    </div>
+  );
+  if (!actions) return pill;
+  return (
+    <div className="flex items-center gap-2">
+      <div className="min-w-0 flex-1">{pill}</div>
+      {actions}
     </div>
   );
 }

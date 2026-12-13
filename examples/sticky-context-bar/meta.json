@@ -1,7 +1,7 @@
 {
   "title": "Sticky context bar",
   "group": "Navigation & layout",
-  "description": "The top of a list page that pins on scroll or search focus (250ms ease-out), holds at the pin against a hard upward mouse-wheel or trackpad scroll (the next scroll up after 120ms unpins; keyboard and touch use native sticky only), and moves up to 2 page actions into SearchPill via BarActions while pinned. Pins by layout from md+ with independent overscroll-contained list/reader scrollers; keeps native touch scrolling below md.",
+  "description": "The top of a list page that pins on scroll or search focus (250ms ease-out), holds at the pin against a hard upward mouse-wheel or trackpad scroll (the next scroll up after 120ms unpins; keyboard and touch use native sticky only), and shows the page actions (BarActions, outside the pill at its right) while pinned. Pins by layout from md+ with independent overscroll-contained list/reader scrollers; keeps native touch scrolling below md.",
   "components": [
     "StickyContextBar",
     "BarActions"
@@ -26,14 +26,14 @@
   ],
   "a11y": [
     "With label it is a search landmark (role=search) named for the page, so screen-reader users jump to it.",
-    "BarActions hides its icon buttons out of flow and out of the accessibility tree while unpinned or while the search field has focus."
+    "BarActions hides its buttons out of flow and out of the accessibility tree while unpinned or while the search field has focus."
   ],
   "notes": [
-    "One per page, right under the page heading: PageTitle with `actions` (the page's one `inverse` or `primary` action + `•••` / RefreshButton) or TextTabs. Pass `<BarActions actions={…} menu={…} />` in SearchPill's `trailing` slot so up to 2 icon buttons (`[•••][main action]`) appear inside the pinned search bar when the title row scrolls out of view.",
+    "One per page, right under the page heading: PageTitle with `actions` (the page's one `inverse` or `primary` action + `•••` / RefreshButton) or TextTabs. Pass `<BarActions actions={…} menu={…} />` in SearchPill's `actions` prop so the page actions appear at the right of the pill, outside it, when the title row scrolls out of view: one action is a round button, several are one round `•••` menu (primary first). On phones give SearchPill `config` (one round filters-and-sort button in the pill that opens FilterPanel, badge = filter groups with a selection + 1 when the sort is not the default) instead of a PhoneFilterBar row.",
     "1.0 list pages have no result-count row: the list sits 16px under the filter row, and `sort` + `selection` (\"Chọn\", managed with `useListSelection`) live on FilterChipRow / PhoneFilterBar.",
     "Desktop and iPad show FilterChipRow (max-md:hidden on the phone bar's sibling), phones PhoneFilterBar (md:hidden): same filters, same state.",
     "The page's views (Đang mở · Đã đóng · Tất cả) are `SegmentedControl` in FilterChipRow `leading` on md+ and PhoneFilterBar `typeItems` (radio items) on phones: same state, usually a plain param (?view=) written with useFilterParams().setParams. The default view may be other than “all”; leave it out of the URL.",
-    "Phone chrome: at most 2 rows (search + PhoneFilterBar), under 25% of the viewport (P1).",
+    "Phone chrome: at most 2 rows (search + PhoneFilterBar), under 25% of the viewport (P1); with SearchPill `config` the bar is one row.",
     "Under a sticky RouteHeader in the document scroller, the frame sets `--semi-bar-top` (the header's height: 56px, 60 from lg, so `style={{ \"--semi-bar-top\": \"var(--bar)\" }}` with `className=\"[--bar:3.5rem] lg:[--bar:3.75rem]\"`) in its style attribute, and the bar sticks under the header (1.5.0+). Nothing set: at the top. Not needed in AppShell."
   ],
   "examples": [

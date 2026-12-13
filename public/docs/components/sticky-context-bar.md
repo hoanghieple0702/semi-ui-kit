@@ -1,6 +1,6 @@
 # Sticky context bar
 
-The top of a list page that pins on scroll or search focus (250ms ease-out), holds at the pin against a hard upward mouse-wheel or trackpad scroll (the next scroll up after 120ms unpins; keyboard and touch use native sticky only), and moves up to 2 page actions into SearchPill via BarActions while pinned. Pins by layout from md+ with independent overscroll-contained list/reader scrollers; keeps native touch scrolling below md.
+The top of a list page that pins on scroll or search focus (250ms ease-out), holds at the pin against a hard upward mouse-wheel or trackpad scroll (the next scroll up after 120ms unpins; keyboard and touch use native sticky only), and shows the page actions (BarActions, outside the pill at its right) while pinned. Pins by layout from md+ with independent overscroll-contained list/reader scrollers; keeps native touch scrolling below md.
 
 ## When to use
 
@@ -30,12 +30,12 @@ import { StickyContextBar, BarActions } from "@semi/ui";
 
 import { useMemo, useState } from "react";
 import {
+  BarActions,
   Button,
   FilterChipRow,
   FilterPanel,
   Item,
   PageTitle,
-  PhoneFilterBar,
   SearchPill,
   StickyContextBar,
   ViewSwitch,
@@ -81,7 +81,8 @@ export default function StickyContextBarListPage() {
     return sort === "name" ? [...r].sort((a, b) => a.name.localeCompare(b.name, "vi")) : r;
   }, [q, sel, sort]);
   const sortDef = { value: sort, onChange: setSort, options: SORTS };
-  const active = filters.filter((f) => f.selected.length > 0).length;
+  // the badge of the pill's config button: filter groups with a selection, plus 1 when the sort is not the default
+  const active = filters.filter((f) => f.selected.length > 0).length + (sort !== SORTS[0].value ? 1 : 0);
   return (
     // the scrolling content panel of the page: STICKY_TOOLBAR bleeds into its side padding (px-4 sm:px-6, as AppShell's)
     <div className="w-full min-w-0 h-96 overflow-y-auto overscroll-contain rounded-card bg-panel px-4 sm:px-6 pt-2.5 pb-4">
@@ -95,16 +96,23 @@ export default function StickyContextBarListPage() {
         }
       />
       <StickyContextBar label="Tìm và lọc nhà cung cấp">
-        <SearchPill value={q} onChange={setQ} label="Tìm nhà cung cấp" placeholder="Tìm tên nhà cung cấp…" focusKey="/" />
+        <SearchPill
+          value={q}
+          onChange={setQ}
+          label="Tìm nhà cung cấp"
+          placeholder="Tìm tên nhà cung cấp…"
+          focusKey="/"
+          config={{ onClick: () => setPanel(true), badge: active, open: panel }}
+          actions={<BarActions actions={[{ key: "add", label: "Thêm nhà cung cấp", icon: "plus", primary: true, onSelect: () => toast({ title: "Thêm nhà cung cấp" }) }]} />}
+        />
         <FilterChipRow
-          className="max-md:hidden"
+          className="max-sm:hidden"
           filters={filters}
           onChange={onChange}
           onClear={() => setSel({})}
           sort={sortDef}
           trailing={<ViewSwitch view={view} onViewChange={setView} />}
         />
-        <PhoneFilterBar className="md:hidden" activeCount={active} onOpenFilters={() => setPanel(true)} filtersOpen={panel} sort={sortDef} />
       </StickyContextBar>
       <ul className={view === "grid" ? "grid grid-cols-2 gap-group" : "flex flex-col"}>
         {rows.map((s) => (
@@ -146,33 +154,32 @@ Pin behaviour (#150):
 
 ### BarActions
 
-Page actions that move inside `SearchPill`'s `trailing` slot while `StickyContextBar` is pinned (`data-stuck`) and
-hide while the search field has focus (`data-searching`, 150ms fade, out of the accessibility tree and taking zero
-layout space when hidden so the `"/"` shortcut hint never shifts).
+Page actions shown **outside** the pill, at its right, while `StickyContextBar` is pinned (`data-stuck`): pass it to
+`SearchPill`'s `actions`. They hide while the search field has focus (`data-searching`, 150ms fade, out of the
+accessibility tree and taking zero layout space when hidden), so the pill takes the whole row then.
 
-Always renders at most **2 slots**, in the title row's order (`[•••][main action]`, 8px apart, last button inset
-matching the `"/"` hint): with more than two actions (or any `menu` items), the main action stays on the right and
-the rest collapse into `•••` on the left.
+One action (and no `menu`) is its own round button; more than one are all in a single round `•••` menu button
+(filled dots), the `primary` first, then the others in order, then `menu`. Buttons are 44px, as high as the pill.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `actions` * | `BarAction[]` |  | Primary and secondary page actions (in title-row order: secondary left, `primary` last). |
-| `menu` | `BarAction[]` |  | Extra overflow items always placed inside the `•••` menu. |
-| `moreLabel` | `string` |  | Accessible name and tooltip of the `•••` overflow button (default locale `moreActions`). |
+| `actions` * | `BarAction[]` |  | Primary and secondary page actions. |
+| `menu` | `BarAction[]` |  | Extra overflow items, always inside the `•••` menu (after `actions`). |
+| `moreLabel` | `string` |  | Accessible name and tooltip of the `•••` button (default locale `moreActions`). |
 | `className` | `string` |  |  |
 
 ## Accessibility
 
 - With label it is a search landmark (role=search) named for the page, so screen-reader users jump to it.
-- BarActions hides its icon buttons out of flow and out of the accessibility tree while unpinned or while the search field has focus.
+- BarActions hides its buttons out of flow and out of the accessibility tree while unpinned or while the search field has focus.
 
 ## Notes
 
-- One per page, right under the page heading: PageTitle with `actions` (the page's one `inverse` or `primary` action + `•••` / RefreshButton) or TextTabs. Pass `<BarActions actions={…} menu={…} />` in SearchPill's `trailing` slot so up to 2 icon buttons (`[•••][main action]`) appear inside the pinned search bar when the title row scrolls out of view.
+- One per page, right under the page heading: PageTitle with `actions` (the page's one `inverse` or `primary` action + `•••` / RefreshButton) or TextTabs. Pass `<BarActions actions={…} menu={…} />` in SearchPill's `actions` prop so the page actions appear at the right of the pill, outside it, when the title row scrolls out of view: one action is a round button, several are one round `•••` menu (primary first). On phones give SearchPill `config` (one round filters-and-sort button in the pill that opens FilterPanel, badge = filter groups with a selection + 1 when the sort is not the default) instead of a PhoneFilterBar row.
 - 1.0 list pages have no result-count row: the list sits 16px under the filter row, and `sort` + `selection` ("Chọn", managed with `useListSelection`) live on FilterChipRow / PhoneFilterBar.
 - Desktop and iPad show FilterChipRow (max-md:hidden on the phone bar's sibling), phones PhoneFilterBar (md:hidden): same filters, same state.
 - The page's views (Đang mở · Đã đóng · Tất cả) are `SegmentedControl` in FilterChipRow `leading` on md+ and PhoneFilterBar `typeItems` (radio items) on phones: same state, usually a plain param (?view=) written with useFilterParams().setParams. The default view may be other than “all”; leave it out of the URL.
-- Phone chrome: at most 2 rows (search + PhoneFilterBar), under 25% of the viewport (P1).
+- Phone chrome: at most 2 rows (search + PhoneFilterBar), under 25% of the viewport (P1); with SearchPill `config` the bar is one row.
 - Under a sticky RouteHeader in the document scroller, the frame sets `--semi-bar-top` (the header's height: 56px, 60 from lg, so `style={{ "--semi-bar-top": "var(--bar)" }}` with `className="[--bar:3.5rem] lg:[--bar:3.75rem]"`) in its style attribute, and the bar sticks under the header (1.5.0+). Nothing set: at the top. Not needed in AppShell.
 
 <!-- GENERATED by scripts/build-docs.mjs from examples/sticky-context-bar/ and the types in src/ -->

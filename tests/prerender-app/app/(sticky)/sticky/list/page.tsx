@@ -147,7 +147,7 @@ export default function StickyListPage() {
             label="Tìm đơn hàng"
             focusKey="/"
             debounce={0}
-            trailing={<BarActions actions={barActions} />}
+            actions={<BarActions actions={barActions} />}
           />
           <FilterChipRow
             className="max-md:hidden"
