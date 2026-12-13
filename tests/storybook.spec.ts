@@ -27,6 +27,8 @@ async function open(page: Page, path: string, theme: "dark" | "light" | "system"
   }, [theme] as const);
   await page.goto(path);
   await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important;animation:none!important}" });
+  // `load` can come before hydration on a slow runner: the server HTML has no measured state yet (#398)
+  await page.locator("html[data-hydrated]").waitFor({ state: "attached" });
 }
 
 for (const path of PAGES) {
