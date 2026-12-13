@@ -2,7 +2,9 @@
 
 // `FilterChipRow inline` (#385) as an app mounts it: URL state, outside Suspense, one StickyContextBar per case.
 import { useState } from "react";
-import { FilterChipRow, useFilterParams, useListSelection, type FilterSpec } from "../../../../src/FilterChipRow";
+import "../text-size/text-size.css";
+import { FilterChipRow, useFilterParams, useListSelection } from "../../../../src/FilterChipRow";
+import type { FilterSpec } from "../../../../src/filterParams";
 import { SearchPill, StickyContextBar } from "../../../../src/SearchPill";
 
 const list = (n: number, label: string) => Array.from({ length: n }, (_, i) => ({ value: `v${i + 1}`, label: `${label} ${i + 1}` }));
