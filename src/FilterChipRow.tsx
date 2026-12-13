@@ -16,6 +16,7 @@ import { useSemiLocale } from "./locale";
 import { composing, FilterSingleSearch, NoResults, POPOVER_SEARCH, PANEL_SEARCH, SearchField, SearchPlacement, useOptionSearch } from "./FilterSearch";
 import { Checkbox } from "./Choice";
 import { MenuWrapContext } from "./menuWrap";
+import { OneRowBarContext } from "./oneRowBar";
 import {
   activeFilterCount,
   clearFilters,
@@ -38,7 +39,13 @@ import { scrollFade } from "./scrollFade";
 
 /** The one filled bulk action shown directly on the filter row in selection mode; every other action goes into •••. */
 export interface BulkAction {
+  /**
+   * The button's name. In a `StickyContextBar`: from lg it is hidden behind the `icon` (kept as the accessible name);
+   * without an `icon` it shows, cut at 160px; it is the `title` at every width. Keep a count of ticked rows out of it:
+   * the width, and so the bar's number of rows, would follow the selection.
+   */
   label: string;
+  /** In a `StickyContextBar`, from lg, the button shows this alone. */
   icon?: IconName;
   onClick: (selectedIds: string[]) => void;
   /** Button variant (default `"inverse"` inside a content card; never add a second brand primary). */
@@ -60,9 +67,15 @@ export interface ListSelection {
   onEnter: () => void;
   /** Exit selection mode and clear checked items ("Xong"). */
   onExit: () => void;
-  /** At most one filled bulk action button shown directly on the row. */
+  /**
+   * At most one filled bulk action button shown directly on the row. In a `StickyContextBar` pass it while nothing is
+   * ticked too (it is disabled then), so its room is kept and ticking a row never changes the bar's rows.
+   */
   primaryAction?: BulkAction;
-  /** Every other bulk action goes into the ••• `Menu`. */
+  /**
+   * Every other bulk action goes into the ••• `Menu`. In a `StickyContextBar` pass it while nothing is ticked too: a
+   * function or an array, also an empty one, keeps the place of •••.
+   */
   moreActions?: MenuItem[] | ((selectedIds: string[]) => MenuItem[]);
 }
 
@@ -110,6 +123,17 @@ const SEARCH_PANEL = "p-0 flex flex-col overflow-hidden w-80 sm:w-96 max-w-[calc
 const CHIP_ON = "bg-inverted text-on-inverted hover:bg-inverted-hover";
 const CHIP_OFF = "bg-subtle-button text-body hover:text-strong hover:bg-tint-hover";
 const selectionKey = (selected: string[]) => [...selected].sort().join("\n");
+
+// "Xoá lọc", the text button of the row
+const CLEAR =
+  "shrink-0 h-control pointer-coarse:max-sm:min-h-11 pointer-coarse:max-sm:min-w-11 semi-touch:min-h-(--semi-touch-target) semi-touch:min-w-(--semi-touch-target) px-2 rounded-control text-control font-medium text-muted hover:text-strong transition-hover outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-solid cursor-pointer max-sm:data-segmented:hidden";
+// in a StickyContextBar from lg (#429): a chip is 160px whatever it shows, and its text takes what the icons leave
+const BAR_CHIP = "lg:w-40";
+const BAR_CHIP_TEXT = "lg:flex-1 lg:min-w-0 lg:max-w-none lg:text-left";
+// there, the idle controls and the selection bar share one grid cell, so the right group is as wide as the wider of the
+// two in both states; below lg only the active one is shown
+const BAR_LAYER = "contents lg:col-start-1 lg:row-start-1 lg:flex lg:items-center lg:justify-end lg:gap-1.5";
+const BAR_LAYER_OFF = "max-lg:hidden lg:invisible";
 
 // `inline` (#385): the most options shown in full, and the most shown as a segmented control ("All" not counted)
 const INLINE_MAX = 10;
@@ -198,10 +222,12 @@ function InlineOptions({ def, onChange }: { def: FilterDef; onChange: (selected:
  * One filter facet as a chip. A `multi` filter opens a popover of checkboxes (aria-expanded on the chip); a `switch`
  * filter toggles on click (aria-pressed); a `single` filter opens a menu of radio items (`menuitemradio`) and always
  * reads "Hộp thư: Tất cả". Active (a value other than `clearValue`), it turns solid (`bg-inverted`) and shows the one
- * value or the count.
+ * value or the count. In a `StickyContextBar`, from lg, a `multi` or `single` chip is 160px wide and a longer text ends
+ * in "…", in full in its `title`.
  */
 export function FilterChip({ def, onChange }: { def: FilterDef; onChange: (selected: string[]) => void }) {
   const t = useSemiLocale();
+  const inBar = useContext(OneRowBarContext);
   const on = def.selected.length > 0;
   const [open, setOpen] = useState(false);
   const chipRef = useRef<HTMLButtonElement>(null);
@@ -235,14 +261,15 @@ export function FilterChip({ def, onChange }: { def: FilterDef; onChange: (selec
     const current = def.selected[0] ?? def.clearValue;
     const currentLabel = options.find((o) => o.value === current)?.label;
     const disabled = options.length === 0;
+    const text = currentLabel ? `${def.label}: ${currentLabel}` : def.label;
     const trigger = (
       <button data-semi="FilterChip"
         type="button"
         disabled={disabled}
-        className={cn(CHIP, on ? CHIP_ON : CHIP_OFF, disabled && "opacity-40 cursor-not-allowed")}
+        className={cn(CHIP, on ? CHIP_ON : CHIP_OFF, disabled && "opacity-40 cursor-not-allowed", inBar && BAR_CHIP)}
       >
         {icon}
-        <span className="max-w-56 truncate semi-marks">{currentLabel ? `${def.label}: ${currentLabel}` : def.label}</span>
+        <span title={inBar ? text : undefined} className={cn("max-w-56 truncate semi-marks", inBar && BAR_CHIP_TEXT)}>{text}</span>
         <Icon name="chevronDown" size="sm" className="shrink-0 opacity-70" />
       </button>
     );
@@ -296,9 +323,9 @@ export function FilterChip({ def, onChange }: { def: FilterDef; onChange: (selec
       width={def.searchable ? SEARCH_WIDTH : 180}
       className={def.searchable ? SEARCH_PANEL : "p-0 max-w-[min(360px,calc(100vw-16px))]"}
       trigger={
-        <button type="button" aria-label={single ? `${def.label}: ${text}` : undefined} className={cn(CHIP, on ? CHIP_ON : CHIP_OFF)}>
+        <button type="button" aria-label={single ? `${def.label}: ${text}` : undefined} className={cn(CHIP, on ? CHIP_ON : CHIP_OFF, inBar && BAR_CHIP)}>
           {icon}
-          <span className="max-w-48 truncate semi-marks">{text}</span>
+          <span title={inBar ? text : undefined} className={cn("max-w-48 truncate semi-marks", inBar && BAR_CHIP_TEXT)}>{text}</span>
           <Icon name="chevronDown" size="sm" className="shrink-0 opacity-70" />
         </button>
       }
@@ -419,6 +446,12 @@ export function FilterOptions({ def, onChange, className }: { def: FilterDef; on
  * "Xoá lọc" shows while a filter is on; `leading` (the page's views as SegmentedControl) sits before the chips; `sort`,
  * `selection` ("Chọn" → in-place `"n đã chọn"` + bulk actions at the same height) and `trailing` (`ViewSwitch`) sit
  * at the right end.
+ *
+ * In a `StickyContextBar`, from lg, the row needs the same width filtered, idle or selecting, so the bar never changes its
+ * number of rows: chips and the sort have a fixed width, "Xoá lọc" is an icon button that keeps its place, the bulk
+ * action shows its icon alone (without an `icon` it keeps its text) and the selection bar takes the place of sort, "Chọn"
+ * and `trailing` (where it is wider than them, that room is kept while idle too; so is the room of a 5-digit count).
+ * There `className` cannot set the row's width from lg.
  */
 export function FilterChipRow({
   controlSize,
@@ -442,7 +475,11 @@ export function FilterChipRow({
    * `typeItems`. A view is not a filter: "Xoá lọc" leaves it alone. Keep it short (2–5 views); it does not scroll.
    */
   leading?: React.ReactNode;
-  /** Extra tools at the end of the row (e.g. `ViewSwitch`). Replaced in place while `selection` is active. */
+  /**
+   * Extra tools at the end of the row (e.g. `ViewSwitch`). Replaced in place while `selection` is active; in a
+   * `StickyContextBar` they stay mounted meanwhile (hidden and inert, like sort and "Chọn"), so their state and effects
+   * live on.
+   */
   trailing?: React.ReactNode;
   /** Sort menu at the right end of the filter row. */
   sort?: SortDef;
@@ -471,6 +508,7 @@ export function FilterChipRow({
   className?: string;
 }) {
   const t = useSemiLocale();
+  const inBar = useContext(OneRowBarContext);
   const ref = useRef<HTMLDivElement>(null);
   const enterRef = useRef<HTMLButtonElement>(null);
   const exitRef = useRef<HTMLButtonElement>(null);
@@ -544,6 +582,94 @@ export function FilterChipRow({
       ? selection.moreActions(selection.selected)
       : selection.moreActions
     : undefined;
+  const bulk = selection?.primaryAction;
+  const bulkIconOnly = inBar && Boolean(bulk?.icon);
+  // in the bar ••• keeps its place while `moreActions` has nothing for the ticked rows yet
+  const showMore = inBar ? selection?.moreActions !== undefined : Boolean(moreItems?.length);
+  const selectionBar = selection && (
+    <>
+      <span className={cn("text-ui font-semibold text-strong tabular-nums whitespace-nowrap px-1", inlineDef && "max-sm:mr-auto max-sm:shrink-0", inBar && "lg:grid lg:justify-items-end")}>
+        <span role="status" aria-live="polite" aria-atomic="true" className={cn(inBar && "lg:col-start-1 lg:row-start-1")}>{selecting && t.nSelected(selection.selected.length)}</span>
+        {/* in the bar from lg the widest count gives the width, so no count and no font can change it; outside the live region */}
+        {inBar && <span aria-hidden className="hidden lg:block lg:invisible lg:col-start-1 lg:row-start-1">{t.nSelected(99999)}</span>}
+      </span>
+      {showMore && (
+        <Menu
+          key={String(selecting)}
+          label={t.moreActions}
+          items={moreItems ?? []}
+          trigger={
+            <Button variant="subtle" size="sm" iconOnly icon="more" className={BAR_ICON} aria-label={t.moreActions} disabled={selection.selected.length === 0 || !moreItems?.length} />
+          }
+        />
+      )}
+      {bulk && (
+        <Button
+          variant={bulk.variant ?? "inverse"}
+          size="sm"
+          icon={bulk.icon}
+          title={inBar ? bulk.label : undefined}
+          disabled={bulk.disabled || selection.selected.length === 0}
+          onClick={() => bulk.onClick(selection.selected)}
+          className={cn(inlineDef && "max-sm:shrink max-sm:min-w-0", bulkIconOnly && "lg:!w-control-sm lg:!px-0")}
+        >
+          {inBar || inlineDef ? (
+            <span className={cn(inlineDef && "max-sm:truncate semi-marks", inBar && (bulkIconOnly ? "lg:sr-only" : "lg:max-w-40 lg:truncate semi-marks"))}>{bulk.label}</span>
+          ) : (
+            bulk.label
+          )}
+        </Button>
+      )}
+      <Button
+        ref={exitRef}
+        variant="ghost"
+        size="sm"
+        onClick={() => {
+          pendingFocus.current = "enter";
+          selection.onExit();
+        }}
+      >
+        {t.selectDone}
+      </Button>
+    </>
+  );
+  // in the bar both layers stay mounted: the `key` of each menu closes one left open across a change of `selecting`
+  const idle = (
+    <>
+      {sort && currentSort && (
+        <Menu
+          key={String(selecting)}
+          label={t.sort}
+          items={sort.options.map((o) => ({
+            label: o.label,
+            radio: true,
+            checked: o.value === sort.value,
+            onSelect: () => sort.onChange(o.value),
+          }))}
+          trigger={
+            <Button variant="ghost" size="sm" icon="sliders" aria-label={`${t.sort}: ${currentSort.label}`} className={inBar ? "lg:w-40 lg:justify-end" : undefined}>
+              <span title={inBar ? currentSort.label : undefined} className={cn("max-w-36 truncate semi-marks", inBar && "lg:min-w-0 lg:max-w-none")}>{currentSort.label}</span>
+              <Icon name="chevronDown" size="sm" className="text-muted shrink-0" />
+            </Button>
+          }
+        />
+      )}
+      {selection && (
+        <Button
+          ref={enterRef}
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            pendingFocus.current = "exit";
+            selection.onEnter();
+          }}
+        >
+          {t.selectMode}
+        </Button>
+      )}
+      {trailing}
+    </>
+  );
   return (
     <div data-semi="FilterChipRow" data-control-size={controlSize} data-filter-row="" className={cn("min-h-control flex semi-touch:flex-wrap items-center gap-2 min-w-0", className)}>
       {leading && <div data-filter-leading="" className="shrink-0 flex items-center gap-1 pr-2 border-r border-divider">{leading}</div>}
@@ -556,18 +682,27 @@ export function FilterChipRow({
           ) : (
             filters.map((f) => <FilterChip key={f.key} def={f} onChange={(s) => onChange(f.key, s)} />)
           )}
-          {active && onClear && (
+          {(active || inBar) && onClear && (
             <button
               type="button"
+              title={inBar ? t.clearFilters : undefined}
               onClick={() => {
                 sent.current = "";
                 onClear();
               }}
               // beside a segmented control its "All" already clears, so on a phone this leaves the row
               data-segmented={inlineDef && isSegmented(inlineDef) ? "" : undefined}
-              className="shrink-0 h-control pointer-coarse:max-sm:min-h-11 pointer-coarse:max-sm:min-w-11 semi-touch:min-h-(--semi-touch-target) semi-touch:min-w-(--semi-touch-target) px-2 rounded-control text-control font-medium text-muted hover:text-strong transition-hover outline-none focus-visible:outline-2 focus-visible:outline-focus focus-visible:-outline-offset-2 focus-visible:outline-solid cursor-pointer max-sm:data-segmented:hidden"
+              // in the bar it holds its place from lg, so a first filter needs no more width
+              className={cn(CLEAR, inBar && "relative lg:w-control lg:px-0 lg:inline-flex lg:items-center lg:justify-center", inBar && !active && "max-lg:hidden lg:invisible")}
             >
-              {t.clearFilters}
+              {inBar ? (
+                <>
+                  <Icon name="close" size="sm" className="icon-unset-4 hidden lg:block" />
+                  <span className="lg:sr-only">{t.clearFilters}</span>
+                </>
+              ) : (
+                t.clearFilters
+              )}
             </button>
           )}
         </div>
@@ -582,81 +717,25 @@ export function FilterChipRow({
           aria-label={selecting ? t.bulkActions : undefined}
           className={cn(
             "shrink-0 flex items-center gap-1.5 pl-2 border-l border-divider semi-touch:data-wrapped:border-transparent semi-touch:data-wrapped:-ml-2 semi-touch:data-wrapped:mr-2",
+            inBar && "lg:grid",
             inlineDef && (selecting ? "max-sm:shrink max-sm:flex-1 max-sm:min-w-0 max-sm:pl-0 max-sm:border-l-0" : "max-sm:hidden"),
           )}
         >
-          {selecting && selection ? (
+          {inBar ? (
             <>
-              <span role="status" aria-live="polite" aria-atomic="true" className={cn("text-ui font-semibold text-strong tabular-nums whitespace-nowrap px-1", inlineDef && "max-sm:mr-auto max-sm:shrink-0")}>
-                {t.nSelected(selection.selected.length)}
-              </span>
-              {moreItems && moreItems.length > 0 && (
-                <Menu
-                  label={t.moreActions}
-                  items={moreItems}
-                  trigger={
-                    <Button variant="subtle" size="sm" iconOnly icon="more" className={BAR_ICON} aria-label={t.moreActions} disabled={selection.selected.length === 0} />
-                  }
-                />
+              <div inert={selecting} className={cn(BAR_LAYER, selecting && BAR_LAYER_OFF)}>
+                {idle}
+              </div>
+              {selectionBar && (
+                <div inert={!selecting} className={cn(BAR_LAYER, !selecting && BAR_LAYER_OFF)}>
+                  {selectionBar}
+                </div>
               )}
-              {selection.primaryAction && (
-                <Button
-                  variant={selection.primaryAction.variant ?? "inverse"}
-                  size="sm"
-                  icon={selection.primaryAction.icon}
-                  disabled={selection.primaryAction.disabled || selection.selected.length === 0}
-                  onClick={() => selection.primaryAction!.onClick(selection.selected)}
-                  className={inlineDef && "max-sm:shrink max-sm:min-w-0"}
-                >
-                  {inlineDef ? <span className="max-sm:truncate semi-marks">{selection.primaryAction.label}</span> : selection.primaryAction.label}
-                </Button>
-              )}
-              <Button
-                ref={exitRef}
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  pendingFocus.current = "enter";
-                  selection.onExit();
-                }}
-              >
-                {t.selectDone}
-              </Button>
             </>
+          ) : selecting ? (
+            selectionBar
           ) : (
-            <>
-              {sort && currentSort && (
-                <Menu
-                  label={t.sort}
-                  items={sort.options.map((o) => ({
-                    label: o.label,
-                    radio: true,
-                    checked: o.value === sort.value,
-                    onSelect: () => sort.onChange(o.value),
-                  }))}
-                  trigger={
-                    <Button variant="ghost" size="sm" icon="sliders" aria-label={`${t.sort}: ${currentSort.label}`}>
-                      <span className="max-w-36 truncate semi-marks">{currentSort.label}</span>
-                      <Icon name="chevronDown" size="sm" className="text-muted shrink-0" />
-                    </Button>
-                  }
-                />
-              )}
-              {selection && (
-                <Button
-                  ref={enterRef}
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    pendingFocus.current = "exit";
-                    selection.onEnter();
-                  }}
-                >
-                  {t.selectMode}
-                </Button>
-              )}
-              {trailing}
-            </>
+            idle
           )}
         </div>
       )}
