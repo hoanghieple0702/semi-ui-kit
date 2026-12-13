@@ -1,91 +1,147 @@
-// ds#380: from 1024px the search and the filters slot of a StickyContextBar are one row, the search only as wide as it
-// needs; below 1024px they stack. The stuck bar keeps the one row.
+// ds#380: from 1024px the search (16rem) and the filters slot of a StickyContextBar are one row when the slot fits;
+// a slot that does not fit drops to its own row and the search fills the first; below 1024px they stack.
 import { expect, test, type Page } from "@playwright/test";
 
-async function geometry(page: Page, sel: string) {
-  return page.evaluate((s) => {
-    const bar = document.querySelector<HTMLElement>("[data-sticky-bar]")!;
-    const kids = [...bar.children].filter((c) => (c as HTMLElement).offsetParent !== null || getComputedStyle(c).position === "fixed") as HTMLElement[];
-    const r = (e: Element) => e.getBoundingClientRect();
-    const pill = bar.querySelector<HTMLElement>("[data-field-frame]")!;
-    const rest = kids.filter((k) => !k.contains(pill));
-    return { bar: r(bar).width, pill: { x: r(pill).x, w: r(pill).width, mid: r(pill).y + r(pill).height / 2 }, rest: rest.map((k) => ({ x: r(k).x, w: r(k).width, mid: r(k).y + r(k).height / 2 })), sel: s };
-  }, sel);
+const BAR = "[data-sticky-bar]";
+
+async function geometry(page: Page, scope = "") {
+  await page.locator(`${scope} ${BAR} [data-field-frame]`.trim()).waitFor();
+  return page.evaluate((sel) => {
+    const bar = document.querySelector<HTMLElement>(sel)!;
+    const box = (e: Element) => {
+      const r = e.getBoundingClientRect();
+      return { x: r.x, y: r.y, w: r.width, right: r.right, bottom: r.bottom, mid: r.y + r.height / 2 };
+    };
+    const kids = [...bar.children].filter((c) => c.getClientRects().length > 0);
+    // controls outside a horizontal scroller: none may pass the bar's right edge
+    const controls = [...bar.querySelectorAll("button, input")].filter((e) => e.getClientRects().length > 0 && !e.closest(".overflow-x-auto"));
+    const css = getComputedStyle(bar);
+    return {
+      bar: box(bar),
+      inner: bar.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight),
+      scrolls: bar.scrollWidth - bar.clientWidth,
+      pill: box(bar.querySelector("[data-field-frame]")!),
+      first: box(kids[0]),
+      rest: kids.slice(1).map(box),
+      chips: [...bar.querySelectorAll("[data-filter-chips]")].filter((e) => e.getClientRects().length > 0).map((e) => e.getBoundingClientRect().width),
+      maxRight: Math.max(...controls.map((e) => e.getBoundingClientRect().right)),
+    };
+  }, `${scope} ${BAR}`.trim());
 }
 
-const TARGETS = [
-  { name: "docs page /icons/ (search + a select)", url: "/icons/" },
-  { name: "list page (search + filter chips)", url: "/demo/sticky-list/" },
-];
+type Geometry = Awaited<ReturnType<typeof geometry>>;
 
-for (const t of TARGETS) {
+function expectOneRow(g: Geometry) {
+  expect(g.rest.length).toBeGreaterThan(0);
+  expect(Math.abs(g.first.w - 16 * 16)).toBeLessThan(2);
+  for (const k of g.rest) {
+    expect(k.x).toBeGreaterThan(g.first.right - 1); // beside the search, not under it
+    expect(Math.abs(k.mid - g.first.mid)).toBeLessThan(6);
+  }
+}
+
+function expectStacked(g: Geometry) {
+  expect(g.rest.length).toBeGreaterThan(0);
+  for (const k of g.rest) expect(k.y).toBeGreaterThan(g.first.bottom - 1);
+  expect(g.first.w).toBeGreaterThan(g.inner - 2); // the search fills its row
+}
+
+function expectInside(g: Geometry) {
+  expect(g.scrolls).toBeLessThanOrEqual(0);
+  expect(g.maxRight).toBeLessThanOrEqual(g.bar.right + 1);
+  for (const w of g.chips) expect(w).toBeGreaterThan(0);
+}
+
+async function open(page: Page, url: string, width: number, height = 900) {
+  await page.setViewportSize({ width, height });
+  await page.goto(url);
+}
+
+for (const url of ["/icons/", "/demo/sticky-list/"]) {
   for (const width of [1440, 1280, 1024]) {
-    test(`${t.name}: one row at ${width}px, the search only as wide as it needs`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto(t.url);
-      await page.locator("[data-sticky-bar] [data-field-frame]").waitFor();
-      const g = await geometry(page, t.url);
-      expect(g.rest.length).toBeGreaterThan(0);
-      expect(g.pill.w).toBeLessThanOrEqual(17 * 16); // 16rem plus the border
-      expect(g.pill.w).toBeGreaterThanOrEqual(12 * 16 - 1);
-      for (const k of g.rest) {
-        expect(k.x).toBeGreaterThan(g.pill.x + g.pill.w - 1); // beside the search, not under it
-        expect(Math.abs(k.mid - g.pill.mid)).toBeLessThan(6); // centred on the same row
-      }
+    test(`${url}: one row at ${width}px, the search 16rem`, async ({ page }) => {
+      await open(page, url, width);
+      const g = await geometry(page);
+      expectOneRow(g);
+      expectInside(g);
+      for (const w of g.chips) expect(w).toBeGreaterThanOrEqual(10 * 16 - 1);
     });
   }
-  test(`${t.name}: stacked at 1023px`, async ({ page }) => {
-    await page.setViewportSize({ width: 1023, height: 900 });
-    await page.goto(t.url);
-    await page.locator("[data-sticky-bar] [data-field-frame]").waitFor();
-    const g = await geometry(page, t.url);
-    for (const k of g.rest) expect(k.mid).toBeGreaterThan(g.pill.mid + 10);
-    expect(g.pill.w).toBeGreaterThan(g.bar * 0.8); // the pill takes the width
+  test(`${url}: stacked at 1023px`, async ({ page }) => {
+    await open(page, url, 1023);
+    expectStacked(await geometry(page));
   });
 }
 
-test("the stuck bar keeps the one row: the search and the slot keep their place", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 600 });
-  await page.goto("/demo/sticky-list/");
-  await page.locator("[data-sticky-bar] [data-field-frame]").waitFor();
-  const before = await geometry(page, "");
-  await page.locator("[data-sticky-bar] input").first().focus();
-  await expect(page.locator("[data-sticky-bar]")).toHaveAttribute("data-stuck", "");
-  await page.waitForTimeout(500); // the 250ms pin settles
-  const after = await geometry(page, "");
-  for (const g of [before, after]) {
-    expect(Math.abs(g.rest[0].mid - g.pill.mid)).toBeLessThan(6); // still one row
-    expect(g.rest[0].x).toBeGreaterThan(g.pill.x + g.pill.w - 1);
-  }
-  expect(Math.abs(after.pill.x - before.pill.x)).toBeLessThan(2);
-  expect(Math.abs(after.rest[0].x - before.rest[0].x)).toBeLessThan(2);
-  expect(Math.abs(after.pill.w - before.pill.w)).toBeLessThan(2);
+// the list-page example (views, sort, Chọn, view switch) in its docs preview: a bar narrower than its slot needs
+for (const width of [1024, 1280, 1440]) {
+  test(`list-page example at ${width}px: nothing passes the bar, the chips keep a width`, async ({ page }) => {
+    await open(page, "/components/list-page/", width);
+    const scope = '[data-example="list-page/page"]';
+    await page.locator(`${scope} ${BAR}`).scrollIntoViewIfNeeded();
+    const g = await geometry(page, scope);
+    expect(g.chips.length).toBe(1);
+    expectInside(g);
+    if (width === 1024) expectStacked(g);
+  });
+}
+
+test("entering selection mode keeps the one row", async ({ page }) => {
+  await open(page, "/demo/sticky-list/", 1024);
+  const before = await geometry(page);
+  await page.locator(BAR).getByRole("button", { name: "Chọn", exact: true }).click();
+  await expect(page.locator(`${BAR} [data-selection-bar]`)).toBeVisible();
+  const after = await geometry(page);
+  expectOneRow(after);
+  expectInside(after);
+  expect(Math.abs(after.bar.bottom - before.bar.bottom)).toBeLessThan(2);
 });
 
-test("a search whose slot is hidden at this width keeps the whole row", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 700 });
-  await page.goto("/demo/sticky-list/");
-  await page.locator("[data-sticky-bar] [data-field-frame]").waitFor();
-  await page.evaluate(() => {
-    const bar = document.querySelector("[data-sticky-bar]")!;
-    for (const c of [...bar.children].slice(1)) (c as HTMLElement).style.display = "none";
-  });
-  const bar = page.locator("[data-sticky-bar]");
-  await expect(bar).toHaveAttribute("data-solo", "", { timeout: 3000 }).catch(() => {});
-  // the observer reacts to a size change, not to a style: nudge the width
-  await page.setViewportSize({ width: 1281, height: 700 });
-  await expect(bar).toHaveAttribute("data-solo", "");
-  const g = await geometry(page, "");
-  expect(g.pill.w).toBeGreaterThan(g.bar * 0.8);
+test("the stuck bar keeps the one row: the search and the slot keep their place", async ({ page }) => {
+  await open(page, "/demo/sticky-list/", 1280, 600);
+  const before = await geometry(page);
+  await page.locator(`${BAR} input`).first().focus();
+  await expect(page.locator(BAR)).toHaveAttribute("data-stuck", "");
+  await page.waitForTimeout(500); // the 250ms pin settles
+  const after = await geometry(page);
+  for (const g of [before, after]) expectOneRow(g);
+  expect(Math.abs(after.first.x - before.first.x)).toBeLessThan(2);
+  expect(Math.abs(after.rest[0].x - before.rest[0].x)).toBeLessThan(2);
+});
+
+test("stuck without focus: the actions share the search's 16rem, the filters do not move", async ({ page }) => {
+  await open(page, "/demo/sticky-list/", 1280, 600);
+  const before = await geometry(page);
+  await page.locator(`${BAR} input`).first().focus();
+  await expect(page.locator(BAR)).toHaveAttribute("data-stuck", "");
+  await page.locator(`${BAR} input`).first().blur();
+  const actions = page.locator(BAR).getByRole("button", { name: /thao tác|actions/i });
+  await expect(actions).toBeVisible();
+  await page.waitForTimeout(500);
+  const g = await geometry(page);
+  expectOneRow(g);
+  expectInside(g);
+  const button = (await actions.boundingBox())!;
+  expect(g.pill.w).toBeLessThan(before.pill.w - button.width);
+  expect(button.x).toBeGreaterThan(g.pill.right - 1);
+  expect(button.x + button.width).toBeLessThanOrEqual(g.first.right + 1);
+  expect(Math.abs(g.rest[0].x - before.rest[0].x)).toBeLessThan(2);
+});
+
+test("a search whose slot is hidden fills the whole row, without a resize", async ({ page }) => {
+  await open(page, "/demo/sticky-list/", 1280, 700);
+  await geometry(page);
+  await page.evaluate((sel) => {
+    for (const c of [...document.querySelector(sel)!.children].slice(1)) (c as HTMLElement).style.display = "none";
+  }, BAR);
+  const g = await geometry(page);
+  expect(g.first.w).toBeGreaterThan(g.inner - 2);
 });
 
 for (const width of [820, 768, 390, 320]) {
-  test(`list page at ${width}px: ${width >= 1024 ? "one row" : "stacked"}`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 });
-    await page.goto("/demo/sticky-list/");
-    await page.locator("[data-sticky-bar] [data-field-frame]").waitFor();
-    const g = await geometry(page, "");
-    if (width >= 1024) expect(g.pill.w).toBeLessThanOrEqual(17 * 16);
-    else expect(g.pill.w).toBeGreaterThan(g.bar * 0.8);
+  test(`list page at ${width}px: stacked, the search fills the row`, async ({ page }) => {
+    await open(page, "/demo/sticky-list/", width);
+    const g = await geometry(page);
+    expect(g.pill.w).toBeGreaterThan(g.bar.w * 0.8);
   });
 }

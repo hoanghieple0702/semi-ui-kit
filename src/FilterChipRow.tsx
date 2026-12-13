@@ -415,7 +415,7 @@ export function FilterChipRow({
   return (
     <div data-semi="FilterChipRow" data-filter-row="" className={cn("min-h-control flex semi-touch:flex-wrap items-center gap-2 min-w-0", className)}>
       {leading && <div className="shrink-0 flex items-center gap-1 pr-2 border-r border-divider">{leading}</div>}
-      <div className="relative flex-1 min-w-0 semi-touch:min-w-40">
+      <div data-filter-chips="" className="relative flex-1 min-w-0 semi-touch:min-w-40">
         {cue.prev}
         <div ref={ref} role="group" aria-label={label ?? t.filters} style={cue.style} className="flex items-center gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain no-scrollbar scroll-smooth py-0.5 px-0.5 -mx-0.5">
           {filters.map((f) => (

@@ -105,10 +105,12 @@ export function BarActions({
   );
 }
 
-// from lg: one row; the first child (the search) is 16rem and narrows to 12rem, the rest share what is left
-// (a Fragment child is fine: it is the DOM children that count; touch screens wrap the chips, so the search sits on the first row)
+// from lg: one wrapping row. The first child (the search) takes 16rem; the rest sit beside it when their min-content
+// fits (a FilterChipRow's chips count as 10rem there, through `width`, which is no layout minimum, and scroll), else they drop to their own row, where the search fills the
+// first one again (both grow). Min-content, not max-content: picking a filter must not move the row. A hidden slot is no
+// flex item, so a search alone fills the row. CSS only: nothing to measure, no jump on load.
 const SAME_ROW =
-  "lg:has-[>:nth-child(2)]:not-data-solo:flex-row lg:has-[>:nth-child(2)]:not-data-solo:items-center lg:has-[>:nth-child(2)]:not-data-solo:semi-touch:items-start lg:has-[>:nth-child(2)]:not-data-solo:gap-3 lg:has-[>:nth-child(2)]:not-data-solo:[&>:first-child]:flex-[0_1_16rem] lg:has-[>:nth-child(2)]:not-data-solo:[&>:first-child]:min-w-48 lg:has-[>:nth-child(2)]:not-data-solo:[&>:not(:first-child)]:flex-1 lg:has-[>:nth-child(2)]:not-data-solo:[&>:not(:first-child)]:min-w-0";
+  "lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-3 lg:[&>:first-child]:flex-[1_1_16rem] lg:[&>:first-child]:min-w-0 lg:[&>:not(:first-child)]:flex-[999_1_0%] lg:[&>:not(:first-child)]:min-w-auto lg:[&>:not(:first-child)]:max-w-full lg:[&_[data-filter-chips]]:w-40";
 
 /**
  * The search and filter bar of a list page, pinned to the top of the scrolling content while the rows scroll under it.
@@ -122,7 +124,7 @@ const SAME_ROW =
  * - Pins when the search text field gets focus (250ms ease-out, instant under reduced motion, cancelled by wheel/touch;
  *   works on short lists too; chips/sort/view buttons do not pin).
  * - Stays stuck across new results (filter, sort, search): the results start right under the bar.
- * - Wide screens (1024px and up): the search and the filter slot are one row (#380); the stuck bar keeps that one row.
+ * - Wide screens (1024px and up): the filter slot sits beside the search when it fits (#380), else under it.
  * - Exposes `data-stuck` and `data-searching` on the bar and `--sticky-pin` / `--sticky-view` on the scroller, clearing
  *   them on unmount. The pin and `data-stuck` are measured from the scroller's padding edge (where sticky children stick).
  */
@@ -134,9 +136,9 @@ export function StickyContextBar({
 }: {
   /**
    * The search (SearchPill), then the filters slot: FilterChipRow, or for a page with one filter of few options its
-   * choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row: the search keeps
-   * only the width it needs (16rem, it narrows to 12rem before the filters scroll), the filters take the rest. Below 1024px
-   * they stack (the pill has `config`, the filters slot is `max-sm:hidden`). The list sits 16px under the bar.
+   * choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row when the
+   * filters fit beside a 16rem search; else the filters drop to their own row and the search fills the first. Below
+   * 1024px they stack (the pill has `config`, the filters slot is `max-sm:hidden`). The list sits 16px under the bar.
    */
   children: React.ReactNode;
   /** Accessible name of the region ("Tìm và lọc khách hàng"); leave it out when the bar holds only a search. */
@@ -147,21 +149,6 @@ export function StickyContextBar({
 }) {
   const barRef = useRef<HTMLDivElement>(null);
   useStickyBarPin(barRef, pin);
-  // a search with something shown beside it (the filters slot): one row from sm up, the search only as wide as it needs.
-  // CSS says "a second child" first (no jump on load); once measured, a bar whose other children are all hidden at this
-  // width (a `max-md:hidden` chip row) is `data-solo`: the search keeps the whole row.
-  useEffect(() => {
-    const bar = barRef.current;
-    if (!bar) return;
-    const measure = () => {
-      const others = [...bar.children].slice(1);
-      bar.toggleAttribute("data-solo", others.length > 0 && others.every((c) => c.getClientRects().length === 0));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(bar);
-    return () => ro.disconnect();
-  }, []);
   // STICKY_TOOLBAR has py-2.5 (10px bottom padding) + -my-2.5; mb-1.5 (6px) leaves 16px from the filter row to the list.
   return (
     <div data-semi="StickyContextBar"
@@ -229,7 +216,8 @@ export function SearchPill({
   };
   /**
    * Outside the pill, at its right: the page's `<BarActions />`. With it the pill and the actions are one row; the
-   * pill takes the whole row while the actions are hidden.
+   * pill takes the whole row while the actions are hidden. In a `StickyContextBar` row beside the filters (from 1024px)
+   * the two share the search's 16rem: the pill narrows while the actions show, the filters do not move.
    */
   actions?: React.ReactNode;
   className?: string;
