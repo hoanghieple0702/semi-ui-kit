@@ -317,6 +317,33 @@ The one look's radii, card shadow and border, control sizes and spacing unit are
 | `rounded-in-control-<n>`, `-card-<n>`, `-panel-<n>` | outer radius − *n* × `--spacing`, at least 0 | concentric inner radius for a shape inset *n* spacing units |
 | `FOCUS_RING` | outline 2px, offset 2px, `--color-focus`; inset (`-outline-offset-2`) when clipped | the one focus look |
 
+
+### Control size tiers (`data-control-size`, #383)
+
+A region picks one control size, like Apple's `controlSize` (discrete steps, never a percentage). Heights are plain px and
+never a density fraction (no 28.8 / 25.2px):
+
+| tier | control and field (`h-control`, `h-field`) | row (`h-row`, table cell) | use |
+|---|---|---|---|
+| `small` | 28 | 36 | dense toolbars, filter bars over tables, inspectors, row actions |
+| `regular` (default) | 34 | 44 | forms, content, dialogs, page headers |
+| `large` | 40 | 52 | one prominent call to action, onboarding, a store |
+
+- **Select it** with `data-control-size="small|regular|large"` on `<html>` (the product default) or any wrapper (inner wins), or
+  the `controlSize` prop of `DataTable`, `FilterChipRow`, `Drawer`, `SegmentedControl`, `PillTabs` (it sets the attribute on the
+  component's root). A small region also reads `text-control` for `text-ui` and `text-input`.
+- **Density** keeps its job (type sizes, the spacing unit) and sets a default tier on an element with no tier of its own:
+  `compact` is `small`, `regular` and `airy` are `regular`. An explicit `data-control-size` on that element wins.
+- **Touch** (< 40rem, inside a text size): every tier is `max(tier, 44px)` through `--semi-touch-target` (the larger wins), rows
+  too; under `legacy` there is no floor.
+- **Per element**: `h-control-sm` (28, `Button size="sm"`, `BTN_SM`) and `h-control-lg` (40, `size="lg"`, `BTN_LG`) are fixed whatever the
+  region's tier; `size="xs"` / pill stay 24. `h-11-touch` stays for an app's own cells.
+- **Popups** (menus, listboxes, pickers mounted in `<body>`) are outside the wrapper and keep regular rows.
+- **Spacing**: control geometry (height, row, control padding) is fixed per tier; layout spacing (`p-card`, `gap-stack`, bar gaps) stays
+  density-scaled.
+- Tokens: `--spacing-control`, `--spacing-field`, `--spacing-row` (h-row), `--spacing-control-sm`, `--spacing-control-lg`; lint
+  `control-size-mixed` (warning until 1.0, C-021): a `size="sm"` Button beside regular controls of one bar.
+
 ## Motion
 
 Each token is a duration and an easing, usable in a `transition` or `animation` shorthand

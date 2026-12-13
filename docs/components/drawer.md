@@ -249,10 +249,11 @@ export default function DrawerNonModal() {
 | `side` | `'left' \| 'right' \| 'bottom' \| 'top'` | `"right"` | right (default) / left: side sheet; bottom: phone-style sheet; top: a sheet from the top (announcements, search). |
 | `footer` | `React.ReactNode` |  | Actions pinned to the bottom (MODAL_FOOT). |
 | `autoFocusFirstField` | `boolean` | `true` | Focus the first text-like field when opening on devices with a physical keyboard (`(hover: hover) and (pointer: fine)`). Touch phones keep the keyboard closed. |
-| `className` | `string` |  | Width override for side drawers (e.g. "sm:max-w-lg"). |
+| `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
+| `className` | `string` |  |  |
 | `detents` | `readonly DrawerDetent[]` |  | Resting heights of a bottom sheet below `sm` (`side="bottom"` only): `medium` is half the screen, `large` nearly all of it. Adds a grabber (a button that toggles the two) and dragging by the head; dragging down past the lowest closes. One of them alone is a fixed height. From `sm` up, and without it, the sheet is as tall as its content. |
-| `detent` | `'medium' \| 'large'` |  | The current detent (controlled). Pair with `onDetentChange`. |
-| `defaultDetent` | `'medium' \| 'large'` | `the lowest of `detents`` | The detent it opens at (uncontrolled). |
+| `detent` | `'large' \| 'medium'` |  | The current detent (controlled). Pair with `onDetentChange`. |
+| `defaultDetent` | `'large' \| 'medium'` | `the lowest of `detents`` | The detent it opens at (uncontrolled). |
 | `onDetentChange` | `(detent: DrawerDetent) => void` |  | A drag or the grabber chose another detent. Not called when the on-screen keyboard raises the sheet. |
 | `nonModalAtMedium` | `boolean` | `false` | At `medium` the page behind stays usable: no backdrop, no focus trap, no `inert`, the page scrolls, Escape closes only from inside the sheet. At `large`, from `sm` up, and over another modal dialog, the sheet is modal. Meanwhile `--semi-sheet-inset` on the root element holds the covered height: AppShell makes room by it, another page pads its end. |
 | `closeButton` | `boolean` | `true` | The X in the head. `false` for a sheet that has its own "Xong" (Escape, the scrim and a drag down still close it). |

@@ -261,6 +261,7 @@ The order it shows is `sortRows(searchRows(rows, columns, search), columns, sort
 | `onRowClick` | `(row: T) => void` |  | Make rows clickable (open the record). Keep a link or button in the row for keyboard users. |
 | `stickyFirstColumn` | `boolean` | `false` | Keep the first column (and the checkbox column) in place while the table scrolls sideways, so every row stays named. The table then sits on `bg-card`. |
 | `stickyHeader` | `boolean` | `false` | Keep the header in view while the page scrolls (below a `StickyContextBar` when there is one). Off by default: it takes height from the rows. Turn it on only for a page with little above the table, or when the user asks for it. No effect while the table scrolls sideways. |
+| `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
 | `className` | `string` |  |  |
 
 ### CellStack

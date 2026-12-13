@@ -42,6 +42,6 @@ Web UI here follows the **Semi Design System** (`@semi/ui`, repo `https://github
 ## Process
 - **Never silence lint:** no `skip`, disabled rule or bigger baseline (it only shrinks); fix the code. Only exception: illustration or data colours, a per-file `skip` with a reason and the user's OK.
 - A gap in `@semi/ui`: `/semi-sync`, then `/semi-propose`; meanwhile a compliant workaround marked `// TODO(semi#<issue>)`. App-only patterns go in `docs/UI_EXTENSIONS.md`.
-- Warn rules `height-token`, `focus-style`, `motion-raw`; allow: `// semi-lint-allow <rule>: <reason>`.
+- Warn rules `height-token`, `focus-style`, `motion-raw`, `control-size-mixed` (one control size per bar: `data-control-size` / `controlSize`); allow: `// semi-lint-allow <rule>: <reason>`.
 - **Before finishing:** `npx semi-lint`, `npx tsc --noEmit`, the page seen in both themes and at phone width, and, when the app runs, `npx semi density <url>` and `npx semi a11y <url>` clean (no Playwright: run their `--snippet` in a browser). CI runs `semi-lint --ci` and `tsc` (`.github/workflows/semi.yml`). 
 <!-- semi-design-system:end -->

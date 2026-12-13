@@ -336,6 +336,7 @@ export function FilterOptions({ def, onChange, className }: { def: FilterDef; on
  * at the right end.
  */
 export function FilterChipRow({
+  controlSize,
   filters,
   onChange,
   onClear,
@@ -363,6 +364,8 @@ export function FilterChipRow({
   selection?: ListSelection;
   /** Accessible name of the chip group (default "Bộ lọc"). */
   label?: string;
+  /** Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). */
+  controlSize?: "small" | "regular" | "large";
   className?: string;
 }) {
   const t = useSemiLocale();
@@ -413,7 +416,7 @@ export function FilterChipRow({
       : selection.moreActions
     : undefined;
   return (
-    <div data-semi="FilterChipRow" data-filter-row="" className={cn("min-h-control flex semi-touch:flex-wrap items-center gap-2 min-w-0", className)}>
+    <div data-semi="FilterChipRow" data-control-size={controlSize} data-filter-row="" className={cn("min-h-control flex semi-touch:flex-wrap items-center gap-2 min-w-0", className)}>
       {leading && <div className="shrink-0 flex items-center gap-1 pr-2 border-r border-divider">{leading}</div>}
       <div className="relative flex-1 min-w-0 semi-touch:min-w-40">
         {cue.prev}

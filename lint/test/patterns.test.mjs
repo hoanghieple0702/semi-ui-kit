@@ -8,7 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { patternHits, scan, tagHardHits, WARN } from "../semi-lint.mjs";
 
-const rules = (code) => [...new Set(patternHits(code).map(([r]) => r))].filter((r) => r !== "height-token").sort(); // height-token has its own test
+const rules = (code) => [...new Set(patternHits(code).map(([r]) => r))].filter((r) => r !== "height-token" && r !== "control-size-mixed").sort(); // these have their own tests
 const heightRules = (code) => [...new Set(patternHits(code).map(([r]) => r))].filter((r) => r === "height-token");
 const hits = (code, rule) => patternHits(code).filter(([r]) => r === rule).length;
 
@@ -246,4 +246,23 @@ test("motion-raw: transition-all and a raw duration-* / ease-* warn; transition-
 
 test("height-token, focus-style, motion-raw are registered as warnings (Apple consistency, #357)", () => {
   for (const id of ["height-token", "focus-style", "motion-raw"]) assert.ok(WARN.some(([w]) => w === id), id);
+});
+
+test("control-size-mixed: a size=sm Button beside regular controls warns; a region size, all-small rows and a lone small button do not (#383)", () => {
+  const mixed = (code) => [...new Set(patternHits(code).map(([r]) => r))].filter((r) => r === "control-size-mixed");
+  const bar = (body) => `<div className="flex gap-2">\n  ${body.split("\n").join("\n  ")}\n</div>`;
+  for (const code of [
+    bar(`<Input value={q} onChange={setQ} />\n<Button size="sm">Lọc</Button>`),
+    bar(`<SegmentedControl options={o} />\n<Button size="sm">A</Button>`),
+  ])
+    assert.deepEqual(mixed(code), ["control-size-mixed"], code);
+  for (const code of [
+    bar(`<Button size="sm">A</Button>\n<Button size="sm">B</Button>`),
+    bar(`<Button size="sm">A</Button>`),
+    bar(`<Button size="sm">A</Button>\n<Button>B</Button>`),
+    `<Field>\n  <Input />\n</Field>\n<div>\n  <Button size="sm">A</Button>\n</div>`,
+    `<DataTable controlSize="small" />\n` + bar(`<Input />\n<Button size="sm">A</Button>`),
+    `<div data-control-size="small">\n` + bar(`<Input />\n<Button size="sm">A</Button>`) + `\n</div>`,
+  ])
+    assert.deepEqual(mixed(code), [], code);
 });

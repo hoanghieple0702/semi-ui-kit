@@ -67,6 +67,7 @@ export interface DataTableSort {
  * The order it shows is `sortRows(searchRows(rows, columns, search), columns, sort)` (for DetailOverlay ‹ ›).
  */
 export function DataTable<T>({
+  controlSize,
   rows,
   columns,
   getRowId,
@@ -130,6 +131,8 @@ export function DataTable<T>({
    * No effect while the table scrolls sideways.
    */
   stickyHeader?: boolean;
+  /** Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). */
+  controlSize?: "small" | "regular" | "large";
   className?: string;
 }) {
   const t = useSemiLocale();
@@ -313,7 +316,7 @@ export function DataTable<T>({
   const togglePage = (on: boolean) => setSelected(on ? [...new Set([...selected, ...visibleIds])] : selected.filter((id) => !visibleIds.includes(id)));
 
   return (
-    <div data-semi="DataTable" className={cn("space-y-3", className)}>
+    <div data-semi="DataTable" data-control-size={controlSize} className={cn("space-y-3", className)}>
       {selectable && selected.length > 0 && bulkActions && (
         <div role="region" aria-label={t.selectedCount(selected.length)} className="flex flex-wrap items-center gap-2 rounded-control border border-line bg-field px-3 py-2">
           <span className="text-ui font-medium text-strong tabular-nums">{t.selectedCount(selected.length)}</span>

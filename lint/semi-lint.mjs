@@ -351,6 +351,8 @@ export const WARN = [
   ["hand-press", "One press for buttons and controls (#218, DESIGN_SYSTEM.md §4g): PRESS from @semi/ui/styles (motion-safe:active:scale-[0.98], none under reduced motion), already on every Semi control. Rows, cards, list items and tiles never shrink: they keep their hover fill while pressed (PRESSABLE). Not a hand-written active:scale-*."],
   // Apple consistency (#357): warnings first, errors in 1.0 (C-021); detection lands in the lint PR of the group.
   ["height-token", "A control's height is a token: h-control (34 pointer) or h-field (a field, 34), 44 on touch through --semi-touch-target; sm 28, pill 24 and lg 40 stay the size classes. Not a raw h-8 / h-9 / h-10 / h-12 on a button, field or row you press (icon tiles and avatars are not controls)."],
+  // Control size tiers (#383): warning first, error in 1.0 (C-021).
+  ["control-size-mixed", "A bar has one control size (data-control-size=\"small|regular|large\" on the region, or controlSize on DataTable / FilterChipRow / Drawer / SegmentedControl / PillTabs): a size=\"sm\" Button beside regular fields or buttons of the same row gives two heights in one bar. Not a per-button size mix."],
   ["focus-style", "One focus look: focus-visible:outline-2 outline-offset-2 outline-focus outline-solid (FOCUS_RING; inset on a scroll container or a row clipped by overflow). Not a focus-visible:ring-*, ring-offset-* or a focus colour of your own."],
   ["motion-raw", "Motion comes from the tokens: transition-hover / --motion-hover / --motion-slide. Not transition-all, and not a raw duration-* or ease-* on a control or surface."],
   ["raw-pill-button", "A round icon button is <Button iconOnly shape=\"round\" icon aria-label> from @semi/ui (it keeps the focus ring, the title and the hit area), not a hand-made rounded-full button with a tint / field fill."],
@@ -664,6 +666,27 @@ export function patternHits(code) {
       if (/^(?:Avatar|Skeleton|Icon|IconTile)$/.test(host.name) || !CLICKABLE_TAG.test(host.text)) continue;
     } else if (!INTERACTIVE_CLS.test(cls)) continue;
     push("height-token", m.index);
+  }
+  // control-size-mixed (#383): within one parent (sibling lines at one indent, no shallower line between), a size="sm"
+  // Button beside a field, select, segmented control or pills that sit at the region's size.
+  if (!/data-control-size|controlSize\s*=/.test(code)) {
+    const lines = code.split("\n");
+    const FIELDISH = /^\s*<(?:Input|Select|Combobox|MultiCombobox|SegmentedControl|PillTabs|SearchPill|DatePicker)\b/;
+    const indent = (l) => l.match(/^\s*/)[0].length;
+    let off = 0;
+    const starts = lines.map((l) => { const o = off; off += l.length + 1; return o; });
+    for (let i = 0; i < lines.length; i++) {
+      if (!/^\s*<Button\b[^\n]*\ssize="sm"/.test(lines[i])) continue;
+      const ind = indent(lines[i]);
+      let found = false;
+      for (const dir of [-1, 1])
+        for (let j = i + dir, n = 0; j >= 0 && j < lines.length && n < 12 && !found; j += dir, n++) {
+          if (!lines[j].trim()) continue;
+          if (indent(lines[j]) < ind) break;
+          if (indent(lines[j]) === ind && FIELDISH.test(lines[j])) found = true;
+        }
+      if (found) push("control-size-mixed", starts[i]);
+    }
   }
   // focus-style (#357): one focus look (FOCUS_RING), not a ring: a focus ring + offset, a ring-focus halo.
   for (const m of code.matchAll(/(?<![\w-])(?:[\w[\]:()-]+:)?(?:focus|focus-visible|focus-within):(?:ring-(?:\d|inset|offset-\w+|focus)(?![\w-]))/g)) push("focus-style", m.index);

@@ -127,6 +127,7 @@ export default function SegmentedControlOverflow() {
 | `onBeforeChange` | `TabBeforeChange<T>` |  | Guard run before switching; return or resolve `false` to keep the current option. |
 | `activation` | `'automatic' \| 'manual'` | `"automatic"` | `"automatic"` (default) switches as arrows move; `"manual"` moves focus with arrows and commits on Enter / Space. |
 | `label` * | `string` |  | Accessible name of the radio group ("Trạng thái"). |
+| `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
 | `className` | `string` |  |  |
 
 ## Accessibility

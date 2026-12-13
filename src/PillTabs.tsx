@@ -54,11 +54,14 @@ export type PillTabsProps<T extends string = string> = StickyTabsProp & {
   idPrefix?: string;
   /** Active panel content; omit to use per-item `content` or render the panel yourself. */
   children?: React.ReactNode;
+  /** Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). */
+  controlSize?: "small" | "regular" | "large";
   className?: string;
   panelClassName?: string;
 };
 
 export function PillTabs<T extends string = string>({
+  controlSize,
   items,
   value,
   onChange,
@@ -98,7 +101,7 @@ export function PillTabs<T extends string = string>({
   const withPanel = Boolean(hasOwnPanel && activeItem);
   // with a panel the row sticks over it; without, the whole bar sticks over what follows it
   return stickyTabs(sticky && !withPanel, (
-    <div data-semi="PillTabs" className={cn("min-w-0 max-w-full", className)}>
+    <div data-semi="PillTabs" data-control-size={controlSize} className={cn("min-w-0 max-w-full", className)}>
       {stickyTabs(sticky && withPanel, <div className="relative max-w-full min-w-0">
         <TabEdgeCue side="left" shown={edges.left} insetClass="inset-y-1" />
         <div
@@ -126,7 +129,7 @@ export function PillTabs<T extends string = string>({
             {items.map((it, n) => {
               const on = it.key === value;
               const sharedClass = cn(
-                "relative z-10 inline-flex items-center gap-1 shrink-0 whitespace-nowrap h-7 px-3.5 py-1.5 rounded-full text-control font-normal leading-none transition-hover motion-reduce:transition-opacity",
+                "relative z-10 inline-flex items-center gap-1 shrink-0 whitespace-nowrap h-[calc(var(--semi-spacing-control)-6px)] px-3.5 py-1.5 rounded-full text-control font-normal leading-none transition-hover motion-reduce:transition-opacity",
                 BTN_HIT,
                 it.disabled ? "opacity-40 cursor-not-allowed" : "cursor-pointer",
                 FOCUS_RING,

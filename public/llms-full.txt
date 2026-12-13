@@ -1932,6 +1932,7 @@ catches and what it must not:
   - **`text-control-place`** (#249): warns on `text-control` on an element nobody presses (`label`, `p`, a heading, a cell …): content is `text-ui`, meta is `text-chrome`.
   - **`text-chrome-pressed`** (#249): unless the app set `"textSize": "legacy"` (nothing set is dense, 1.6.0+), warns on `text-chrome` in the `className` of an element people press (`button`, `a`, `summary`, a name that ends in `Button`, `Link` or `Tab`, `motion.button`, or a pressed `role`): chrome you press is `text-control`, a row or a sentence is `text-ui`. Under `legacy` the two are the same 12 / 18 and nothing is said. Not checked: a class constant, text inside the pressed element (a count, a hint), a pressed count or time (`tabular-nums`), a footnote link, a string that also names `text-control` (`text-chrome max-lg:text-control`), a `label`, an element pressed only through `onClick` (a row is content), a text size set only on a wrapper.
   - **`icon-size`** (#248): unless the app set `"textSize": "legacy"` (1.6.0+), warns on a hand-written size (`w-*`, `h-*`, `size-*`, 12 to 28px, also in a `cn()`, a ternary or a template) in the `className` of Semi's `<Icon>` (imported from `@semi/ui`): `<Icon size>` takes the role. Always a warning. With `legacy` nothing is said: the role and the class draw the same. Not checked: a class constant, a lookup or a computed size, a size no role has (a 10px mark, a 32px illustration), `em`, `full` and variables, a brand mark (`name="shopee"`), an icon in a tile or a picture's placeholder of the app (a square of 28px and up, or one that fills its frame, that nobody presses), other icon libraries, an app's `<svg>`; `import * as` and a default import beside the names (`import S, { Icon }`); a variant that names its parent (`[.dark_&]:w-4`); an icon after an apostrophe or a URL's `//` in text on the same line, or after a backtick or a `/*` in JSX text (the string reader loses its place there).
+  - **`control-size-mixed`** (#383, warning until 1.0, C-021): a `size="sm"` Button beside regular controls of one bar; give the region one size (`data-control-size="small"` or `controlSize`, docs/TOKENS.md "Control size tiers").
   - **`height-token`, `focus-style`, `motion-raw`** (#357, warnings until 1.0, C-021): a control you press with a raw `h-8…h-12` (not `h-control` / `h-field`), a `focus-visible:ring-*` focus instead of the one outline look, and `transition-all` or a raw `duration-*` / `ease-*` instead of the motion tokens. Allow an owner-approved exception per line with `// semi-lint-allow <rule>: <reason>` (rule = `height-token`, `focus-style` or `motion-raw`; e.g. a touch-first key or row: `// semi-lint-allow height-token: <reason>`).
   - **`removed-token`:** warns on tokens, classes, CSS variables and style attributes removed in 1.0 (`bg-accent-subtle`, `border-accent-line`, `text-accent-fg`, `text-contrast`, `text-caption`, `text-label`, `text-title*`, `text-heading*`, `text-kpi`, `z-keypad`, `data-style`, `@semi/ui/styles.json`), naming the 1.0 replacement from `docs/MIGRATION-1.0.md`.
   - **`one-large-button` (#189):** warns on a second `<Button size="lg">` (or `SplitButton`) inside the same page header (`RouteHeader`, `AppHeader`, `WorkspaceHeader`, `MinimalHeader`, `ReaderHeader`, `PageHeader` or a `<header>`: its props such as `actions={…}` and its children). `lg` is the one call to action; give the other actions `md`. Mutually exclusive branches count once; `lg` outside a header is not checked.
@@ -3689,6 +3690,33 @@ The one look's radii, card shadow and border, control sizes and spacing unit are
 | `rounded-in-control-<n>`, `-card-<n>`, `-panel-<n>` | outer radius − *n* × `--spacing`, at least 0 | concentric inner radius for a shape inset *n* spacing units |
 | `FOCUS_RING` | outline 2px, offset 2px, `--color-focus`; inset (`-outline-offset-2`) when clipped | the one focus look |
 
+
+### Control size tiers (`data-control-size`, #383)
+
+A region picks one control size, like Apple's `controlSize` (discrete steps, never a percentage). Heights are plain px and
+never a density fraction (no 28.8 / 25.2px):
+
+| tier | control and field (`h-control`, `h-field`) | row (`h-row`, table cell) | use |
+|---|---|---|---|
+| `small` | 28 | 36 | dense toolbars, filter bars over tables, inspectors, row actions |
+| `regular` (default) | 34 | 44 | forms, content, dialogs, page headers |
+| `large` | 40 | 52 | one prominent call to action, onboarding, a store |
+
+- **Select it** with `data-control-size="small|regular|large"` on `<html>` (the product default) or any wrapper (inner wins), or
+  the `controlSize` prop of `DataTable`, `FilterChipRow`, `Drawer`, `SegmentedControl`, `PillTabs` (it sets the attribute on the
+  component's root). A small region also reads `text-control` for `text-ui` and `text-input`.
+- **Density** keeps its job (type sizes, the spacing unit) and sets a default tier on an element with no tier of its own:
+  `compact` is `small`, `regular` and `airy` are `regular`. An explicit `data-control-size` on that element wins.
+- **Touch** (< 40rem, inside a text size): every tier is `max(tier, 44px)` through `--semi-touch-target` (the larger wins), rows
+  too; under `legacy` there is no floor.
+- **Per element**: `h-control-sm` (28, `Button size="sm"`, `BTN_SM`) and `h-control-lg` (40, `size="lg"`, `BTN_LG`) are fixed whatever the
+  region's tier; `size="xs"` / pill stay 24. `h-11-touch` stays for an app's own cells.
+- **Popups** (menus, listboxes, pickers mounted in `<body>`) are outside the wrapper and keep regular rows.
+- **Spacing**: control geometry (height, row, control padding) is fixed per tier; layout spacing (`p-card`, `gap-stack`, bar gaps) stays
+  density-scaled.
+- Tokens: `--spacing-control`, `--spacing-field`, `--spacing-row` (h-row), `--spacing-control-sm`, `--spacing-control-lg`; lint
+  `control-size-mixed` (warning until 1.0, C-021): a `size="sm"` Button beside regular controls of one bar.
+
 ## Motion
 
 Each token is a duration and an easing, usable in a `transition` or `animation` shorthand
@@ -3758,7 +3786,7 @@ Web UI here follows the **Semi Design System** (`@semi/ui`, repo `https://github
 ## Process
 - **Never silence lint:** no `skip`, disabled rule or bigger baseline (it only shrinks); fix the code. Only exception: illustration or data colours, a per-file `skip` with a reason and the user's OK.
 - A gap in `@semi/ui`: `/semi-sync`, then `/semi-propose`; meanwhile a compliant workaround marked `// TODO(semi#<issue>)`. App-only patterns go in `docs/UI_EXTENSIONS.md`.
-- Warn rules `height-token`, `focus-style`, `motion-raw`; allow: `// semi-lint-allow <rule>: <reason>`.
+- Warn rules `height-token`, `focus-style`, `motion-raw`, `control-size-mixed` (one control size per bar: `data-control-size` / `controlSize`); allow: `// semi-lint-allow <rule>: <reason>`.
 - **Before finishing:** `npx semi-lint`, `npx tsc --noEmit`, the page seen in both themes and at phone width, and, when the app runs, `npx semi density <url>` and `npx semi a11y <url>` clean (no Playwright: run their `--snippet` in a browser). CI runs `semi-lint --ci` and `tsc` (`.github/workflows/semi.yml`). 
 <!-- semi-design-system:end -->
 
@@ -6042,6 +6070,7 @@ at the right end.
 | `sort` | `SortDef` |  | Sort menu at the right end of the filter row. |
 | `selection` | `ListSelection` |  | Selection mode ("Chọn") and bulk actions replacing the right side at the same height (zero list shift). |
 | `label` | `string` |  | Accessible name of the chip group (default "Bộ lọc"). |
+| `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
 | `className` | `string` |  |  |
 
 ### FilterChip
@@ -9107,10 +9136,11 @@ export default function DrawerNonModal() {
 | `side` | `'left' \| 'right' \| 'bottom' \| 'top'` | `"right"` | right (default) / left: side sheet; bottom: phone-style sheet; top: a sheet from the top (announcements, search). |
 | `footer` | `React.ReactNode` |  | Actions pinned to the bottom (MODAL_FOOT). |
 | `autoFocusFirstField` | `boolean` | `true` | Focus the first text-like field when opening on devices with a physical keyboard (`(hover: hover) and (pointer: fine)`). Touch phones keep the keyboard closed. |
-| `className` | `string` |  | Width override for side drawers (e.g. "sm:max-w-lg"). |
+| `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
+| `className` | `string` |  |  |
 | `detents` | `readonly DrawerDetent[]` |  | Resting heights of a bottom sheet below `sm` (`side="bottom"` only): `medium` is half the screen, `large` nearly all of it. Adds a grabber (a button that toggles the two) and dragging by the head; dragging down past the lowest closes. One of them alone is a fixed height. From `sm` up, and without it, the sheet is as tall as its content. |
-| `detent` | `'medium' \| 'large'` |  | The current detent (controlled). Pair with `onDetentChange`. |
-| `defaultDetent` | `'medium' \| 'large'` | `the lowest of `detents`` | The detent it opens at (uncontrolled). |
+| `detent` | `'large' \| 'medium'` |  | The current detent (controlled). Pair with `onDetentChange`. |
+| `defaultDetent` | `'large' \| 'medium'` | `the lowest of `detents`` | The detent it opens at (uncontrolled). |
 | `onDetentChange` | `(detent: DrawerDetent) => void` |  | A drag or the grabber chose another detent. Not called when the on-screen keyboard raises the sheet. |
 | `nonModalAtMedium` | `boolean` | `false` | At `medium` the page behind stays usable: no backdrop, no focus trap, no `inert`, the page scrolls, Escape closes only from inside the sheet. At `large`, from `sm` up, and over another modal dialog, the sheet is modal. Meanwhile `--semi-sheet-inset` on the root element holds the covered height: AppShell makes room by it, another page pads its end. |
 | `closeButton` | `boolean` | `true` | The X in the head. `false` for a sheet that has its own "Xong" (Escape, the scrim and a drag down still close it). |
@@ -12590,6 +12620,7 @@ export default function TabsWhenToUseWhich() {
 | `label` * | `string` |  | Accessible name of the tab list ("Cấu hình"). |
 | `idPrefix` | `string` |  | Optional id prefix when the page renders its own `role="tabpanel"` below: tab `${idPrefix}-tab-${key}` controls panel `${idPrefix}-panel`. Omit when passing `children` or item `content` (ids are generated automatically). |
 | `children` | `React.ReactNode` |  | Active panel content; omit to use per-item `content` or render the panel yourself. |
+| `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
 | `className` | `string` |  |  |
 | `panelClassName` | `string` | `"pt-7"` |  |
 
@@ -13257,6 +13288,7 @@ export default function SegmentedControlOverflow() {
 | `onBeforeChange` | `TabBeforeChange<T>` |  | Guard run before switching; return or resolve `false` to keep the current option. |
 | `activation` | `'automatic' \| 'manual'` | `"automatic"` | `"automatic"` (default) switches as arrows move; `"manual"` moves focus with arrows and commits on Enter / Space. |
 | `label` * | `string` |  | Accessible name of the radio group ("Trạng thái"). |
+| `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
 | `className` | `string` |  |  |
 
 ## Accessibility
@@ -15776,6 +15808,7 @@ The order it shows is `sortRows(searchRows(rows, columns, search), columns, sort
 | `onRowClick` | `(row: T) => void` |  | Make rows clickable (open the record). Keep a link or button in the row for keyboard users. |
 | `stickyFirstColumn` | `boolean` | `false` | Keep the first column (and the checkbox column) in place while the table scrolls sideways, so every row stays named. The table then sits on `bg-card`. |
 | `stickyHeader` | `boolean` | `false` | Keep the header in view while the page scrolls (below a `StickyContextBar` when there is one). Off by default: it takes height from the rows. Turn it on only for a page with little above the table, or when the user asks for it. No effect while the table scrolls sideways. |
+| `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
 | `className` | `string` |  |  |
 
 ### CellStack

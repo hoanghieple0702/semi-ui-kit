@@ -154,6 +154,17 @@ if (darkVars.length > 0) {
   for (const [id, d] of Object.entries(prod.density))
     if (id !== "regular")
       out += `[data-density="${id}"] { /* ${d.note} */\n  --density-spacing: ${d.spacing};\n  --semi-spacing: ${d.spacing};\n${Object.entries(d.sizes ?? {}).map(([k, v]) => `  --${k}: ${toRem(k, v)};\n`).join("")}}\n\n`;
+  // Control size tiers (#383): a tier sets the variables the control / field / row tokens read, and the tokens
+  // themselves for the element it is on (so it works on <html> and on any wrapper, like density). The density's default
+  // tier goes on an element that sets no tier of its own (one rule per tier, same body).
+  const tierBody = (t) => {
+    const raises = ["spacing-control", "spacing-field", "spacing-row"];
+    return `  --control-tier: ${t.control};\n  --row-tier: ${t.row};\n  --semi-spacing-control: ${t.control};\n  --semi-spacing-field: ${t.control};\n  --semi-spacing-row: ${t.row};\n${raises.map((k) => `  --${k}: ${shapeValue(tokens, k)};\n`).join("")}`;
+  };
+  const tiers = prod.controlSize;
+  out += `/* Product: control size (data-control-size="${Object.keys(tiers).filter((k) => !k.startsWith("$")).join("|")}"); a density sets a default tier on an element with no tier of its own */\n`;
+  for (const [id, d] of Object.entries(prod.density)) out += `[data-density="${id}"]:not([data-control-size]) { /* default tier: ${d.controlSize} */\n${tierBody(tiers[d.controlSize])}}\n\n`;
+  for (const [id, t] of Object.entries(tiers)) if (!id.startsWith("$")) out += `[data-control-size="${id}"] { /* ${t.note} */\n${tierBody(t)}}\n\n`;
   // Semantic spacing (tokens.json "space"): inline, so p-card resolves --semi-spacing where it is used and follows a
   // data-density on any wrapper, like p-4 does
   const space = Object.entries(tokens.space ?? {}).filter(([k]) => !k.startsWith("$"));
@@ -166,6 +177,8 @@ if (darkVars.length > 0) {
   if (below.length) out += `/* Type: below sm (40rem) */\n@media (width < 40rem) {\n  :root,\n  [data-type-scale] {\n${below.map(([k, raw]) => `    --${k}: ${toRem(k, raw.below.sm)};`).join("\n")}\n  }\n}\n\n`;
   // after density, the type scale and the step-down below sm: on one element the text size wins by order
   out += textSizeCss(tokens);
+  // A small region reads chrome text for what it shows (scoped text size, after the text size so it wins on <html> too)
+  out += `/* A small control size region: content you press and read in it is text-control */\n[data-control-size="small"] {\n  --text-ui: var(--text-control);\n  --text-ui--line-height: var(--text-control--line-height);\n  --text-input: var(--text-control);\n  --text-input--line-height: var(--text-control--line-height);\n}\n\n`;
   out += iconUtilities(tokens);
   out += zKeys.map((k) => `@utility ${k} {\n  z-index: var(--${k});\n}\n`).join("") + "\n";
 }
