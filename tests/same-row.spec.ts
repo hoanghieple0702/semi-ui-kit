@@ -1,5 +1,5 @@
-// ds#380: from 640px the search and the filters slot of a StickyContextBar are one row, the search only as wide as it
-// needs; below 640px they stack. The stuck bar keeps the one row.
+// ds#380: from 1024px the search and the filters slot of a StickyContextBar are one row, the search only as wide as it
+// needs; below 1024px they stack. The stuck bar keeps the one row.
 import { expect, test, type Page } from "@playwright/test";
 
 async function geometry(page: Page, sel: string) {
@@ -19,7 +19,7 @@ const TARGETS = [
 ];
 
 for (const t of TARGETS) {
-  for (const width of [1440, 1024, 640]) {
+  for (const width of [1440, 1280, 1024]) {
     test(`${t.name}: one row at ${width}px, the search only as wide as it needs`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto(t.url);
@@ -34,8 +34,8 @@ for (const t of TARGETS) {
       }
     });
   }
-  test(`${t.name}: stacked at 639px`, async ({ page }) => {
-    await page.setViewportSize({ width: 639, height: 900 });
+  test(`${t.name}: stacked at 1023px`, async ({ page }) => {
+    await page.setViewportSize({ width: 1023, height: 900 });
     await page.goto(t.url);
     await page.locator("[data-sticky-bar] [data-field-frame]").waitFor();
     const g = await geometry(page, t.url);
@@ -79,13 +79,13 @@ test("a search whose slot is hidden at this width keeps the whole row", async ({
   expect(g.pill.w).toBeGreaterThan(g.bar * 0.8);
 });
 
-for (const width of [768, 390, 320]) {
-  test(`list page at ${width}px: ${width >= 640 ? "one row" : "stacked"}`, async ({ page }) => {
+for (const width of [820, 768, 390, 320]) {
+  test(`list page at ${width}px: ${width >= 1024 ? "one row" : "stacked"}`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/demo/sticky-list/");
     await page.locator("[data-sticky-bar] [data-field-frame]").waitFor();
     const g = await geometry(page, "");
-    if (width >= 640) expect(g.pill.w).toBeLessThanOrEqual(17 * 16);
+    if (width >= 1024) expect(g.pill.w).toBeLessThanOrEqual(17 * 16);
     else expect(g.pill.w).toBeGreaterThan(g.bar * 0.8);
   });
 }

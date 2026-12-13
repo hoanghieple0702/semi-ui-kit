@@ -105,10 +105,10 @@ export function BarActions({
   );
 }
 
-// from sm: one row; the first child (the search) is 16rem and narrows to 12rem, the rest share what is left
+// from lg: one row; the first child (the search) is 16rem and narrows to 12rem, the rest share what is left
 // (a Fragment child is fine: it is the DOM children that count; touch screens wrap the chips, so the search sits on the first row)
 const SAME_ROW =
-  "sm:has-[>:nth-child(2)]:not-data-solo:flex-row sm:has-[>:nth-child(2)]:not-data-solo:items-center sm:has-[>:nth-child(2)]:not-data-solo:semi-touch:items-start sm:has-[>:nth-child(2)]:not-data-solo:gap-3 sm:has-[>:nth-child(2)]:not-data-solo:[&>:first-child]:flex-[0_1_16rem] sm:has-[>:nth-child(2)]:not-data-solo:[&>:first-child]:min-w-48 sm:has-[>:nth-child(2)]:not-data-solo:[&>:not(:first-child)]:flex-1 sm:has-[>:nth-child(2)]:not-data-solo:[&>:not(:first-child)]:min-w-0";
+  "lg:has-[>:nth-child(2)]:not-data-solo:flex-row lg:has-[>:nth-child(2)]:not-data-solo:items-center lg:has-[>:nth-child(2)]:not-data-solo:semi-touch:items-start lg:has-[>:nth-child(2)]:not-data-solo:gap-3 lg:has-[>:nth-child(2)]:not-data-solo:[&>:first-child]:flex-[0_1_16rem] lg:has-[>:nth-child(2)]:not-data-solo:[&>:first-child]:min-w-48 lg:has-[>:nth-child(2)]:not-data-solo:[&>:not(:first-child)]:flex-1 lg:has-[>:nth-child(2)]:not-data-solo:[&>:not(:first-child)]:min-w-0";
 
 /**
  * The search and filter bar of a list page, pinned to the top of the scrolling content while the rows scroll under it.
@@ -122,7 +122,7 @@ const SAME_ROW =
  * - Pins when the search text field gets focus (250ms ease-out, instant under reduced motion, cancelled by wheel/touch;
  *   works on short lists too; chips/sort/view buttons do not pin).
  * - Stays stuck across new results (filter, sort, search): the results start right under the bar.
- * - Wide screens (640px and up): the search and the filter slot are one row (#380); the stuck bar keeps that one row.
+ * - Wide screens (1024px and up): the search and the filter slot are one row (#380); the stuck bar keeps that one row.
  * - Exposes `data-stuck` and `data-searching` on the bar and `--sticky-pin` / `--sticky-view` on the scroller, clearing
  *   them on unmount. The pin and `data-stuck` are measured from the scroller's padding edge (where sticky children stick).
  */
@@ -134,8 +134,8 @@ export function StickyContextBar({
 }: {
   /**
    * The search (SearchPill), then the filters slot: FilterChipRow, or for a page with one filter of few options its
-   * choices inline (SegmentedControl, a chip row, #385), or a select. From 640px the two share one row: the search keeps
-   * only the width it needs (16rem, it narrows to 12rem before the filters scroll), the filters take the rest. Below 640px
+   * choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row: the search keeps
+   * only the width it needs (16rem, it narrows to 12rem before the filters scroll), the filters take the rest. Below 1024px
    * they stack (the pill has `config`, the filters slot is `max-sm:hidden`). The list sits 16px under the bar.
    */
   children: React.ReactNode;
