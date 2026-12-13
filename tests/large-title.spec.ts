@@ -706,6 +706,7 @@ test("320px: nothing runs past the window, the copy has room", async ({ page: p 
 
 for (const theme of ["light", "dark"])
   test(`axe, ${theme}`, async ({ page: p }) => {
+    test.slow(); // 6 page loads and 12 axe runs: 7s alone, past 30s beside a full suite (#398)
     for (const viewport of [SIZES.phone, SIZES.tablet])
       for (const mode of ["shell-long", "shell-record-banner", "doc-left"]) {
         await p.setViewportSize(viewport);
