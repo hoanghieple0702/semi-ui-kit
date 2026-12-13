@@ -21,7 +21,7 @@ chiều cao control, khoảng cách của density, màu hover sinh cho nút bran
 3. Mỗi thay đổi **áp dụng ngay trên mọi trang của docs** (lưu trong trình duyệt). Huy hiệu "Design Lab · N thay đổi" ở
    góc dưới có nút tạm tắt để so với bản gốc. Brand đang xem trước (Brand preview) cũng dùng tham số màu của bản nháp.
 4. Ở tab **Thay đổi**, bấm **Copy lệnh cho agent** và dán vào agent trong repo này. Lệnh gồm patch JSON và các bước:
-   `npm run lab:apply -- lab-patch.json`, cập nhật docs / CHANGELOG / DECISIONS, rồi `npm run check` và các kiểm tra
+   `npm run lab:apply -- lab-patch.json`, cập nhật docs / `changelog.d/` / DECISIONS, rồi `npm run check` và các kiểm tra
    trình duyệt. **Copy link chia sẻ** cho người khác mở đúng bản nháp (`#lab=…`, đọc được ở mọi trang).
 
 ## Patch và `lab:apply`
