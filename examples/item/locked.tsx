@@ -13,7 +13,6 @@ export default function ItemLocked() {
           title="Bài 1"
           description="Làm quen với màu sắc và tương phản"
           meta={<Badge size="sm">Đã học</Badge>}
-          aria-label="Bài 1, đã học: Làm quen với màu sắc và tương phản"
           onClick={() => setOpened("Bài 1")}
         />
         <Item icon="block" title="Bài 2" description="Bố cục trang" aria-disabled disabledReason="Làm xong bài tập của Bài 1 để mở." onClick={() => setOpened("Bài 2")} />
@@ -22,7 +21,6 @@ export default function ItemLocked() {
           title="Bài 3"
           description="Chữ"
           meta={<Badge size="sm">Gói Pro</Badge>}
-          aria-label="Bài 3: Chữ"
           aria-disabled
           disabledReason="Có trong gói Pro."
           href="#lesson-3"

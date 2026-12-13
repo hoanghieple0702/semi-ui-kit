@@ -19,8 +19,9 @@ function Heading({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * The page of one component doc: what it is, when to use it (and what instead), the import, live examples with
- * their exact code, the API from the TypeScript types, accessibility. "Copy page" copies the agent markdown.
+ * The page of one component doc, visuals first: the title and one line, live examples with their exact code, then the
+ * full description, when to use it (and what instead), the import, the API from the TypeScript types, accessibility.
+ * "Copy page" copies the agent markdown (its own order: docs/COMPONENT_DOCS.md).
  */
 export function ComponentPage({
   id,
@@ -44,29 +45,54 @@ export function ComponentPage({
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
+  // Live previews first: an example that can only be shown as code (no `framesBase`, as in brand books) goes last.
+  const codeOnly = (ex: (typeof doc.examples)[number]) => Number(!framesBase && ex.preview === "none");
+  const examples = [...doc.examples].sort((a, b) => codeOnly(a) - codeOnly(b));
   return (
     <article className="@container space-y-8" data-doc={doc.id}>
-      <header className="space-y-3">
-        <PageTitle title={doc.title} />
+      {/* Visuals first (#422): only the title and one line stand above the first example. */}
+      <header className="space-y-1">
+        <PageTitle
+          title={doc.title}
+          className="mb-0!"
+          actions={
+            <Button size="sm" icon={copied ? "check" : "copy"} onClick={copyPage}>
+              {copied ? "Đã copy" : "Copy page"}
+            </Button>
+          }
+        />
+        <p className="text-ui text-muted truncate">{doc.description}</p>
+      </header>
+
+      {/* No "Ví dụ" heading: each example is an h2, and a heading of its own would push the first preview down. */}
+      <section className="space-y-6">
+        {examples.map((ex, i) => (
+          <ExampleBlock
+            key={ex.file}
+            id={doc.id}
+            example={ex}
+            previewFirst={i === 0}
+            frameHref={framesBase && ex.preview === "none" ? `${framesBase}/${doc.id}/${ex.file}/` : undefined}
+          />
+        ))}
+      </section>
+
+      <section className="space-y-3">
+        <Heading>Mô tả</Heading>
         <p className="text-lead text-body max-w-3xl">{doc.description}</p>
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" icon={copied ? "check" : "copy"} onClick={copyPage}>
-            {copied ? "Đã copy" : "Copy page"}
-          </Button>
+          {doc.components.map((c) => (
+            <Badge key={c} tone="gray" size="sm">
+              {c}
+            </Badge>
+          ))}
           {markdownHref && (
-            <a href={markdownHref} className="inline-flex items-center gap-1 text-ui font-medium text-strong hover:text-strong">
+            <a href={markdownHref} className="ml-auto inline-flex items-center gap-1 text-ui font-medium text-strong">
               {doc.id}.md
             </a>
           )}
-          <span className="ml-auto flex flex-wrap gap-1.5">
-            {doc.components.map((c) => (
-              <Badge key={c} tone="gray" size="sm">
-                {c}
-              </Badge>
-            ))}
-          </span>
         </div>
-      </header>
+      </section>
 
       {(doc.when.length > 0 || doc.instead.length > 0) && (
         <section className="grid gap-3 @3xl:grid-cols-2">
@@ -103,13 +129,6 @@ export function ComponentPage({
           <CodeBlock code={doc.imports} language="tsx" />
         </section>
       )}
-
-      <section className="space-y-6">
-        <Heading>Ví dụ</Heading>
-        {doc.examples.map((ex) => (
-          <ExampleBlock key={ex.file} id={doc.id} example={ex} frameHref={framesBase && ex.preview === "none" ? `${framesBase}/${doc.id}/${ex.file}/` : undefined} />
-        ))}
-      </section>
 
       <section className="space-y-4">
         <Heading>API</Heading>

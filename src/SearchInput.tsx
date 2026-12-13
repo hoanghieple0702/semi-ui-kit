@@ -147,7 +147,7 @@ export function SearchInput({
         onClick={handleClearOrClose}
         aria-label={value || active ? t.clearSearch : t.closeSearch}
         title={value || active ? t.clearSearch : t.closeSearch}
-        className="w-5 h-5 semi-touch:size-(--semi-touch-target) semi-touch:right-0 rounded-chip flex items-center justify-center text-muted hover:text-strong absolute right-1.5 top-1/2 -translate-y-1/2 transition-hover outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-40 disabled:pointer-events-none"
+        className="w-6 h-6 semi-touch:size-(--semi-touch-target) semi-touch:right-0 rounded-chip flex items-center justify-center text-muted hover:text-strong absolute right-1 top-1/2 -translate-y-1/2 transition-hover outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-40 disabled:pointer-events-none"
       >
         <Icon name="close" size="sm" className="icon-unset-3" />
       </button>

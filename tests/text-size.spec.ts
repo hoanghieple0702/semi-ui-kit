@@ -158,8 +158,13 @@ function tier383(name: string, v: string, k: string): string {
   if (/^(BTN_LG$|buttonClass lg)/.test(name)) return v.replace(/ h (36|39\.6)(?=$| )/, " h 40");
   return v.replace(/ h (25\.2|34)(?=$| )/, " h 28");
 }
+/** 1.13 (#406): the 24px button sizes and the table head are plain px, no density fraction (compact drew 21.6 / 32.4, airy 27.6 / 41.4). */
+function fixed406(name: string, v: string) {
+  if (/^(BTN_(XS|PILL)$|buttonClass (xs|pill))/.test(name)) return v.replace(/ h (21\.6|27\.6)(?=$| )/, " h 24");
+  return name === "TABLE_HEAD_CELL" ? v.replace(/ h (32\.4|41\.4)(?=$| )/, " h 36") : v;
+}
 function control112(name: string, rows: Record<string, string>, k: string): string {
-  return tier383(name, control34(name, field34(name, control112Was(name, rows, k)), k), k);
+  return fixed406(name, tier383(name, control34(name, field34(name, control112Was(name, rows, k)), k), k));
 }
 function control112Was(name: string, rows: Record<string, string>, k: string): string {
   const [, v, rest] = /^(1180 touch|\d+ mouse|\d+) (.*)$/.exec(k)!;
@@ -540,7 +545,7 @@ test("text size · the opt-out on <html>: every class constant (buttons, fields,
   }
   for (const [name, sizes] of Object.entries(then))
     expect.soft(now[name], name).toEqual(
-      Object.fromEntries(Object.entries(sizes as Record<string, string>).map(([k, v]) => [k, tier383(name, /^(FIELD_INPUT|MODAL_CLOSE|VIEWPORT_TOOLBAR)$/.test(name) ? control34(name, field34(name, v), k) : v, k)])),
+      Object.fromEntries(Object.entries(sizes as Record<string, string>).map(([k, v]) => [k, fixed406(name, tier383(name, /^(FIELD_INPUT|MODAL_CLOSE|VIEWPORT_TOOLBAR)$/.test(name) ? control34(name, field34(name, v), k) : v, k))])),
     );
 });
 

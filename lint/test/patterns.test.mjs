@@ -283,3 +283,15 @@ test("control-size-mixed is not said when the product default is small (compact 
   assert.equal(found({ density: "compact", controlSize: "regular" }), true);
   rmSync(dir, { recursive: true, force: true });
 });
+
+test("filter-under-search: a search and a chip row outside StickyContextBar warn; inside it or alone they do not (#401)", () => {
+  const found = (code) => patternHits(code).filter(([r]) => r === "filter-under-search").map(([, line]) => line);
+  assert.deepEqual(found(`<SearchPill value={q} />\n<FilterChipRow filters={f} />`), [2]);
+  for (const code of [
+    `<StickyContextBar>\n  <SearchPill value={q} />\n  <FilterChipRow filters={f} />\n</StickyContextBar>`,
+    `<SearchPill value={q} />`,
+    `<FilterChipRow filters={f} />`,
+  ])
+    assert.deepEqual(found(code), [], code);
+  assert.ok(WARN.some(([w]) => w === "filter-under-search"));
+});
