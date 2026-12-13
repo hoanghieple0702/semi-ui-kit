@@ -4,8 +4,8 @@ The EmptyState variant “guided” (L13): the first use of a page that needs a 
 
 ## When to use
 
-- First use of a page whose value needs setup in a few steps (suppliers before quotes, a catalogue before orders).
-- A first use with ready starting points (import from Excel, find in DataHub, templates by category).
+- First use of a page whose value needs setup in a few steps (a source before a report, a catalogue before orders).
+- A first use with ready starting points (import from Excel, search a shared catalogue, templates by category).
 
 ## Use something else when
 

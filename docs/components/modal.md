@@ -11,7 +11,7 @@ The shared dialog: full screen on phones, a centred panel from sm up, with title
 
 | Need | Use |
 |---|---|
-| Yes / no before a destructive action that then runs on its own | confirmDialog() |
+| Yes / no before a dangerous action (data, sensitive, money) that then runs on its own; a normal one is only toast.undo | confirmDialog() |
 | Filters or details beside the page | Drawer |
 | A short message after an action | toast() |
 

@@ -11,7 +11,7 @@
   ],
   "instead": [
     {
-      "need": "Yes / no before a destructive action that then runs on its own",
+      "need": "Yes / no before a dangerous action (data, sensitive, money) that then runs on its own; a normal one is only toast.undo",
       "use": "confirmDialog()"
     },
     {

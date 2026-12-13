@@ -1,13 +1,13 @@
 {
   "title": "Split button",
   "group": "Actions",
-  "description": "The main action and a ▾ that opens a Menu of the other ways to do the same job (Thêm khách hàng | ▾ Nhập từ file, Tìm trong Data Hub). One filled button in total; below sm one button opens the whole list, the main action first.",
+  "description": "The main action and a ▾ that opens a Menu of the other ways to do the same job (Thêm khách hàng | ▾ Nhập từ file). One filled button in total; below sm one button opens the whole list, the main action first.",
   "components": [
     "SplitButton"
   ],
   "when": [
     "Two or more ways to start one job (type it in, import a file, copy from another system): G1.",
-    "A detail header or side panel action with variants (Gửi hỏi giá | ▾ Gửi từ mẫu, Gọi điện)."
+    "A detail header or side panel action with variants (Gửi | ▾ Gửi từ mẫu, Gọi điện)."
   ],
   "instead": [
     {

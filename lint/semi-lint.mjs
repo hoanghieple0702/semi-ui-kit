@@ -45,7 +45,7 @@ export const HARD = [
   [
     "tw-text-size",
     /\btext-(xs|sm|base|lg|xl)\b/,
-    "use the type scale (docs/TOKENS.md): text-tag 10 · text-control 12 (1.5.0+; older: text-chrome; chrome you press: a nav item, a toolbar button, a tab, a segment, a chip; never a form label) · text-chrome 12 (meta that is not pressed: a time, a count, a hint) · text-ui 14 (content; compact 13) · text-lead 15 · max-sm:text-input 16 (a field you type in, below sm) · text-figure 18 · text-section 20 · text-tab-xl 28 · text-title-xl 44 · text-hero 36",
+    "use the type scale (docs/TOKENS.md): text-tag · text-control (1.5.0+; older: text-chrome; chrome you press: a nav item, a toolbar button, a tab, a segment, a chip; never a form label) · text-chrome (meta that is not pressed: a time, a count, a hint) · text-ui (content) · text-lead · max-sm:text-input (a field you type in, below sm) · text-figure · text-section · text-page-title · text-tab-xl · text-title-xl · text-hero",
   ],
   ["grey-surface", /bg-gray-(800|900)|border-gray-700/, "use the surface tokens (bg-panel, border-line…)"],
   [
@@ -168,7 +168,7 @@ export const RATCHET = [
   ["hex-colour-class", null, "No arbitrary colour values (bg-[#fff], text-[rgb(…)], border-[hsl(…)]): use colour tokens."],
   ["literal-colour-value", null, "No literal CSS colours in code (\"#fff\", \"rgb(…)\" in style props or configs): use var(--color-…) tokens."],
   ["radius-token", null, "Radii are shape tokens: rounded-chip (marks, checkboxes, inline code) · rounded-control (buttons, inputs, tiles, rows) · rounded-card · rounded-panel (hero, modal, drawer, sidebar), plus rounded-full / rounded-none. Not rounded / rounded-lg / rounded-xl / rounded-[Npx]: those do not follow the Semi radii."],
-  ["arbitrary-text-size", null, "Use the type scale instead of text-[Npx]: text-tag 10 · control 12 (chrome you press; 1.5.0+, older: chrome) · chrome 12 (meta) · ui 14 (content) · lead 15 · input 16 (fields below sm) · figure 18 · section 20 · tab-xl 28 · hero 36 · title-xl 44 (docs/TOKENS.md)."],
+  ["arbitrary-text-size", null, "Use the type scale instead of text-[Npx]: tag · control (chrome you press; 1.5.0+, older: chrome) · chrome (meta) · ui (content) · lead · input (fields below sm) · figure · section · page-title · tab-xl · hero · title-xl (docs/TOKENS.md)."],
   [
     "card-padding",
     /(?:<Card\b[^>]*?\bclassName=[^>]*?|\$\{CARD(?:_HOVER)?\}[^`]*?|\bcn\(\s*CARD(?:_HOVER)?\b[^)]*?|\brounded-card\b[^"'`\n]*?)(?<![\w-])p-(?:0\.5|1|1\.5|2|2\.5)(?![\w.])|(?<![\w-])p-(?:0\.5|1|1\.5|2|2\.5)(?![\w.])(?=[^"'`\n]*\brounded-card\b)/g,
@@ -215,7 +215,7 @@ export const RATCHET = [
   [
     "custom-overlay",
     /\bfixed\s+inset-0\b(?=[^"'`\n]*\bbg-(?:black|overlay)\b)|\bbg-(?:black|overlay)\b(?=[^"'`\n]*\bfixed\s+inset-0\b)/g,
-    "A full-screen layer with a backdrop is Modal, Drawer, confirmDialog or Sheet from @semi/ui: they trap focus, close on Escape and lock scroll.",
+    "A full-screen layer with a backdrop is Modal, Drawer, confirmDialog or OptionSheet from @semi/ui: they trap focus, close on Escape and lock scroll.",
   ],
   ["custom-spinner", /\banimate-spin\b/g, "Work in progress is <Spinner> (or Button loading, Skeleton, Progress), not a hand-made spinning border."],
   ["arbitrary-value", null, "No arbitrary spacing, z-index, tracking or opacity (p-[13px], gap-[7px], z-[9999], bg-panel/[0.05], bg-[var(--semi-…)]): use the spacing roles (p-card, gap-stack…), the z-* layers, the token classes. Widths, heights and grid templates may be arbitrary; so may `pt-[0.12em] -mt-[0.12em]`, only as that pair in one class string, not in `@apply` (text marks, docs/TOKENS.md)."],
@@ -350,14 +350,14 @@ export const WARN = [
   ["filter-chip-wrap", "Filter chips are one line (L4, C-026): FilterChipRow + useFilterParams from @semi/ui (it scrolls sideways and keeps the state in the URL), not hand-made chip buttons in a flex-wrap that grows to several rows."],
   ["hand-press", "One press for buttons and controls (#218, DESIGN_SYSTEM.md §4g): PRESS from @semi/ui/styles (motion-safe:active:scale-[0.98], none under reduced motion), already on every Semi control. Rows, cards, list items and tiles never shrink: they keep their hover fill while pressed (PRESSABLE). Not a hand-written active:scale-*."],
   // Apple consistency (#357): warnings first, errors in 1.0 (C-021); detection lands in the lint PR of the group.
-  ["height-token", "A control's height is a token: h-control (34 pointer) or h-field (a field, 34), 44 on touch through --semi-touch-target; sm 28, pill 24 and lg 40 stay the size classes. Not a raw h-8 / h-9 / h-10 / h-12 on a button, field or row you press (icon tiles and avatars are not controls)."],
+  ["height-token", "A control's height is a token: h-control or h-field (a field), which follow the region's size tier (28 / 34 / 40), 44 on touch through --semi-touch-target; sm 28, pill 24 and lg 40 stay the size classes. Not a raw h-8 / h-9 / h-10 / h-12 on a button, field or row you press (icon tiles and avatars are not controls)."],
   // Control size tiers (#383): warning first, error in 1.0 (C-021).
   ["control-size-mixed", "A bar has one control size (data-control-size=\"small|regular|large\" on the region, or controlSize on DataTable / FilterChipRow / Drawer / SegmentedControl / PillTabs): a size=\"sm\" Button beside a regular field, select, segmented control or tabs gives two heights in one bar. A product whose default is small (\"density\": \"compact\" or \"controlSize\": \"small\" in semi-lint.json) has nothing mixed."],
   ["focus-style", "One focus look: focus-visible:outline-2 outline-offset-2 outline-focus outline-solid (FOCUS_RING; inset on a scroll container or a row clipped by overflow). Not a focus-visible:ring-*, ring-offset-* or a focus colour of your own."],
   ["motion-raw", "Motion comes from the tokens: transition-hover / --motion-hover / --motion-slide. Not transition-all, and not a raw duration-* or ease-* on a control or surface."],
   ["raw-pill-button", "A round icon button is <Button iconOnly shape=\"round\" icon aria-label> from @semi/ui (it keeps the focus ring, the title and the hit area), not a hand-made rounded-full button with a tint / field fill."],
   ["detail-overlay-url", "A DetailOverlay is driven by the URL (L9): const { openId, open, close } = useDetailParam(); open={openId !== null} onClose={close}, so the record has a link, Back closes it and the list keeps its scroll."],
-  ["overline-place", "text-overline is allowed only as a group or section label (nav / sub-nav groups, palette groups, form and detail panel sections like 'MODEL', 'PROMPT'); never as a single field's label, button, link, title, badge, table cell or sentence."],
+  ["overline-place", "text-overline is allowed only as a group or section label (nav / sub-nav groups, palette groups, form and detail panel sections, typed in sentence case); never as a single field's label, button, link, title, badge, table cell or sentence."],
   // 1.0 design rules (#145, T3): warnings first; opt in a specific owner-approved case with `// semi-lint-allow <rule>: <reason>` or `skip` with a reason in semi-lint.json.
   [
     "one-brand-button",
@@ -369,7 +369,7 @@ export const WARN = [
   ],
   [
     "brand-colour-use",
-    "Brand colour (bg-primary / bg-secondary, text-primary, border-primary…) is allowed only in main buttons (primary / secondary), the nav mainAction, the active big-tab underline (decoration-primary), attention CountBadge and NewTag. Use neutral tokens (text-strong, bg-item-selected, border-outline-line, ring-focus), or opt in with `// semi-lint-allow brand-colour-use: <reason>`.",
+    "Brand colour (bg-primary / bg-secondary, text-primary, border-primary…) is allowed only in main buttons (primary / secondary), the nav mainAction, the active big-tab underline (decoration-primary), attention CountBadge and NewTag. Use neutral tokens (text-strong, bg-item-selected, border-outline-line; focus is FOCUS_RING), or opt in with `// semi-lint-allow brand-colour-use: <reason>`.",
   ],
   [
     "removed-token",

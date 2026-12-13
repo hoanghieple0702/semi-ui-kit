@@ -27,8 +27,8 @@ example, keep its imports from `@semi/ui`. Generated from `examples/` and the ty
 | [Date picker](date-picker.md) | `DatePicker` | Schedule a job, filter by day, set a due date. |
 | [Field, Input, Textarea](field.md) | `Field`, `Input`, `Textarea` | Every form control: wrap it in Field instead of writing a <label>. |
 | [FileDrop](file-drop.md) | `FileDrop`, `DropZone` | Choosing or dropping one or more files: CSV import, product photos, invoices, firmware, model files (FileDrop). |
-| [Filter chip row](filter-chip-row.md) | `FilterChipRow`, `FilterChip`, `FilterOptions` | The filters of a list, grid or table page on desktop and iPad (md+), under its SearchPill in a StickyContextBar. |
-| [Filter panel](filter-panel.md) | `PhoneFilterBar`, `FilterPanel`, `FilterSheet` | Below md on every page that has a FilterChipRow on desktop (same filters, same state). |
+| [Filter chip row](filter-chip-row.md) | `FilterChipRow`, `FilterChip`, `FilterOptions` | The filters of a list, grid or table page on desktop and iPad (md+), and on a phone too with `inline`, with its SearchPill in a StickyContextBar. |
+| [Filter panel](filter-panel.md) | `PhoneFilterBar`, `FilterPanel`, `FilterSheet` | A phone list page whose SearchPill `config` button opens FilterSheet (same filters and state as the desktop FilterChipRow; not needed for one `inline` filter). |
 | [Form actions, unsaved guard, validation](form-actions.md) | `FormActions`, `useUnsavedGuard`, `useFormValidation`, `FormErrorSummary` | Every form: the action row is FormActions, never a hand-ordered pair of buttons. |
 | [Hint textarea](hint-textarea.md) | `HintTextarea` | A message or note where people mention a record (@ a supplier, a colleague) or insert a template or command (/). |
 | [Input group](input-group.md) | `InputGroup` | Money and units, URLs and domains, a copy or reveal button inside the field. |
@@ -77,9 +77,9 @@ example, keep its imports from `@semi/ui`. Generated from `examples/` and the ty
 | [Navigation menu](navigation-menu.md) | `NavigationMenu` | Marketing sites, storefronts, docs headers. |
 | [Page actions](page-actions.md) | `PageActions`, `PageActionsProvider`, `PageActionsSlot` | A layout owns the header row but the page decides the actions (TextTabs + “+”). |
 | [Page layouts](page.md) | `Page`, `PageEnter`, `SubNav`, `PageSection`, `PageGrid` | Every page inside AppShell: lists and workspaces (work), settings / explore / articles (reading), areas with sub-pages or mailbox folders (two-column). |
-| [Page title](page-title.md) | `PageTitle`, `LargeTitleScope` | The first line of every page (PageTitle). |
+| [Page title](page-title.md) | `PageTitle`, `LargeTitleScope` | The first line of a page (PageTitle), unless TextTabs is its heading. |
 | [Pagination](pagination.md) | `Pagination` | Server-paged tables and reports. |
-| [Pill tabs](pill-tabs.md) | `PillTabs` | 5+ sections of one page, or sections with icons (Cấu hình: Hộp thư, Nhóm thư, Nguồn khách, Mặt hàng, Mẫu thư, Data Hub, Doanh nghiệp, Người dùng). |
+| [Pill tabs](pill-tabs.md) | `PillTabs` | 5+ sections of one page, or sections with icons. |
 | [Resizable panels](resizable.md) | `ResizablePanels` | Tools where people tune the space between two or three areas. |
 | [Route header banner](route-header-banner.md) | `RouteHeaderBanner` | A short app-wide announcement people should notice for a while: a new feature, a planned maintenance window, a changed price list. |
 | [Scroll area](scroll-area.md) | `ScrollArea` | A list or log inside a card that must keep its height. |
@@ -89,7 +89,7 @@ example, keep its imports from `@semi/ui`. Generated from `examples/` and the ty
 | [Side panel](side-panel.md) | `SidePanel`, `SidePanelToggle` | Settings or layers beside a 3D view, map or editor. |
 | [StepIndicator](step-indicator.md) | `StepIndicator` | A flow of 3–8 ordered steps the user walks through: checkout, onboarding, device pairing, print job setup, data import. |
 | [Sticky context bar](sticky-context-bar.md) | `StickyContextBar`, `BarActions` | A list, grid or table page with a search and filters people change while they scroll (customers, suppliers, products). |
-| [Subpage toolbar](subpage-toolbar.md) | `SubpageToolbar`, `RefreshButton` | Every list or grid page. |
+| [Subpage toolbar](subpage-toolbar.md) | `SubpageToolbar`, `RefreshButton` | A list or grid page with a few filters and no wide search (otherwise StickyContextBar + SearchPill). |
 | [Tabs](tabs.md) | `Tabs` | Sections of one object inside a card or dialog: Tổng quan / Hoạt động / Cài đặt. |
 | [Text tabs](text-tabs.md) | `TextTabs` | 2–4 top-level views of a discovery or reading page, rendered as the page heading (Khám phá / Mẫu sẵn / Cảm hứng). |
 | [Workspace layout](workspace-layout.md) | `WorkspaceLayout`, `WorkspaceHeader`, `WorkspaceSection` | A tool where the user sets inputs and sees what they produce: a quote request and its comparison, a generator, an import with a preview, a print job. |
@@ -124,10 +124,10 @@ example, keep its imports from `@semi/ui`. Generated from `examples/` and the ty
 
 | Doc | Components | When to use |
 |---|---|---|
-| [Alert](alert.md) | `Alert` | State the user must see while working (firmware update, low material, failed print). |
+| [Alert](alert.md) | `Alert` | State the user must see while working (an outage, a limit reached, a failed job). |
 | [Empty state](empty-state.md) | `EmptyState` | First use: no items yet, a feature not set up (variant first-use). |
 | [Error, not found, no access](states.md) | `ErrorState`, `NotFound`, `Forbidden` | A route or a fetch failed: ErrorState with onRetry (route error.tsx passes Next.js's reset). |
-| [Guided empty state](guided-empty-state.md) | `GuidedEmptyState` | First use of a page whose value needs setup in a few steps (suppliers before quotes, a catalogue before orders). |
+| [Guided empty state](guided-empty-state.md) | `GuidedEmptyState` | First use of a page whose value needs setup in a few steps (a source before a report, a catalogue before orders). |
 | [Progress](progress.md) | `Progress` | Print progress, upload, storage used. |
 | [Skeleton](skeleton.md) | `Skeleton`, `SkeletonCard`, `SkeletonGrid`, `SkeletonRows`, `SkeletonList`, `SkeletonTable`, `SkeletonDetail`, `PageSkeleton`, `Loading`, `BootLoader` | Any content that is loading: show its shape. |
 | [Task host](task-host.md) | `TaskHost` | The user started a job and cannot do anything useful until it finishes: an upload before printing, an import, a firmware update, a payment step, an AI job that the next screen needs. |
@@ -162,5 +162,5 @@ example, keep its imports from `@semi/ui`. Generated from `examples/` and the ty
 | Doc | Components | When to use |
 |---|---|---|
 | [Locale](locale.md) | `SemiLocaleProvider` | An app in English, or one that renames a built-in label. |
-| [Theme](theme.md) | `ThemeProvider`, `ThemeScript`, `ThemeSwitcher`, `ThemeToggle` | Once in every app's root layout; the segmented switcher in settings, variant="menu" in a header or toolbar, useThemeUtility() in AppShell's utilities (and its rail). |
+| [Theme](theme.md) | `ThemeProvider`, `ThemeScript`, `ThemeSwitcher`, `ThemeToggle` | Once in every app's root layout; the segmented switcher in settings, variant="menu" in a header or toolbar, useThemeUtility() in AppShell's `tools` only when there is no account menu. |
 
