@@ -107,7 +107,8 @@ jobs:
           CHECK: \${{ needs.build.outputs.check }}
         run: |
           branch="semi-update/$TAG"
-          states=$(gh pr list --head "$branch" --state all --json state --jq '.[].state')
+          # Pull requests from forks are ignored: a fork branch named like this one must not stand in for the update.
+          states=$(gh pr list --head "$branch" --state all --json state,isCrossRepository --jq '.[] | select(.isCrossRepository | not) | .state')
           if grep -qx OPEN <<< "$states"; then echo "A pull request from $branch is already open."; exit 0; fi
           if grep -qx CLOSED <<< "$states"; then
             echo "::notice::The pull request from $branch was closed without merging: not opened again. Reopen it to take this release."
