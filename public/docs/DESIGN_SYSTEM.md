@@ -1173,8 +1173,21 @@ are the app's); the parts draw it and report `onSend` / `onStop` / `onRetry` / `
 **Semantic Icon Guide** in `docs/ICONS.md`: every icon has an explicit purpose, do's & don'ts, and canonical action mapping
 (e.g. `trash` for delete, `close` for dialog dismiss, `refresh` for sync, `sliders` for process parameters, `user` for profile, `filter` for search filters).
 
-Round caps and joins. **Outline by default**, beside text, in lists and toolbars. **Filled** (`<Icon filled>`) for emphasis: status marks (also a grey status), the selected item, tab bars, swipe actions; a glyph without a filled twin stays
-outline. **The stroke follows the text beside it**: the role's own under a text size (TOKENS.md), 2 without one, thicker
+Round caps and joins. **Outline by default**, beside text, in lists and toolbars. **Filled** (`<Icon filled>`) for
+emphasis, and only where the glyph says a state (Apple's SF Symbols `.fill` practice). A name has a twin
+(`src/iconFilled.ts`, shown on `/icons/`) when it is one of:
+
+| Group | When to fill | Examples |
+|---|---|---|
+| Status | the mark of a state, also a grey one | `check`, `alert`, `clock`, `block`, `packageCheck` |
+| Selection and toggle | on, chosen, active (off stays outline) | `heart`, `star`, `thumbsUp`, `thumbsDown`, `pin`, `bell`, `lock`, `filter`, `mic` |
+| Navigation destination | the selected tab or rail item | `home`, `grid`, `user`, `inbox`, `cart`, `settings` |
+| Swipe action | the glyph on the coloured surface | `trash`, `pin`, `mail` |
+| Media transport | playback controls | `play`, `pause`, `stop`, `skipForward` |
+
+Plain verbs and shapes (`plus`, `close`, `search`, `refresh`, chevrons, arrows, `more`, the editor set, brand marks) have
+none and stay outline; `filled` on them (or on an unknown name) draws the outline. A new twin is one original even-odd
+path in the 24 box, as large as the outline with its stroke, legible at 16px. **The stroke follows the text beside it**: the role's own under a text size (TOKENS.md), 2 without one, thicker
 beside semibold and bold text. Never write `strokeWidth` (`thick-stroke`). One size, one stroke and optical alignment in
 one list. Size by role (1.5.0+): `<Icon size="xs|sm|md|md-control|lg|xl">`
 (a tag or check · chevron, close, in-field, meta · beside `text-ui` · beside `text-control` · icon-only bar button, tab bar ·
