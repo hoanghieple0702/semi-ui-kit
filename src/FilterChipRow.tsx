@@ -608,7 +608,7 @@ export function FilterChipRow({
                   onClick={() => selection.primaryAction!.onClick(selection.selected)}
                   className={inlineDef && "max-sm:shrink max-sm:min-w-0"}
                 >
-                  {inlineDef ? <span className="max-sm:truncate">{selection.primaryAction.label}</span> : selection.primaryAction.label}
+                  {inlineDef ? <span className="max-sm:truncate semi-marks">{selection.primaryAction.label}</span> : selection.primaryAction.label}
                 </Button>
               )}
               <Button

@@ -82,7 +82,7 @@ export function BarActions({
         <Tooltip content={one.label}>
           {one.showLabel ? (
             <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} icon={one.icon} className="!h-11 px-4 max-w-96" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect}>
-              <span className="min-w-0 truncate">{one.label}</span>
+              <span className="min-w-0 truncate semi-marks">{one.label}</span>
             </Button>
           ) : (
             <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} iconOnly icon={one.icon} className="!size-11 [&>svg]:icon-unset-5" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect} />
