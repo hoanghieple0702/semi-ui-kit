@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join } from "node:path";
 
 const root = join(import.meta.dirname, "..", "..");
@@ -96,4 +97,45 @@ test("#236 #239 short terms match as whole words only, and older terms keep thei
   const same = { helpful: "info", timer: "heart", "hoà": "undo", "đánh giá tốt": "star", like: "heart", "thích": "heart", "thất bại": "packageX" };
   const better = { tie: "equal", lost: "circleX", draw: "equal", world: "globe", public: "globe", "không thích": "thumbsDown", "đồng hồ cát": "hourglass", "công khai": "globe" };
   for (const [w, n] of Object.entries({ ...same, ...better })) assert.equal(suggestIcon(w), n, w);
+});
+
+test("#417 filled twins: each is a real icon, only for icons with a state; separate outline strokes start absolute", () => {
+  const filledSrc = readFileSync(join(root, "src/iconFilled.ts"), "utf8");
+  const filled = [...filledSrc.matchAll(/^  (\w+): "([^"]+)",$/gm)].map((m) => m[1]);
+  assert.equal(filled.length, 83);
+  assert.equal(new Set(filled).size, filled.length);
+  for (const n of filled) assert.ok(icons.has(n), n);
+  for (const n of ["thumbsUp", "thumbsDown", "home", "trash", "star", "bell", "play", "check"]) assert.ok(filled.includes(n), n);
+  // no state to show: verbs, shapes, the editor set, brand marks
+  const none = ["more", "plus", "close", "search", "refresh", "menu", "chevron", "back", "arrow", "download", "edit", "code", "globe", "shopee", ...EDITOR.filter((n) => n !== "comment")];
+  assert.deepEqual(none.filter((n) => filled.includes(n)), []);
+  // ` m` after a space is a separately drawn path pasted on: relative, so it lands off its place
+  const outline = block(iconSrc, "export const ICONS = {", "\n} as const");
+  assert.deepEqual(outline.match(/^.* m-?[\d.].*$/gm), null);
+  assert.match(iconSrc, /filled \? FILLED_ICONS\[name\] : undefined/);
+});
+
+test("#417 Badge: a status tone fills its icon, a grey badge only a status mark", async () => {
+  const require = createRequire(import.meta.url);
+  const ts = require("typescript");
+  const { createElement } = require("react");
+  const { renderToStaticMarkup } = require("react-dom/server");
+  const twins = await import("../../src/iconFilled.ts");
+  const utils = await import("../../styles/utils.ts");
+  const load = (file, stubs) => {
+    const code = ts.transpileModule(readFileSync(join(root, file), "utf8"), { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.ReactJSX, target: ts.ScriptTarget.ES2022, esModuleInterop: true } }).outputText;
+    const mod = {};
+    new Function("exports", "require", code)(mod, (id) => stubs[id] ?? require(id));
+    return mod;
+  };
+  const icon = load("src/Icon.tsx", { "../styles/utils": utils, "./iconFilled": twins });
+  const { Badge } = load("src/Badge.tsx", { "../styles/utils": utils, "../styles/surfaces": { BADGE_ICON: {} }, "./Icon": icon, "./iconFilled": twins });
+  const fill = (props) => renderToStaticMarkup(createElement(Badge, props, "x")).match(/<svg[^>]* fill="(\w+)"/)[1];
+  assert.equal(fill({ icon: "user" }), "none");
+  assert.equal(fill({ icon: "box", tone: "gray" }), "none");
+  assert.equal(fill({ icon: "pause" }), "currentColor");
+  assert.equal(fill({ icon: "minus" }), "currentColor");
+  assert.equal(fill({ icon: "user", tone: "blue" }), "currentColor");
+  assert.equal(fill({ tone: "emerald" }), "currentColor");
+  for (const n of twins.STATUS_MARKS) assert.ok(twins.FILLED_ICONS[n], n);
 });
