@@ -1,5 +1,7 @@
 // #332: FilterSpec.searchable: search inside long filter option lists (multi popover, single combobox + listbox,
 // FilterPanel), by keyboard, with an input method, at 375px and in both themes, with about 1300 options.
+    // 1301 options plus axe over them: about 18s alone on a CI runner, past 30s when 4 workers share its 4 cores (#398)
+    test.slow();
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
