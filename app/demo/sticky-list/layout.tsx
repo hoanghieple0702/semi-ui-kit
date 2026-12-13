@@ -12,7 +12,6 @@ import {
   Item,
   ItemGroup,
   Page,
-  PhoneFilterBar,
   SearchPill,
   StickyContextBar,
   ViewSwitch,
@@ -108,11 +107,15 @@ export default function StickyListDemoLayout({ children }: { children: React.Rea
     [baseRows, f.values.status, f.values.box],
   );
 
-  const barActions: BarAction[] = [
+  // ?bar=one: a lone main action (one round button); ?bar=label: the same with its label kept (showLabel)
+  const barMode = f.params.get("bar");
+  const barActions: BarAction[] = barMode
+    ? [{ key: "create", label: "Tạo đơn", icon: "plus", primary: true, showLabel: barMode === "label", onSelect: () => setActionLog("create") }]
+    : [
     { key: "refresh", label: "Làm mới", icon: "refresh", onSelect: () => setActionLog("refresh") },
     { key: "export", label: "Xuất CSV", icon: "download", onSelect: () => setActionLog("export") },
     { key: "create", label: "Tạo đơn", icon: "plus", primary: true, onSelect: () => setActionLog("create") },
-  ];
+      ];
 
   const selection: ListSelection = {
     active: sel.active,
@@ -166,25 +169,17 @@ export default function StickyListDemoLayout({ children }: { children: React.Rea
                 label="Tìm đơn hàng"
                 focusKey="/"
                 debounce={0}
-                config={{ onClick: () => setPanel(true), badge: f.activeCount, open: panel }}
+                config={{ onClick: () => setPanel(true), badge: f.activeCount + (f.sort && (f.sort.key !== "id" || f.sort.dir !== "asc") ? 1 : 0), open: panel }}
                 actions={<BarActions actions={barActions} />}
               />
               <FilterChipRow
-                className="max-md:hidden"
+                className="max-sm:hidden"
                 filters={f.filters.filter((x) => x.kind !== "action" || f.params.get("action") === "1")}
                 onChange={f.onChange}
                 onClear={f.onClear}
                 sort={f.sortDef}
                 selection={selection}
                 trailing={<ViewSwitch view={view} onViewChange={setView} />}
-              />
-              <PhoneFilterBar
-                className="md:hidden"
-                activeCount={f.activeCount}
-                onOpenFilters={() => setPanel(true)}
-                filtersOpen={panel}
-                sort={f.sortDef}
-                selection={selection}
               />
             </StickyContextBar>
           ) : null

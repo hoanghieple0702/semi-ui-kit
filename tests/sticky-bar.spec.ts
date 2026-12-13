@@ -339,21 +339,114 @@ test("BarActions slot (#378, #355): outside the pill, several actions are one �
   await expect(actionsWrap).toBeVisible();
 });
 
-test("SearchPill config button (#378): a round filters + sort button in the pill below 640px with a count badge, opening the panel; none from 640px", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 800 });
-  await page.goto("/demo/sticky-list/?f.status=done");
-  const config = page.locator("[data-sticky-bar] [data-field-frame] [data-pill-config]");
-  await expect(config).toBeVisible();
-  await expect(config).toHaveAttribute("aria-label", "Bộ lọc và sắp xếp, 1 đang áp dụng");
-  await expect(config).toHaveAttribute("aria-expanded", "false");
-  await expect(config.locator("[data-semi=CountBadge]")).toHaveText("1");
-  const box = await config.boundingBox();
-  expect(Math.abs(box!.width - box!.height)).toBeLessThanOrEqual(1); // round: a circle
-  await config.click();
-  await expect(page.getByRole("dialog", { name: "Bộ lọc" })).toBeVisible();
-  await expect(config).toHaveAttribute("aria-expanded", "true");
-  await page.setViewportSize({ width: 1024, height: 800 });
+async function pinBar(page: Page) {
+  await page.waitForFunction(() => {
+    const m = document.getElementById("main");
+    return m && parseFloat(m.style.getPropertyValue("--sticky-pin")) > 0;
+  });
+  const bodyBox = await page.locator("[data-page-body]").boundingBox();
+  await trackpadWheel(page, bodyBox!.x + 120, bodyBox!.y + 120, [48, 80, 96]);
+  await expect(page.locator("[data-sticky-bar]")).toHaveAttribute("data-stuck", "");
+  await page.waitForTimeout(300); // the slot widens in 150ms
+}
+
+test("BarActions (#378): the lone main action is a round 44px icon-only button, outside the pill; showLabel keeps its label inside the 44px, clear of the pill", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 820 });
+  for (const mode of ["one", "label"]) {
+    await page.goto(`/demo/sticky-list/?bar=${mode}`);
+    await pinBar(page);
+    const btn = page.locator("[data-sticky-bar] [data-bar-actions] button");
+    await expect(btn).toHaveCount(1);
+    await expect(btn).toHaveAttribute("aria-label", "Tạo đơn");
+    const g = await page.evaluate(() => {
+      const f = document.querySelector("[data-sticky-bar] [data-field-frame]")!.getBoundingClientRect();
+      const e = document.querySelector("[data-sticky-bar] [data-bar-actions] button")!;
+      const b = e.getBoundingClientRect();
+      return { w: b.width, h: b.height, fh: f.height, left: b.left, fright: f.right, text: e.textContent!.trim(), radius: getComputedStyle(e).borderTopLeftRadius, wrapRight: e.parentElement!.getBoundingClientRect().right, right: b.right };
+    });
+    expect(Math.abs(g.h - g.fh)).toBeLessThanOrEqual(1);
+    expect(g.left).toBeGreaterThanOrEqual(g.fright + 7); // outside the pill, 8px apart
+    expect(parseFloat(g.radius)).toBeGreaterThanOrEqual(g.h / 2 - 1); // round
+    expect(g.right).toBeLessThanOrEqual(g.wrapRight + 1); // the wrapper does not clip it
+    if (mode === "one") {
+      expect(Math.abs(g.w - g.h)).toBeLessThanOrEqual(1);
+      expect(g.text).toBe("");
+    } else {
+      expect(g.text).toBe("Tạo đơn");
+      expect(g.w).toBeGreaterThan(g.h);
+    }
+  }
+});
+
+test("BarActions (#378): the ••• menu button reports aria-expanded and gets focus back after Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 820 });
+  await page.goto("/demo/sticky-list/");
+  await pinBar(page);
+  const more = page.locator("[data-sticky-bar] [data-bar-actions] button");
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await more.click();
+  await expect(more).toHaveAttribute("aria-expanded", "true");
   await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await expect(more).toHaveAttribute("aria-expanded", "false");
+  await expect(more).toBeFocused();
+});
+
+test("BarActions (#378): dark scheme and reduced motion keep the buttons shown, 44px and outside the pill", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark", reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1440, height: 820 });
+  await page.goto("/demo/sticky-list/");
+  await pinBar(page);
+  const more = page.locator("[data-sticky-bar] [data-bar-actions] button");
+  await expect(more).toBeVisible();
+  const g = await page.evaluate(() => {
+    const f = document.querySelector("[data-sticky-bar] [data-field-frame]")!.getBoundingClientRect();
+    const b = document.querySelector("[data-sticky-bar] [data-bar-actions] button")!.getBoundingClientRect();
+    return { h: b.height, fh: f.height, outside: b.left >= f.right };
+  });
+  expect(Math.abs(g.h - g.fh)).toBeLessThanOrEqual(1);
+  expect(g.outside).toBe(true);
+});
+
+test("SearchPill config button (#378): round, inside the pill, badge counts filters + a non-default sort, the panel has no search field, Escape closes it; none from 640px", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  const config = page.locator("[data-sticky-bar] [data-field-frame] [data-pill-config]");
+
+  // nothing on: no badge
+  await page.goto("/demo/sticky-list/");
+  await expect(config).toBeVisible();
+  await expect(config).toHaveAttribute("aria-label", "Bộ lọc và sắp xếp");
+  await expect(config.locator("[data-semi=CountBadge]")).toHaveCount(0);
+
+  // one filter group: 1; plus a non-default sort: 2
+  await page.goto("/demo/sticky-list/?f.status=done");
+  await expect(config).toHaveAttribute("aria-label", "Bộ lọc và sắp xếp, 1 đang áp dụng");
+  await expect(config.locator("[data-semi=CountBadge]")).toHaveText("1");
+  await page.goto("/demo/sticky-list/?f.status=done&sort=total.desc");
+  await expect(config.locator("[data-semi=CountBadge]")).toHaveText("2");
+
+  // round and inside the pill's box
+  const g = await page.evaluate(() => {
+    const f = document.querySelector("[data-sticky-bar] [data-field-frame]")!.getBoundingClientRect();
+    const e = document.querySelector("[data-pill-config]")!;
+    const b = e.getBoundingClientRect();
+    return { w: b.width, h: b.height, radius: getComputedStyle(e).borderTopLeftRadius, inside: b.top >= f.top && b.bottom <= f.bottom && b.left >= f.left && b.right <= f.right };
+  });
+  expect(Math.abs(g.w - g.h)).toBeLessThanOrEqual(1);
+  expect(parseFloat(g.radius)).toBeGreaterThanOrEqual(g.h / 2 - 1);
+  expect(g.inside).toBe(true);
+
+  await config.click();
+  const dialog = page.getByRole("dialog", { name: "Bộ lọc" });
+  await expect(dialog).toBeVisible();
+  await expect(config).toHaveAttribute("aria-expanded", "true");
+  await expect(dialog.getByRole("searchbox")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(config).toHaveAttribute("aria-expanded", "false");
+
+  // from 640px the filter row is shown instead
+  await page.setViewportSize({ width: 1024, height: 800 });
   await expect(config).toBeHidden();
 });
 

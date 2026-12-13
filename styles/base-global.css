@@ -383,8 +383,8 @@ html[data-shell-screen] body {
     top: 0;
   }
 }
-/* BarActions inside SearchPill trailing: hidden (out of flow and a11y tree) until StickyContextBar is stuck and
-   not searching. 8px apart, last action inset matches the "/" shortcut hint (0.375rem = mr-1.5). */
+/* BarActions, outside SearchPill (its `actions`): hidden (out of flow and a11y tree) until StickyContextBar is stuck and
+   not searching. The cap only gives max-width a number to animate to: a button with a label (showLabel) fits under it. */
 .semi-bar-actions {
   position: absolute;
   display: flex;
@@ -402,12 +402,11 @@ html[data-shell-screen] body {
 }
 [data-sticky-bar][data-stuck]:not([data-searching]) .semi-bar-actions {
   position: static;
-  max-width: 10rem;
+  max-width: 24rem;
   overflow: visible;
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  margin-right: 0.375rem;
   transition:
     opacity var(--motion-hover, 150ms ease-in-out),
     max-width var(--motion-hover, 150ms ease-in-out),

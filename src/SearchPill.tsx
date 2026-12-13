@@ -4,13 +4,12 @@
 // focus-pin in 250ms ease-out, pinned BarActions slot) and its wide pill search.
 import React, { useEffect, useRef, useState } from "react";
 import { Button } from "./Button";
-import { BAR_ICON } from "./barIcon";
 import { Icon, type IconName } from "./Icon";
 import { Menu, Tooltip } from "./Overlay";
 import { useSemiLocale } from "./locale";
 import { useStickyBarPin } from "./stickyBar";
 import { STICKY_TOOLBAR } from "../styles/surfaces";
-import { cn, TOUCH_ROW } from "../styles/utils";
+import { cn, HIT_AREA } from "../styles/utils";
 import { holdPending, subscribeUrl } from "./urlState";
 
 /** A sort choice shown by FilterChipRow / PhoneFilterBar (a menu) and FilterPanel (a row of chips). */
@@ -66,13 +65,19 @@ export function BarActions({
   className?: string;
 }) {
   const t = useSemiLocale();
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (process.env.NODE_ENV !== "production" && ref.current?.closest("[data-field-frame]")) {
+      console.warn("[semi] BarActions is inside the SearchPill: pass it to SearchPill `actions` (outside the pill) instead of `trailing`; its 44px buttons overflow the pill's border.");
+    }
+  });
   const all = [...actions.filter((a) => a.primary), ...actions.filter((a) => !a.primary), ...(menu ?? [])];
   if (!all.length) return null;
   const overflowLabel = moreLabel ?? t.moreActions;
   const one = all.length === 1 ? all[0] : null;
-  // the pill's 44px, whatever the button size; !mr-0: the slot sits outside the pill, no inset for a "/" hint
+  // the buttons are the pill's 44px; the slot sits outside the pill (inside it they would overflow its border, #355)
   return (
-    <div data-semi="BarActions" data-bar-actions="" className={cn("semi-bar-actions !mr-0", TOUCH_ROW, className)}>
+    <div ref={ref} data-semi="BarActions" data-bar-actions="" className={cn("semi-bar-actions", className)}>
       {one ? (
         <Tooltip content={one.label}>
           {one.showLabel ? (
@@ -317,7 +322,8 @@ export function SearchPill({
       {config && (
         <Button
           variant="ghost"
-          size="sm"
+          size="md"
+          shape="round"
           iconOnly
           icon="sliders"
           badge={config.badge}
@@ -326,7 +332,9 @@ export function SearchPill({
           aria-expanded={config.open ?? false}
           data-pill-config=""
           onClick={config.onClick}
-          className={cn(BAR_ICON, "shrink-0 sm:hidden")}
+          // a 36px circle inside the 42px of the pill (the 1px border and 3px around it); the touch size is an invisible area
+          // (HIT_AREA), not the drawn size, so the button never grows out of the pill (#355)
+          className={cn("!size-9 !min-h-0 !min-w-0 pointer-coarse:max-sm:!min-h-0 pointer-coarse:max-sm:!min-w-0 semi-touch:!min-h-0 semi-touch:!min-w-0 [&>svg]:icon-unset-5 shrink-0 sm:hidden", HIT_AREA)}
         />
       )}
       {trailing}
