@@ -964,17 +964,18 @@ The shell stays mounted; only the content area changes. A route state is the pag
 for the root layout itself. A phone-capped state whose content still overflows becomes focusable and scrolls. Examples: `npx semi example states route-error` (and
 `route-not-found`, `route-loading`). 401 (not signed in) redirects to login; 403 (signed in, not allowed) is `Forbidden`.
 
-## 13b. Loading (shimmer skeleton)
+## 13b. Loading (pulsing skeleton)
 
-While a page, tab, list or number loads, show its shape with shimmering placeholders, never a "Đang tải…" line or a
-centred spinner. `Skeleton.tsx`: `Skeleton` (one block, size via className), `SkeletonCard`, `SkeletonGrid` (use the
+While a page, tab, list or number loads, show its shape with pulsing placeholders, never a "Đang tải…" line or a
+centred spinner. **Loading pulses, it never shimmers:** a quiet opacity pulse (`motion-pulse`), no moving sheen or
+gradient sweep, neither while a page loads nor on a register / sign-up page. `Skeleton.tsx`: `Skeleton` (one block, size via className), `SkeletonCard`, `SkeletonGrid` (use the
 real grid's classes), `SkeletonRows` (lists, dialogs, tables), `PageSkeleton` (Suspense fallbacks), `Loading` (adds
 `role="status"` / `aria-busy`; its `label` is for screen readers only). Shaped skeletons (L16, #106): `SkeletonList`
 (divided rows: avatar, title, meta, short values on the right), `SkeletonTable` (a header and rows, the first column
 long, number columns short and right-aligned), `SkeletonDetail` (a record: title and status, actions, label / value
 pairs, a text block, `side` facts column). `DataTable` draws the same table shape while `loading` (rows `aria-hidden`,
-the table `aria-busy`). **No spinners in lists**: a list, grid or table that loads shows its rows' shape. The sweep is the `.shimmer` class in
-`base.css` (stops under `prefers-reduced-motion`). Keep "not loaded yet" apart from "empty" (e.g. `undefined` =
+the table `aria-busy`). **No spinners in lists**: a list, grid or table that loads shows its rows' shape. The pulse is the `.shimmer` class in
+`base.css` (an old name, kept because apps use it; the pulse stops under `prefers-reduced-motion`). Keep "not loaded yet" apart from "empty" (e.g. `undefined` =
 loading, `null` = failed, or a `loaded` flag) so an empty state never flashes before data. Long operations the user
 started (upload, export) show a progress bar with a short label and percentage; files the user picks or drops use `FileDrop` (one `Progress` row per file). When the user cannot do anything
 useful until the job ends (upload before printing, import, firmware update, payment step), use the blocking overlay:
@@ -1211,7 +1212,7 @@ name in text beside it; never draw, recolour or hotlink a logo, and a company ou
 | `WorkspaceLayout.tsx`, `GuidedEmptyState.tsx`, `FeatureIntro.tsx`, `HintTextarea.tsx` | `WorkspaceLayout` (page type workspace: control panel + sticky main action, result), `WorkspaceHeader` (back + tool name, tabs), `WorkspaceSection` (`text-overline` label + counter), `Stepper` (− value +, spinbutton), `GuidedEmptyState` (EmptyState variant guided: step carousel or numbered steps, starting points), `FeatureIntro` (once-per-user feature dialog, `localIntroStore`), `HintTextarea` (@ / `/` hints and suggestions), types `GuideStep`, `GuideTemplate`, `GuideTemplateGroup`, `FeatureIntroSlide`, `FeatureIntroStore`, `HintToken`, `HintTrigger` (§4, §9b, §13, §14) |
 | `StepIndicator.tsx` | `StepIndicator` (where the user is in an ordered 3–8 step flow, #339: `<nav aria-label><ol>`, `items` `{ id, label, disabled?, skipped? }`, `value` the current id, state from position: before it done (check marker, "đã xong" for screen readers), after it upcoming; `onChange` makes done and upcoming steps buttons and is never called for the current one, which stays a focusable `aria-current="step"` button; omit it for read-only (0 tab stops); `disabled` = not reachable (a done + `disabled` one is a finished step that cannot be reopened); `skipped` is a string shown as visible caption and said once as "bỏ qua: …", never a tab stop; one line that wraps from `sm`, below `sm` "Bước n / N · label" with a hairline `Progress` and no reopening; no `href` in 1.x; not `Stepper`, not `GuidedEmptyState`, not `Progress`) |
 | `SectionHeader.tsx`, `MediaCard.tsx` | `SectionHeader` (discovery / gallery section head: 20 / 500 title, description, `actions`, ‹ › `pager` of subtle icon Buttons over a rail or handlers; types `SectionHeaderProps`, `SectionHeaderPager`, `SectionHeaderPagerHandlers`, `SectionHeaderPagerTarget`), `MediaCard` (16:9 media card, caption + overline meta, optional `topLeft` / `bottomRight` slots, one link or button, hover scale; type `MediaCardProps`) (§8) |
-| `KpiCard.tsx`, `Modal.tsx` | `KpiCard` (metric card in the brand's figure font, neutral icon, `featured` for the screen's main number, `action` for one control that opens the figure, `chart` for a `Sparkline`, shimmer), `Modal` (shared portal dialog with `MODAL_HEAD` + `MODAL_FOOT`) (§13, §14) |
+| `KpiCard.tsx`, `Modal.tsx` | `KpiCard` (metric card in the brand's figure font, neutral icon, `featured` for the screen's main number, `action` for one control that opens the figure, `chart` for a `Sparkline`, pulsing `loading`), `Modal` (shared portal dialog with `MODAL_HEAD` + `MODAL_FOOT`) (§13, §14) |
 | `DescriptionList.tsx` | `DescriptionList` (`label` = `aria-label`, `labelWidth` sm 9rem / md 12rem / lg 14rem, `card`), `DescriptionItem` (`term`, value, `numeric`): a record's read-only label / value pairs as a real `<dl>`; stacks by the list's own width (container query), empty value "—" (§17) |
 | `Icon.tsx` | `Icon`, `ICONS`, `IconName`, `IconTile`, `TILE_TONES`, `TONE_TEXT`, `TileTone` |
 | `AppHeader.tsx` | `AppHeader` (stand-alone app top bar, §4b) |

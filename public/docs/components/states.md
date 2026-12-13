@@ -88,7 +88,7 @@ export default function NotFoundPage() {
 PageSkeleton in the shape of the page (list, cards or detail).
 
 ```tsx
-// app/(app)/loading.tsx: the shell stays and the content shimmers in the shape of the page (list, cards or detail).
+// app/(app)/loading.tsx: the shell stays and the content pulses in the shape of the page (list, cards or detail).
 // `inShell` drops the full-page height and padding, because the shell's content slot already gives them.
 import { PageSkeleton } from "@semi/ui";
 

@@ -274,10 +274,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
 ### Content loading
 
-A route loading.tsx beside the layout: the shell stays mounted and only the content area shimmers.
+A route loading.tsx beside the layout: the shell stays mounted and only the content area pulses.
 
 ```tsx
-// app/(app)/loading.tsx: Next.js shows it inside the layout, so the shell stays and only the content shimmers.
+// app/(app)/loading.tsx: Next.js shows it inside the layout, so the shell stays and only the content pulses.
 import { PageSkeleton } from "@semi/ui";
 
 export default function Loading() {
@@ -504,7 +504,7 @@ then the theme (Light / Dark / System), the app's items and sign-out.
 
 - Render it once in the root layout (or a route group layout); pages render only their content. It never remounts on a route change or a resize.
 - Page items take an href: they stay next/link links even when onSelect is set (onSelect then only reports the click). Never route with onSelect + router.push (shell-nav-href).
-- Never gate the shell behind a page skeleton (shell-gate): a route loading.tsx next to the layout shimmers the content only, and the boot / session check before the layout is known renders BootLoader once in the layout. A page never renders AppShell or imports a component that does (app-shell-in-page).
+- Never gate the shell behind a page skeleton (shell-gate): a route loading.tsx next to the layout pulses in the content area only, and the boot / session check before the layout is known renders BootLoader once in the layout. A page never renders AppShell or imports a component that does (app-shell-in-page).
 - Top to bottom: logo + collapse, mainAction (the one brand-filled button: label + icon, a Menu with items), primaryCta (an optional quiet launcher), sections, pinned, then tools (control-size icon buttons with a count) and toolsMenu (•••).
 - header: crumbs (default from the active item; useRecordCrumb(label) in a detail page adds its record), middle (search field; hidden below md), banner (a RouteHeaderBanner announcement: the header's centre from md, the first row of the content below md), actions (control-size ghost icon buttons) and account ({ name, detail, items, onSignOut }: the theme is in that menu, from ThemeProvider; an app that owns its theme passes theme: false and its own radio items in items, and then needs no ThemeProvider); left / right replace the trail / actions + account. The three slot containers are always rendered, so closing a banner never moves the right group. header={false} drops the row.
 - Slots (mainAction, header.left / middle / actions / account / right) are an element or a function of { collapsed, rail } rendered as one stable component: it may call hooks and keeps its state across a collapse, a resize and a route change. rail is exact after mount only.

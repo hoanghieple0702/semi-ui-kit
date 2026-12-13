@@ -138,7 +138,7 @@ export default function SkeletonShapes() {
 
 ### Skeleton
 
-One shimmering block; size and radius come from className (default rounded-control).
+One pulsing block (opacity only, never a shimmer sheen); size and radius come from className (default rounded-control).
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -256,6 +256,7 @@ Prefer a server-side session check (proxy / async layout), which needs no gate a
 
 ## Notes
 
+- Loading pulses, it never shimmers: a quiet opacity pulse, no moving sheen, neither while a page loads nor on a register / sign-up page. `.shimmer` is only the pulse's class name.
 - BootLoader waits `delay` (300 ms) before the spinner shows, so a fast check flashes nothing; the spin stops under prefers-reduced-motion. Prefer a server-side session check, which needs no gate (see the App shell doc, "Session gate in the layout").
 - PageSkeleton takes shape="cards" (default), "list", "detail" or "workspace": pick the one the real page has so nothing jumps when the data arrives.
 
