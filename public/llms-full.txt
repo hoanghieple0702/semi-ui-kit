@@ -51,7 +51,7 @@ In a project with the package installed, ask the docs instead of reading files: 
 - [Date picker](./components/date-picker/) ([markdown](./docs/components/date-picker.md)): A date field with a Calendar popover (YYYY-MM-DD, min / max). Never type="date". Components: DatePicker.
 - [Field, Input, Textarea](./components/field/) ([markdown](./docs/components/field.md)): Field gives any control a label, a hint and an error, wired for screen readers; `kind` sets the phone keyboard, autofill and Enter key of an email, phone, number, money, URL, search or password field. Input and Textarea are the standard text controls (bg-field, h-field). Components: Field, Input, Textarea.
 - [FileDrop](./components/file-drop/) ([markdown](./docs/components/file-drop.md)): A file picker and dropzone with one row per file (size, upload progress, done, remove / retry on failure) plus DropZone, its compact dashed-tile variant for workspace panels (optional file rows). Controlled: the app owns the list and does the upload. Components: FileDrop, DropZone.
-- [Filter chip row](./components/filter-chip-row/) ([markdown](./docs/components/filter-chip-row.md)): A list page's filters as one line of chips (icon, label, chevron; solid with the value or count when on). Each chip opens a small multi-select popover, a single-choice chip a radio menu (“Hộp thư: Tất cả”), a switch chip toggles; a `searchable` filter gets a search field over its options (a single one then opens a combobox + listbox); the page's views (SegmentedControl) can lead the row; the row scrolls sideways with ‹ › when it overflows, shows “Xoá lọc” while a filter is on and ends with `sort`, zero-shift `selection` (“Chọn” via `useListSelection`) and `ViewSwitch`. State in the URL with useFilterParams or the filterParams helpers. Components: FilterChipRow, FilterChip, FilterOptions.
+- [Filter chip row](./components/filter-chip-row/) ([markdown](./docs/components/filter-chip-row.md)): A list page's filters as one line of chips (icon, label, chevron; solid with the value or count when on). Each chip opens a small multi-select popover, a single-choice chip a radio menu (“Hộp thư: Tất cả”), a switch chip toggles; a `searchable` filter gets a search field over its options (a single one then opens a combobox + listbox); the page's views (SegmentedControl) can lead the row; the row scrolls sideways with ‹ › when it overflows, shows “Xoá lọc” while a filter is on and ends with `sort`, zero-shift `selection` (“Chọn” via `useListSelection`) and `ViewSwitch`. `inline` shows every option of a page's one filter (at most 10) on the row instead. State in the URL with useFilterParams or the filterParams helpers. Components: FilterChipRow, FilterChip, FilterOptions.
 - [Filter panel](./components/filter-panel/) ([markdown](./docs/components/filter-panel.md)): Filters on phones: one segmented pill (the page's views · Bộ lọc with the count · sort and view settings) that opens a full-screen panel: sort first, booleans as switches, one accordion per filter (a radio group for a single-choice one, with a search field over it when `searchable`), “Xem N kết quả” at the bottom. From sm the panel is a side sheet, also the “Bộ lọc” panel of a page with more filters than its chip row shows. Components: PhoneFilterBar, FilterPanel, FilterSheet.
 - [Form actions, unsaved guard, validation](./components/form-actions/) ([markdown](./docs/components/form-actions.md)): The same form behaviour everywhere: FormActions (Huỷ then Lưu / Tạo, sticky on a page, the footer of a Modal), useUnsavedGuard (nobody loses typed work), and validation that shows on blur then follows changes, with an Alert summary for several errors. Components: FormActions, useUnsavedGuard, useFormValidation, FormErrorSummary.
 - [Hint textarea](./components/hint-textarea/) ([markdown](./docs/components/hint-textarea.md)): A text area that says what it can do (L15): a hint row under the text (“Gõ @ để nhắc nhà cung cấp · Gõ / để chèn mẫu”) and a suggestion list while the word at the caret starts with a trigger; the chosen item is inserted with a space after it. Components: HintTextarea.
@@ -250,7 +250,7 @@ The tokens follow the system's increase-contrast setting by themselves (1.5.0+):
   - `SubpageToolbar`: sticky toolbar (`STICKY_TOOLBAR`) with `left` filters and `right` icon-only `BTN_PRIMARY BTN_ICON` + `SearchInput` + `RefreshButton`; `title` puts the page title on the same row (then no `PageTitle`).
     Phone layout (opt-in): `filters` (typed, `FilterDef[]`; more than two collapse into "Bộ lọc · N" + active chips) or `collapseFilters` (for `left`), and `secondaryActions` (a ⋯ menu below `sm`).
   - Overlay and actions (§4, §9, #102): a list record opens in `<DetailOverlay open onClose index total onPrev onNext side related>` driven by `useDetailParam()` (`?open=`, Back closes, ‹ › replace; over a `DataTable` its results are `sortRows(searchRows(rows, columns, q), columns, sort)` or `onResultsChange`, never a copied comparator); a `DataTable` with many columns gives the minor ones `priority` 1–3 (they fold into the first column when the table's own box is narrow, e.g. 834 px beside the rail) and `stickyFirstColumn` when it can still scroll, `colSpan(row)` for one message over several columns, plus `activeRowId` (`bg-item-selected`); cards get `<CardActions label actions menu>` inside a `group relative` card (`label` is required: lint `card-hover-actions-touch`, hard); round icon buttons are `<Button iconOnly shape="round">` (`raw-pill-button`); a `DetailOverlay` without `useDetailParam` warns (`detail-overlay-url`); one `<CommandPalette items>` in the root layout (⌘K; pages add `useRegisterCommands(items)`, a button calls `openCommandPalette()`). Grouping (G1–G12): alternatives of the main action → `<SplitButton label onClick items menuLabel>` (`fullWidth` for workspace action bars); secondary page / row actions → ⋯ `Menu` (items: `group`, `description`, `checked`, `loading`, `href`, `hidden`, `disabled: "reason"`; danger always last; bottom sheet below `sm`); `ButtonGroup` only for toggles / steps of one control; one filled primary per view.
-  - Search and filters (§4d, §4e): `<StickyContextBar>` (sticky in the page's one scroller, focus-pin) with `<SearchPill config={{ onClick, badge }} actions={<BarActions … />} />`, `<FilterChipRow className="max-md:hidden" leading={<SegmentedControl … />} sort={…} selection={…} trailing={<ViewSwitch/>} />` (views in `leading`; `FilterSpec kind: "single"` + `clearValue` for one-of-N facets; `searchable: true` for long option lists; `sort` and in-place zero-shift `selection` via `useListSelection`), on phones `SearchPill config` (one round filters + sort button, opens `<FilterSheet>` (a bottom sheet: a row per group and the sort, each opening an `<OptionSheet>` of check rows; a single group closes on a pick; search + `suggested` above 5 options; the back swipe closes the top sheet) or the full-screen `<FilterPanel>`; `PhoneFilterBar className="md:hidden"` only for pages with views or selection). No `ResultLine` on 1.0 list pages. One line of chips, never wrapped rows; state in the URL with `useFilterParams(specs, { legacy, sort })` (`patch`, `sort`, `setSort`, `sortDef`) or `readFilters` / `writeFilters` / `replaceFilters` / `writeSearch` / `clearFilters` / `readSort` / `writeSort`.
+  - Search and filters (§4d, §4e): `<StickyContextBar>` (sticky in the page's one scroller, focus-pin) with `<SearchPill config={{ onClick, badge }} actions={<BarActions … />} />`, `<FilterChipRow className="max-md:hidden" leading={<SegmentedControl … />} sort={…} selection={…} trailing={<ViewSwitch/>} />` (views in `leading`; `FilterSpec kind: "single"` + `clearValue` for one-of-N facets; `searchable: true` for long option lists; `sort` and in-place zero-shift `selection` via `useListSelection`), on phones `SearchPill config` (one round filters + sort button, opens `<FilterSheet>` (a bottom sheet: a row per group and the sort, each opening an `<OptionSheet>` of check rows; a single group closes on a pick; search + `suggested` above 5 options; the back swipe closes the top sheet) or the full-screen `<FilterPanel>`; `PhoneFilterBar className="md:hidden"` only for pages with views or selection). **One filter with at most 10 options** ("All" not counted): show them all, `<FilterChipRow inline>` (one of ≤5: segmented; else chips), also on phones (one scrolling row; sort goes to `config`); labels too long, more options or 2+ filters: leave it off (#385). No `ResultLine` on 1.0 list pages. One line of chips, never wrapped rows; state in the URL with `useFilterParams(specs, { legacy, sort })` (`patch`, `sort`, `setSort`, `sortDef`) or `readFilters` / `writeFilters` / `replaceFilters` / `writeSearch` / `clearFilters` / `readSort` / `writeSort`.
   - `KpiCard`: metric card with a `tabular-nums` value in the style's figure font (`font-figure`), optional neutral icon (`iconTone` only for a status), `featured` for the screen's main number, shimmer `loading` state.
   - `DescriptionList` + `DescriptionItem` (1.11.0+): a record's read-only label / value pairs as a `<dl>`; `label` required, `labelWidth` sm / md / lg (one per page), `card={false}` inside a card panel, `numeric`; term above value in a narrow list; empty value "—".
   - `Modal`: portal dialog with `MODAL_BACKDROP`, `MODAL_PANEL`, `MODAL_HEAD`, `MODAL_CLOSE`, and `footer` (`MODAL_FOOT`).
@@ -986,6 +986,22 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
   320px (at most the screen less 16px); long labels wrap there and in a single chip's menu (at most 360px). State lives in the URL: `useFilterParams(specs)` (or
   `readFilters` / `writeFilters` / `clearFilters` / `activeFilterCount`); a filter change is a history entry, so Back
   undoes it.
+- **One filter, few options: show them all (#385).** On a screen with a search field and exactly **one** filter with at
+  most **10** options (the "All" state not counted), every option is on the row, one tap, no menu or panel:
+  `<FilterChipRow inline>`. One of up to 5 (`kind: "single"` + `clearValue`) is a `SegmentedControl`, one of 6 to 10 a
+  single-select chip row, a multi-select filter toggle chips ("Xoá lọc" is its "All"). The value is in the URL and resets
+  like any filter; wide screens keep it on the search's row (§4e). **Fit has the last word over the count:** on a wide
+  screen the set must fit one row (it never wraps); on a narrow one it stays one row that scrolls sideways with an edge
+  fade, a chosen chip off the edge scrolled into view on load or a change from outside (never after a tap).
+  **On a phone (below 640px)** the page renders this one `FilterChipRow` (no `max-sm:hidden`, no `PhoneFilterBar`):
+  the choices alone, without `sort`, "Chọn" and `trailing`, and without "Xoá lọc" beside a segmented control ("Tất cả"
+  does it). The sort is `SearchPill config` opening a sort-only `OptionSheet` (not `FilterSheet`, whose "Xoá lọc" would
+  clear the row's filter). With a `selection`, ticking a row (keep the rows' checkboxes shown) enters selection and the
+  bar ("n đã chọn", `•••`, the bulk button, "Xong") takes the choices' place on the same line, at the same height.
+  The "Tất cả" that is not counted is the `clearValue` option, also when it is a default view. `inline` does nothing
+  beside `leading` views; while the options are still loading the row holds its height and shows none. Labels too long for this, more than 10 options, two or more
+  filter groups (page views count as one): leave `inline` off, so a chip with its popover (`searchable` when long), on
+  phones the config button's sheet.
 - **1.0 list calm & selection (#149, #173):** no result-count row: the list sits
   16px under the filter row. Sort (`sort`) and "Chọn" (`selection`, managed with `useListSelection`) sit on the filter
   row (`FilterChipRow` trailing; phones: `PhoneFilterBar` keeps Bộ lọc + sort / Chọn on the same row). **Selection
@@ -1018,7 +1034,7 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
 
 ## 4e. StickyContextBar behaviour
 
-- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden`. A search alone stays full width. Test: `tests/same-row.spec.ts`.
+- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden` (except a `FilterChipRow inline`, which stays, §4d). A search alone stays full width. Test: `tests/same-row.spec.ts`.
 - **One scroller.** `StickyContextBar` (`pin={true}` by default) is `position: sticky` in the content card's own scroller,
   so the content keeps moving under it (wheel, trackpad, touch): sticking never stalls. An upward mouse-wheel or trackpad
   scroll over the page never unpins it, however hard: the bar applies it by its delta and stops at the pin (nothing paints
@@ -1043,7 +1059,7 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
   top (§4h).
 - **Under a sticky `RouteHeader` in the document scroller (1.5.0+, #246).** The bar sticks at the top of the scroller, so there it goes under the header: the frame sets the header's height in its style attribute. The header is 56px, 60 from `lg`, so the value is a variable of the frame's own: `style={{ "--semi-bar-top": "var(--bar)" }} className="[--bar:3.5rem] lg:[--bar:3.75rem]"` (`--semi-bar-top` itself in an inline style, not a class; on the frame, not on `<html>`, or the bars of other scrollers move too). Then every `StickyContextBar` inside sticks under it, except in a `Page fixed`. Unset: at the top, as before. `AppShell` needs none: its header is outside the scroller.
 - **Actions when pinned (`BarActions`).** Pass `<BarActions actions={…} menu={…} />` in `SearchPill`'s `actions` prop (outside the pill, at its right; the pill and the actions are one row). While pinned and not searching (`[data-stuck]:not([data-searching])`) the title row's actions appear there: **one action is its own round button, more than one are all in one round `•••` menu button** (filled dots; the `primary` first, then the others in order, then `menu`; the menu is a bottom sheet on phones). The buttons are 44px, as high as the pill (#355: they no longer fill the pill and overflow its border); the lone button is `inverse` for the `primary` (or `primary` only if the title row itself uses the brand button), `surface` otherwise, and icon-only: the label is its accessible name and tooltip, kept visible only with `showLabel`, where the icon alone is unclear, could be mistaken for another or several buttons look alike. Hidden while unpinned or while the search field has focus (150ms fade, opacity-only under reduced motion, out of flow and out of the accessibility tree: the pill takes the whole row, `"/"` never shifts). BarActions left in `trailing` (inside the pill, before 1.13.0) still renders there, but its 44px buttons overflow the pill's border (#355) and it logs a development warning: move it to `actions`.
-- **Phone config button (`SearchPill config`).** Below 640px the filter row is replaced by ONE round button at the right end of the pill (`config={{ onClick, badge, open }}`; a 36px round button inside the pill, sliders icon, `aria-haspopup="dialog"`, its touch area an invisible 44px): filters and sort in one panel (`FilterSheet`, a bottom sheet, or the full-screen `FilterPanel`; no search field in the panel: the pill is the search). The badge is the number of filter groups with a selection, plus 1 when the sort is not the default (0 hides it); its accessible name says the count. The page keeps `FilterChipRow` (`max-sm:hidden`) for 640px and up. A page with views or a selection mode still uses `PhoneFilterBar`.
+- **Phone config button (`SearchPill config`).** Below 640px the filter row is replaced by ONE round button at the right end of the pill (`config={{ onClick, badge, open }}`; a 36px round button inside the pill, sliders icon, `aria-haspopup="dialog"`, its touch area an invisible 44px): filters and sort in one panel (`FilterSheet`, a bottom sheet, or the full-screen `FilterPanel`; no search field in the panel: the pill is the search). The badge is the number of filter groups with a selection, plus 1 when the sort is not the default (0 hides it); its accessible name says the count. The page keeps `FilterChipRow` (`max-sm:hidden`) for 640px and up. A page with views or a selection mode still uses `PhoneFilterBar`. Exception: with `FilterChipRow inline` (§4d) the row stays on phones, with its selection, and `config` holds only the sort.
 - **Phone bottom sheets (`FilterSheet`, `OptionSheet`, 1.13.0+, #379).** On a phone the config button opens `FilterSheet`: a bottom sheet (`Drawer side="bottom"`, detents medium and large, no X, footer "Xoá lọc" · "Xem N kết quả") with one iOS row per filter group and the sort (the current value + a chevron; a switch is a toggle in its row). A row opens that group's `OptionSheet` on top: check rows (`CheckRow`: a radio for a `single` group, a checkbox for a `multi` one; the group's `kind` decides, there is no product default), footer "Bỏ chọn" · "Xong". A `single` pick closes the sheet; a `multi` pick keeps it open. Only above 5 options the sheet gets a search field (marks ignored, the match in bold) and "Gợi ý" (the options flagged `suggested`); a sheet with a search opens at large, except a list of more than 12 options (it always has a search): that one opens at medium and grows to large when its body scrolls (`Drawer onBodyScroll`); a short list stays at medium. The rows are one tab stop (roving tabindex): ↓ ↑ Home End move between them, ↓ in the search field enters the list, and the number of matches is spoken after a search. Every sheet owns one history entry (`Drawer history`): the back swipe closes the top sheet only and the filters changed meanwhile stay in the URL (`FilterSheet` writes them with `replace`; a filter an app writes with `push` while a sheet is open is undone by one Back before the sheet closes, and closing by hand pops it all). A `CustomSelect` sheet has `history` on too, so on a phone Back closes it; a sheet whose open state is in the URL (`useDetailParam`) must not use it. A sheet must not be opened at a route that is left while it is open without being closed: its entry is then stepped over by Back. Form selects follow: below 640px every `CustomSelect` is the same `OptionSheet` (`sheet={false}` keeps the popover); from 640px up the popover. All options are rendered: a windowed list is a follow-up for lists above about 200 options. iPhone behaviour (keyboard, back swipe, touch) is unverified until tested on a device.
 - **URL state (`useFilterParams`, `filterParams`, `urlState`).** `useFilterParams(specs, { prefix, legacy, sort })` supports `legacy` (rewritten once after hydration via `replaceState`, zero extra history entries), `patch(values, mode)` (change several filters in one history entry), and URL-backed `?sort=key.dir` (`sort`, `setSort`, `sortDef` shared by `FilterChipRow`, `PhoneFilterBar`, `FilterPanel` and `DataTable`, plus pure helpers `readSort`, `writeSort`, `parseSort`, `formatSort`, `SORT_PARAM`). Outside the hook, use `replaceFilters` and `writeSearch`. `DataTable` reports its searched + sorted rows via `onResultsChange` (alongside pure `sortRows` / `searchRows`) so a `DetailOverlay`'s ‹ › walks the table's exact order. In `FilterPanel`, `single` radio groups have an accessible name directly on `role="radiogroup"` and write with `"replace"` so arrowing adds no history entries; a `single` `FilterChip` with no options is disabled.
 
@@ -5836,13 +5852,14 @@ picker) and announcements. `items` is optional.
 
 # Filter chip row
 
-A list page's filters as one line of chips (icon, label, chevron; solid with the value or count when on). Each chip opens a small multi-select popover, a single-choice chip a radio menu (“Hộp thư: Tất cả”), a switch chip toggles; a `searchable` filter gets a search field over its options (a single one then opens a combobox + listbox); the page's views (SegmentedControl) can lead the row; the row scrolls sideways with ‹ › when it overflows, shows “Xoá lọc” while a filter is on and ends with `sort`, zero-shift `selection` (“Chọn” via `useListSelection`) and `ViewSwitch`. State in the URL with useFilterParams or the filterParams helpers.
+A list page's filters as one line of chips (icon, label, chevron; solid with the value or count when on). Each chip opens a small multi-select popover, a single-choice chip a radio menu (“Hộp thư: Tất cả”), a switch chip toggles; a `searchable` filter gets a search field over its options (a single one then opens a combobox + listbox); the page's views (SegmentedControl) can lead the row; the row scrolls sideways with ‹ › when it overflows, shows “Xoá lọc” while a filter is on and ends with `sort`, zero-shift `selection` (“Chọn” via `useListSelection`) and `ViewSwitch`. `inline` shows every option of a page's one filter (at most 10) on the row instead. State in the URL with useFilterParams or the filterParams helpers.
 
 ## When to use
 
 - The filters of a list, grid or table page on desktop and iPad (md+), under its SearchPill in a StickyContextBar.
 - Facets with a few to a few hundred values each (status, channel, owner, country), more than one value at a time; turn on `searchable` for the long ones.
 - A single-choice facet (mailbox, folder, warehouse, workspace) with a default option: FilterSpec kind "single" with clearValue.
+- A list page with exactly one filter of at most 10 options: `inline` shows them all on the row, one tap each.
 
 ## Use something else when
 
@@ -6063,6 +6080,121 @@ export default function FilterChipRowSearchable() {
 }
 ```
 
+### One filter shown in full: segmented
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { FilterChipRow, OptionSheet, SearchPill, StickyContextBar, useFilterParams } from "@semi/ui";
+
+const ORDERS = [
+  { id: "1024", customer: "Nguyễn An", status: "new", total: 320 },
+  { id: "1025", customer: "Trần Bình", status: "packing", total: 180 },
+  { id: "1026", customer: "Lê Chi", status: "new", total: 540 },
+  { id: "1027", customer: "Phạm Dũng", status: "shipped", total: 260 },
+];
+
+export default function FilterChipRowInline() {
+  // one filter, one of 3 options + "Tất cả": a segmented control on the row, its value in the URL (?i.status=new)
+  const f = useFilterParams(
+    [
+      {
+        key: "status",
+        label: "Trạng thái",
+        kind: "single",
+        clearValue: "all",
+        options: [
+          { value: "all", label: "Tất cả" },
+          { value: "new", label: "Mới" },
+          { value: "packing", label: "Đang đóng gói" },
+          { value: "shipped", label: "Đã giao" },
+        ],
+      },
+    ],
+    { prefix: "i.", sort: { defaultSort: { key: "id", dir: "asc" }, options: [{ value: "id.asc", label: "Mã đơn" }, { value: "total.desc", label: "Giá trị cao" }] } },
+  );
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const rows = ORDERS.filter((o) => (!f.values.status.length || f.values.status.includes(o.status)) && o.customer.toLocaleLowerCase("vi").includes(q.toLocaleLowerCase("vi")));
+  if (f.sort?.key === "total") rows.sort((a, b) => b.total - a.total);
+  return (
+    <div className="flex flex-col w-full min-w-0">
+      <StickyContextBar pin={false} label="Tìm và lọc đơn hàng">
+        {/* phones: the choices stay on the row; the sort moves to the pill's config button */}
+        <SearchPill value={q} onChange={setQ} label="Tìm đơn hàng" config={{ onClick: () => setOpen(true), badge: f.sort?.key === "total" ? 1 : 0, open, label: "Sắp xếp" }} />
+        <FilterChipRow inline filters={f.filters} onChange={f.onChange} onClear={f.onClear} sort={f.sortDef} />
+      </StickyContextBar>
+      <p className="text-ui text-muted">{rows.map((o) => `#${o.id}`).join(" · ") || "—"}</p>
+      {/* the sort alone: a FilterSheet would add "Xoá lọc", which clears the filter on the row */}
+      <OptionSheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Sắp xếp"
+        options={f.sortDef!.options}
+        selected={[f.sortDef!.value]}
+        single
+        clearable={false}
+        onChange={([v]) => v && f.sortDef!.onChange(v)}
+      />
+    </div>
+  );
+}
+```
+
+### One filter shown in full: chips
+
+```tsx
+"use client";
+
+import { FilterChipRow, useFilterParams } from "@semi/ui";
+
+const CHANNELS = [
+  { value: "web", label: "Website" },
+  { value: "shopee", label: "Shopee" },
+  { value: "lazada", label: "Lazada" },
+  { value: "tiktok", label: "TikTok" },
+  { value: "store", label: "Cửa hàng" },
+  { value: "phone", label: "Điện thoại" },
+];
+const DAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "CN"];
+
+export default function FilterChipRowInlineChips() {
+  // multi-select: one toggle chip per option (?c.channel=web&c.channel=shopee); "Xoá lọc" is the "all" state
+  const channel = useFilterParams([{ key: "channel", label: "Kênh bán", options: CHANNELS }], { prefix: "c." });
+  // one of 6 to 10: a single-select chip row with the "Tất cả" chip first
+  const day = useFilterParams(
+    [{ key: "day", label: "Ngày giao", kind: "single", clearValue: "all", options: [{ value: "all", label: "Tất cả" }, ...DAYS.map((label, i) => ({ value: String(i + 2), label }))] }],
+    { prefix: "d." },
+  );
+  return (
+    <div className="flex flex-col gap-4 w-full min-w-0">
+      <FilterChipRow inline filters={channel.filters} onChange={channel.onChange} onClear={channel.onClear} />
+      <FilterChipRow inline filters={day.filters} onChange={day.onChange} onClear={day.onClear} />
+    </div>
+  );
+}
+```
+
+### Too many options to show in full
+
+```tsx
+"use client";
+
+import { FilterChipRow, useFilterParams } from "@semi/ui";
+
+const PROVINCES = ["Hà Nội", "Hải Phòng", "Quảng Ninh", "Thanh Hoá", "Nghệ An", "Huế", "Đà Nẵng", "Khánh Hoà", "Gia Lai", "Lâm Đồng", "Đồng Nai", "Cần Thơ"];
+
+export default function FilterChipRowInlineOver() {
+  // 12 options are too many to show: `inline` leaves the usual chip with its (searchable) popover
+  const f = useFilterParams(
+    [{ key: "province", label: "Tỉnh thành", icon: "mapPin", searchable: true, options: PROVINCES.map((label, i) => ({ value: `p${i + 1}`, label })) }],
+    { prefix: "p." },
+  );
+  return <FilterChipRow inline className="w-full" filters={f.filters} onChange={f.onChange} onClear={f.onClear} />;
+}
+```
+
 ## API
 
 ### FilterChipRow
@@ -6082,7 +6214,8 @@ at the right end.
 | `trailing` | `React.ReactNode` |  | Extra tools at the end of the row (e.g. `ViewSwitch`). Replaced in place while `selection` is active. |
 | `sort` | `SortDef` |  | Sort menu at the right end of the filter row. |
 | `selection` | `ListSelection` |  | Selection mode ("Chọn") and bulk actions replacing the right side at the same height (zero list shift). |
-| `label` | `string` |  | Accessible name of the chip group (default "Bộ lọc"). |
+| `label` | `string` |  | Accessible name of the chip group (default "Bộ lọc"; with `inline` in effect, the filter's label). |
+| `inline` | `boolean` | `false` | Show every option of the page's one filter on the row, one tap each, instead of a chip with a popover. It takes effect when `filters` holds exactly one `multi` or `single` filter with at most 10 options and there is no `leading`: a single filter with a `clearValue` option and up to 5 others is a SegmentedControl, else one toggle chip per option. The `clearValue` option is not counted, also when it is a default view rather than "All" (up to 6 segments or 11 chips then). With more options, more filters, another kind or `leading` views the row is as without it; while the options are still empty (loading) the row holds its height and shows none. Leave it off where the labels are too long for one row. While in effect, keep the row on phones (no `max-sm:hidden`, no PhoneFilterBar): it scrolls sideways; below 640px `sort`, "Chọn" and `trailing` are hidden (the sort goes to SearchPill `config`), and so is "Xoá lọc" beside a SegmentedControl ("All" does it). A `selection` is then entered by ticking a row (keep the rows' checkboxes shown), and its bar takes the place of the choices on the same line. |
 | `controlSize` | `'small' \| 'regular' \| 'large'` |  | Control size tier of this region (data-control-size): small 28 / regular 34 / large 40; unset = the product default (compact density: small). |
 | `className` | `string` |  |  |
 
@@ -6116,10 +6249,12 @@ field sits above it: ↑/↓ walk the field and the boxes; Escape clears the que
 - An active chip's name says the filter and its value (“Quốc gia: Đức”, or “Quốc gia · 2”); the options are named checkboxes in a group named after the filter.
 - The ‹ › buttons are for the pointer only (aria-hidden, out of the tab order): Tab reaches every chip and scrolls it into view.
 - A searchable filter's field is named “Tìm kiếm <filter>”. In a multi popover the field gets focus (on a device with a physical keyboard; on touch the popover holds it until the field is tapped), ↑/↓ walk the field and the checkboxes. A searchable single chip has aria-haspopup=dialog: its field is a combobox (aria-controls, aria-activedescendant) over a listbox of options (aria-selected on the chosen one), it opens on the chosen option, ↑/↓ Home End move, Enter picks the active option, closes and returns to the chip (with an empty query the chosen option is active; with none, Enter closes with no change). Escape clears the query first, the next one closes. Keys of an input method (Telex) never pick or close.
+- With `inline`: up to 5 options with “All” are a radiogroup named after the filter (arrows and Home / End move, Enter / Space pick, one history entry per pick); else one toggle button per option (aria-pressed; Tab, Space / Enter) in a group named after the filter.
 
 ## Notes
 
-- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden`. A search alone stays full width. Test: `tests/same-row.spec.ts`.
+- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden` (except a row with `inline` in effect, which stays: see the next note). A search alone stays full width. Test: `tests/same-row.spec.ts`.
+- **One filter, few options (#385).** A screen with a search and exactly one filter with at most 10 options (the “All” state not counted) shows them all on the row: `inline`. One of up to 5 (a `single` filter with `clearValue`) is a SegmentedControl, one of 6 to 10 a single-select chip row, a `multi` filter toggle chips; URL state, “Xoá lọc” and the same-row layout stay as for any filter. A count is the trigger but fit has the last word: wide screens must show the set in one row (it never wraps); on phones the row scrolls sideways with its edge fade, and below 640px `sort`, “Chọn”, `trailing` and the “Xoá lọc” beside a segmented control are hidden. The phone page renders that one row (no PhoneFilterBar): the sort in SearchPill `config` (a sort-only OptionSheet); a `selection` starts by ticking a row (keep the rows’ checkboxes shown) and its bar takes the choices’ place on the same line. Labels too long for that, more than 10 options, two or more filters, or page views beside the filter: leave `inline` off (a chip with its popover; on phones the config button's sheet).
 - One line, never wrapping rows of chips (C-032 L3); more than one row → this row.
 - A single filter has one value in the URL (?f.box=sales) and none while its clearValue is in effect: selected is [] then (not an active filter, “Xoá lọc” resets it), so read it as selected[0] ?? clearValue. Without clearValue nothing is checked until a value is picked.
 - `leading` holds the page's views (`SegmentedControl`), the md+ twin of PhoneFilterBar typeItems. A view is not a filter: “Xoá lọc” leaves it, and it does not scroll with the chips.
@@ -7687,7 +7822,7 @@ openDetail during the debounce sends the pending text first, so the query stays 
 | `focusKey` | `string` |  | A key that focuses the field from anywhere on the page, e.g. "/". Shown as a key cap while the field is empty. |
 | `shortcut` | `string` |  | Key cap shown while empty when the app binds the shortcut itself ("⌘K" for a command palette). |
 | `trailing` | `React.ReactNode` |  | Extra tools at the right end (pinned `<BarActions />`, image search, voice). |
-| `config` | `{ onClick: () => void; /** Filter groups with a selection, plus 1 when the sort is not the default. 0 hides the badge. */ badge?: number; /** Accessible name and tooltip (default locale `filtersAndSort`, which also says the count). */ label?: string; /** The panel is open (`aria-expanded`). */ open?: boolean; }` |  | The one round button at the right end of the pill, below 640px only, that opens the page's config panel (filters and sort together; there is no search field in the panel, the pill is the search). Wider screens show the filter row instead. The page keeps its panel open state and its filters; the button shows how many are on. |
+| `config` | `{ onClick: () => void; /** Filter groups with a selection, plus 1 when the sort is not the default. 0 hides the badge. */ badge?: number; /** Accessible name and tooltip (default locale `filtersAndSort`, which also says the count). */ label?: string; /** The panel is open (`aria-expanded`). */ open?: boolean; }` |  | The one round button at the right end of the pill, below 640px only, that opens the page's config panel (filters and sort together; there is no search field in the panel, the pill is the search). Wider screens show the filter row instead. The page keeps its panel open state and its filters; the button shows how many are on. Exception: `FilterChipRow inline` stays on phones, and `config` holds only the sort (an `OptionSheet`). |
 | `actions` | `React.ReactNode` |  | Outside the pill, at its right: the page's `<BarActions />`. With it the pill and the actions are one row; the pill takes the whole row while the actions are hidden. In a `StickyContextBar` row beside the filters (from 1024px) the two share the search's 16rem: the pill narrows while the actions show, the filters do not move. |
 | `className` | `string` |  |  |
 
@@ -7705,6 +7840,7 @@ openDetail during the debounce sends the pending text first, so the query stays 
 - One search per page, feeding the list or DataTable (C-021 D5): never a second search in the table header.
 - debounce={0} sends every key (a small local list).
 - Opening a row (useDetailParam().open, openDetail) or a filter chip inside the debounce sends the pending text first, onto the list's history entry: Back keeps the query, no need for debounce={0}. Text typed before a navigation to another route is dropped. This needs an onChange that writes the URL at once: useFilterParams().setParams({ q: v }, "replace"). router.replace, nuqs or state + an effect still land after the push.
+- Where the page's one filter is shown in full (`<FilterChipRow inline>`, #385), `config` holds only the sort: a sort-only `OptionSheet` with `config.label` (not `FilterSheet`, whose "Xoá lọc" clears the row's filter), and no `config` without a sort.
 
 <!-- GENERATED by scripts/build-docs.mjs from examples/search-pill/ and the types in src/ -->
 
@@ -13667,7 +13803,7 @@ Pin behaviour (#150):
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` * | `React.ReactNode` |  | The search (SearchPill), then the filters slot: FilterChipRow, or for a page with one filter of few options its choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row when the bar has room for a 16rem search and the width reserved for the slot: 30rem for a FilterChipRow (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); wider content counts as it is. The reserve does not depend on selection mode or the labels, so they do not change the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. Below 1024px they stack (the pill has `config`, the filters slot is `max-sm:hidden`). The list sits 16px under the bar. |
+| `children` * | `React.ReactNode` |  | The search (SearchPill), then the filters slot: FilterChipRow, or for a page with one filter of few options its choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row when the bar has room for a 16rem search and the width reserved for the slot: 30rem for a FilterChipRow (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); wider content counts as it is. The reserve does not depend on selection mode or the labels, so they do not change the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. Below 1024px they stack (the pill has `config`, the filters slot is `max-sm:hidden`, except a `FilterChipRow inline`). The list sits 16px under the bar. |
 | `label` | `string` |  | Accessible name of the region ("Tìm và lọc khách hàng"); leave it out when the bar holds only a search. |
 | `pin` | `boolean` | `true` | Enable the sticky position, focus-pin and `data-stuck` / `data-searching` state (default `true`). |
 | `className` | `string` |  |  |
@@ -13702,6 +13838,7 @@ One action (and no `menu`) is its own round button; more than one are all in a s
 - The page's views (Đang mở · Đã đóng · Tất cả) are `SegmentedControl` in FilterChipRow `leading` on md+ and PhoneFilterBar `typeItems` (radio items) on phones: same state, usually a plain param (?view=) written with useFilterParams().setParams. The default view may be other than “all”; leave it out of the URL.
 - Phone chrome: at most 2 rows (search + PhoneFilterBar), under 25% of the viewport (P1); with SearchPill `config` the bar is one row.
 - Under a sticky RouteHeader in the document scroller, the frame sets `--semi-bar-top` (the header's height: 56px, 60 from lg, so `style={{ "--semi-bar-top": "var(--bar)" }}` with `className="[--bar:3.5rem] lg:[--bar:3.75rem]"`) in its style attribute, and the bar sticks under the header (1.5.0+). Nothing set: at the top. Not needed in AppShell.
+- **One filter with at most 10 options (#385):** show them all in the filter slot with `<FilterChipRow inline>` (segmented or chips) and keep that row on phones; see Filter chip row.
 
 <!-- GENERATED by scripts/build-docs.mjs from examples/sticky-context-bar/ and the types in src/ -->
 
