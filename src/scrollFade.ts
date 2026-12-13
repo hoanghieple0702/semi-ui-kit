@@ -21,7 +21,8 @@ const bound = new WeakMap<HTMLElement, () => void>();
 /** The alpha of a computed colour (rgb / rgba, and the slash forms of color(), oklab(), lab() ...): 1 when it has none. */
 function alpha(c: string): number {
   if (c === "transparent") return 0;
-  const m = /,\s*([\d.]+%?)\s*\)$/.exec(c) ?? /\/\s*([\d.]+%?)\s*\)$/.exec(c);
+  // the comma form carries an alpha only in rgba() / hsla(): an opaque rgb(r, g, b) ends in its blue channel
+  const m = /^(?:rgba|hsla)\(.*,\s*([\d.]+%?)\s*\)$/.exec(c) ?? /\/\s*([\d.]+%?)\s*\)$/.exec(c);
   if (!m) return 1;
   return m[1].endsWith("%") ? parseFloat(m[1]) / 100 : parseFloat(m[1]);
 }
@@ -182,6 +183,7 @@ export function scrollFade(target: HTMLElement | null): void {
     el.removeEventListener("animationend", onSettle);
     el.removeEventListener("transitionend", onSettle);
     release(again);
+    bound.delete(el);
     on = false;
     el.removeAttribute("data-scroll-fade");
     for (const v of VARS) el.style.removeProperty(v);

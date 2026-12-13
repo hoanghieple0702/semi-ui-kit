@@ -188,7 +188,7 @@ test("no resize listener or theme observer is left when the last scroller is gon
   // take every scroller out of the page: after the next resize they are all let go
   await page.evaluate(() => { document.querySelector("main")!.remove(); document.querySelectorAll("[data-scroll-fade]").forEach((e) => e.remove()); });
   await page.setViewportSize({ width: 1100, height: 700 });
-  await expect.poll(live).toBeLessThan(before);
+  await expect.poll(live).toBeLessThan(before); // not 0: the popover and the app hold resize listeners of their own
   await page.setViewportSize({ width: 1000, height: 700 });
   // the popover is portalled: it goes with the page's last scroller
   await expect.poll(async () => page.evaluate(() => document.querySelectorAll("[data-scroll-fade]").length)).toBe(0);
@@ -208,3 +208,52 @@ test("the reader room is the same under reduced motion (the JS fallback --sticky
   });
   expect(Math.abs(gap)).toBeLessThanOrEqual(1);
 });
+
+test("an opaque black surface is a surface; a scroller taken out and put back keeps its fade", async ({ page }) => {
+  await open(page);
+  const flex = page.locator('[data-test="flex"]');
+  await flex.evaluate((e) => { e.parentElement!.style.backgroundColor = "rgb(0, 0, 0)"; e.className = e.className.replace("bg-panel", ""); });
+  await page.setViewportSize({ width: 1200, height: 800 }); // a resize measures again
+  await expect.poll(() => flex.evaluate((e) => e.style.getPropertyValue("--semi-fade-bg"))).toBe("rgb(0, 0, 0)");
+  // detached and put back at once, then a sweep: the fade stays
+  await flex.evaluate((e) => { const p = e.parentElement!; e.remove(); p.prepend(e); });
+  await page.setViewportSize({ width: 1180, height: 800 });
+  await expect(flex).toHaveAttribute("data-scroll-fade", "");
+  // detached across a sweep, put back: ScrollArea's effect calls scrollFade(el) again on its next render, and it binds again
+  const sa = area(page, "Danh sách");
+  await sa.evaluate((e) => { const w = window as unknown as { __p: HTMLElement; __e: HTMLElement }; w.__p = e.parentElement!; w.__e = e; e.remove(); });
+  await page.setViewportSize({ width: 1160, height: 800 });
+  await page.waitForTimeout(100);
+  await page.evaluate(() => { const w = window as unknown as { __p: HTMLElement; __e: HTMLElement }; w.__p.prepend(w.__e); });
+  await sa.evaluate((e) => { e.scrollTop = 5; }); // the edge state changes, the component renders again
+  await expect(sa).toHaveAttribute("data-scroll-fade", "");
+});
+
+// beside a sticky reader pane the list fades over its own column only, mirrored in right-to-left
+for (const dir of ["ltr", "rtl"] as const) {
+  test(`a fade beside the reader pane covers the list column only (${dir})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 700 });
+    await page.goto("/demo/sticky-reader/?open=m-1");
+    await page.waitForFunction(() => !!document.getElementById("main")?.style.getPropertyValue("--sticky-pin"));
+    await page.evaluate((d) => { document.documentElement.dir = d; document.getElementById("main")!.scrollTop = 5; }, dir);
+    await page.setViewportSize({ width: 1430, height: 700 });
+    const r = await page.evaluate(() => {
+      const main = document.getElementById("main")!;
+      const pane = document.querySelector("[data-reader-pane]")!.getBoundingClientRect();
+      const list = document.querySelector("[data-reader-list]")!.getBoundingClientRect();
+      const m = main.getBoundingClientRect();
+      const w = parseFloat(main.style.getPropertyValue("--semi-fade-w"));
+      const x = parseFloat(main.style.getPropertyValue("--semi-fade-x"));
+      return { on: main.hasAttribute("data-scroll-fade"), w, x, left: m.left + main.clientLeft, right: m.left + main.clientLeft + main.clientWidth, pane: [pane.left, pane.right], list: [list.left, list.right] };
+    });
+    test.skip(!r.on, "the page itself does not fade here");
+    // the box starts at the inline start and ends where the pane starts
+    const start = dir === "ltr" ? r.left + r.x : r.right - r.x - r.w;
+    const end = start + r.w;
+    expect(r.w).toBeGreaterThan(100);
+    if (dir === "ltr") expect(Math.abs(end - r.pane[0])).toBeLessThanOrEqual(2);
+    else expect(Math.abs(start - r.pane[1])).toBeLessThanOrEqual(2);
+    expect(start).toBeGreaterThanOrEqual(Math.min(r.list[0], r.left) - 1);
+    expect(end).toBeLessThanOrEqual(Math.max(r.list[1], r.right) + 1);
+  });
+}
