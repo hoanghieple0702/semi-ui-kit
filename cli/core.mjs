@@ -38,7 +38,7 @@ export function findDoc(name) {
 
 // Docs are written in English; people often ask in Vietnamese. Phrases first (longest wins), marks already removed.
 const VI = Object.entries({
-  "sap xep": "sort", "bieu do": "chart", "doanh thu": "revenue chart", "xu huong": "trend sparkline", "khoang ngay": "date range", "ngay": "date day", "lich": "calendar date",
+  "sap xep": "sort", "ngan hang": "bank logo", "thuong hieu": "brand logo", "vi dien tu": "wallet logo", "bieu do": "chart", "doanh thu": "revenue chart", "xu huong": "trend sparkline", "khoang ngay": "date range", "ngay": "date day", "lich": "calendar date",
   "khoang": "range", "chon nhieu": "multiple select", "chon": "select pick", "bang": "table", "dong": "row", "cot": "column", "gui": "send", "duyet": "approve confirmation",
   "cho phep": "approve", "xac nhan": "confirm confirmation", "hoi truoc": "approve confirmation", "tai len": "upload", "tim kiem": "search", "tim": "search", "loc": "filter",
   "thong bao": "toast notification", "mat khau": "password", "ma xac thuc": "otp verification code", "ma otp": "otp", "ma": "code", "tep": "file", "thu muc": "folder tree",

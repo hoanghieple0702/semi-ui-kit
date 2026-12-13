@@ -1,0 +1,27 @@
+{
+  "title": "Logo",
+  "group": "Data display",
+  "from": "@semi/ui/logos",
+  "description": "Logos of Vietnamese banks, merchant brands and tech products (1431, from vnlogos), by id like Icon. The files are not in the JS bundle: copy the ones the app shows into public/logos with `npx semi logos add <id…>`. Each logo is its owner's trademark: identification only.",
+  "components": ["Logo"],
+  "imports": ["LOGO_NAMES", "isLogoName", "logoSrc"],
+  "when": [
+    "Showing which bank, merchant, e-wallet or tech product a row, card, transaction or choice is: find the id with `npx semi logos search <words>` (MCP semi_logo), never guess it (Vietcombank is `vcb`).",
+    "Then run `npx semi logos add <id…>` in the app (or `--used` for the ids written in the code, `--banks` when the bank comes from data), and commit public/logos."
+  ],
+  "instead": [
+    { "need": "A company that is not in the set", "use": "its name as text, or Avatar with initials; never draw a logo, inline one as <svg> or hotlink a logo service" },
+    { "need": "A semantic UI icon (card, bank, wallet)", "use": "Icon" },
+    { "need": "This product's own logo", "use": "the brand kit's files (semi brand logo)" }
+  ],
+  "a11y": ["Decorative by default: keep the name in text beside it. A logo alone needs title."],
+  "notes": [
+    "Never recolour, crop or combine a logo, and never use one to suggest a partnership (node_modules/@semi/ui/logos/NOTICE.md).",
+    "An app served under a base path sets NEXT_PUBLIC_SEMI_LOGOS=/base/logos.",
+    "A bank code from your data: check it with isLogoName(code) before passing it as name. Names, colours, statement spellings and NAPAS BINs: import from \"@semi/ui/logos.json\"."
+  ],
+  "examples": [
+    { "file": "basic", "title": "Banks, brands and tech" },
+    { "file": "transactions", "title": "Beside a transaction", "description": "The name stays in text; an id from data is checked first." }
+  ]
+}

@@ -33,10 +33,10 @@ export function readDocs(root) {
 /** { ComponentName: { description, props: [{ name, type, required, default, description }] } } for exported components. */
 export function readApi(root, names) {
   const options = { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, moduleResolution: ts.ModuleResolutionKind.Bundler, strict: true, skipLibCheck: true, allowJs: false };
-  const program = ts.createProgram([join(root, "src/index.ts")], options);
+  const program = ts.createProgram([join(root, "src/index.ts"), join(root, "src/logos/index.ts")], options);
   const checker = program.getTypeChecker();
-  const entry = program.getSourceFile(join(root, "src/index.ts"));
-  const exports = checker.getExportsOfModule(checker.getSymbolAtLocation(entry));
+  // the main entry and the subpath entries with components of their own
+  const exports = ["src/index.ts", "src/logos/index.ts"].flatMap((f) => checker.getExportsOfModule(checker.getSymbolAtLocation(program.getSourceFile(join(root, f)))));
   const out = {};
   const typeText = (type, node) => {
     const flags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseSingleQuotesForStringLiteralType;
@@ -149,7 +149,7 @@ export function buildDocs(root, { exported }) {
     if (!GROUPS.includes(d.group)) problems.push(`examples/${d.id}/meta.json: group "${d.group}" is not one of ${GROUPS.join(", ")}`);
     for (const c of d.components) if (!exported.has(c)) problems.push(`examples/${d.id}/meta.json: "${c}" is not exported by @semi/ui`);
     for (const ex of d.examples) {
-      for (const [, names2] of ex.code.matchAll(/import\s*\{([^}]*)\}\s*from\s*"@semi\/ui(?:\/styles)?"/g))
+      for (const [, names2] of ex.code.matchAll(/import\s*\{([^}]*)\}\s*from\s*"@semi\/ui(?:\/styles|\/logos)?"/g))
         for (const n of names2.split(",").map((x) => x.trim().replace(/^type\s+/, "").split(/\s+as\s+/)[0]).filter(Boolean))
           if (!exported.has(n)) problems.push(`examples/${d.id}/${ex.file}.tsx: imports "${n}", which @semi/ui does not export`);
       if (!/^export default function \w+/m.test(ex.code)) problems.push(`examples/${d.id}/${ex.file}.tsx: needs "export default function Name()"`);
@@ -158,7 +158,7 @@ export function buildDocs(root, { exported }) {
   }
   for (const d of docs) {
     const names = [...d.components, ...(d.imports ?? [])];
-    d.imports = names.length ? `import { ${names.join(", ")} } from "@semi/ui";` : ""; // pattern pages (agent-run) import in their examples
+    d.imports = names.length ? `import { ${names.join(", ")} } from "${d.from ?? "@semi/ui"}";` : ""; // pattern pages (agent-run) import in their examples
   }
   const markdown = Object.fromEntries(docs.map((d) => [d.id, docMarkdown(d, api)]));
 

@@ -28,6 +28,12 @@
       ],
       "@semi/ui/styles": [
         "./styles/index.ts"
+      ],
+      "@semi/ui/logos": [
+        "./src/logos/index.ts"
+      ],
+      "@semi/ui/logos.json": [
+        "./logos/logos.json"
       ]
     }
   },
