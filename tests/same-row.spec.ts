@@ -13,8 +13,12 @@ async function geometry(page: Page, scope = "") {
       return { x: r.x, y: r.y, w: r.width, right: r.right, bottom: r.bottom, mid: r.y + r.height / 2 };
     };
     const kids = [...bar.children].filter((c) => c.getClientRects().length > 0);
-    // controls outside a horizontal scroller: none may pass the bar's right edge
-    const controls = [...bar.querySelectorAll("button, input")].filter((e) => e.getClientRects().length > 0 && !e.closest(".overflow-x-auto"));
+    // controls outside a horizontal scroller of the bar: none may pass the bar's right edge (the docs preview around
+    // the bar scrolls too, and does not count)
+    const controls = [...bar.querySelectorAll("button, input")].filter((e) => {
+      const scroller = e.closest(".overflow-x-auto");
+      return e.getClientRects().length > 0 && !(scroller && bar.contains(scroller));
+    });
     const css = getComputedStyle(bar);
     return {
       bar: box(bar),
@@ -24,6 +28,7 @@ async function geometry(page: Page, scope = "") {
       first: box(kids[0]),
       rest: kids.slice(1).map(box),
       chips: [...bar.querySelectorAll("[data-filter-chips]")].filter((e) => e.getClientRects().length > 0).map((e) => e.getBoundingClientRect().width),
+      controls: controls.length,
       maxRight: Math.max(...controls.map((e) => e.getBoundingClientRect().right)),
     };
   }, `${scope} ${BAR}`.trim());
@@ -47,6 +52,7 @@ function expectStacked(g: Geometry) {
 }
 
 function expectInside(g: Geometry) {
+  expect(g.controls).toBeGreaterThan(0);
   expect(g.scrolls).toBeLessThanOrEqual(0);
   expect(g.maxRight).toBeLessThanOrEqual(g.bar.right + 1);
   for (const w of g.chips) expect(w).toBeGreaterThan(0);
@@ -96,6 +102,41 @@ test("entering selection mode keeps the one row", async ({ page }) => {
   expectInside(after);
   expect(Math.abs(after.bar.bottom - before.bar.bottom)).toBeLessThan(2);
 });
+
+// the wrap decision is a width of the bar: at any width, selection mode and the sort picked keep its height. The sweeps
+// cross both thresholds (FilterChipRow reserves 30rem, 46rem with page views)
+for (const t of [
+  { url: "/demo/sticky-list/", scope: "", sorts: ["Giá trị cao", "Khách A-Z", "Mã tăng dần"], widths: [730, 750, 760, 770, 780, 800] },
+  { url: "/components/list-page/", scope: '[data-example="list-page/page"]', sorts: ["Giá trị cao", "Tên khách", "Mới nhất"], widths: [960, 990, 1010, 1020, 1030, 1040, 1060] },
+]) {
+  test(`${t.url}: near the threshold selection mode and sort keep the bar's height`, async ({ page }) => {
+    await open(page, t.url, 1440);
+    const bar = page.locator(`${t.scope} ${BAR}`.trim());
+    await bar.locator("[data-field-frame]").waitFor();
+    const height = async () => (await bar.boundingBox())!.height;
+    const seen = new Set<number>();
+    for (const width of t.widths) {
+      await bar.evaluate((el, w) => ((el as HTMLElement).style.width = `${w}px`), width);
+      const before = await height();
+      seen.add(Math.round(before));
+      for (const name of t.sorts) {
+        await bar.getByRole("button", { name: /^(Sắp xếp|Sort)/ }).click();
+        await page.getByRole("menuitemradio", { name }).click();
+        expect(await height(), `${width}px, sort ${name}`).toBe(before);
+      }
+      await bar.getByRole("button", { name: "Chọn", exact: true }).click();
+      await expect(bar.locator('[data-semi="FilterChipRow"] [data-selection-bar]')).toBeVisible();
+      expect(await height(), `${width}px, selection mode`).toBe(before);
+      const row = page.locator(`${t.scope} tbody`.trim()).getByRole("checkbox").first();
+      await row.check({ force: true });
+      expect(await height(), `${width}px, one row ticked`).toBe(before);
+      expectInside(await geometry(page, t.scope));
+      await row.uncheck({ force: true });
+      await bar.locator('[data-semi="FilterChipRow"]').getByRole("button", { name: "Xong", exact: true }).click();
+    }
+    expect(seen.size).toBe(2); // one row and two were both measured
+  });
+}
 
 test("the stuck bar keeps the one row: the search and the slot keep their place", async ({ page }) => {
   await open(page, "/demo/sticky-list/", 1280, 600);
