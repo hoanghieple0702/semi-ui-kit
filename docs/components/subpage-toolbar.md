@@ -4,7 +4,7 @@ The sticky row with a page's filters on the left and search, refresh and the ico
 
 ## When to use
 
-- Every list or grid page.
+- A list or grid page with a few filters and no wide search (otherwise StickyContextBar + SearchPill).
 - A page whose filters and actions fit beside its title (one or two filters, a few actions): pass title and drop the PageTitle, so the content starts higher.
 
 ## Use something else when

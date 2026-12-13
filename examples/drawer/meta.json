@@ -12,6 +12,10 @@
   ],
   "instead": [
     {
+      "need": "Filters on a phone",
+      "use": "FilterSheet"
+    },
+    {
       "need": "A focused task",
       "use": "Modal"
     },

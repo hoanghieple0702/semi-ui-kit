@@ -25,7 +25,7 @@ buttons and the brand colour on very few things. Few words; icons where they hel
 The brand primary (`bg-primary` + `text-on-primary`) and the optional brand secondary (`bg-secondary` +
 `text-on-secondary`) are used **only** for:
 
-1. **The main button of a whole page or of a modal:** its commit action (Gửi, Lưu, Gửi yêu cầu báo giá). **At most one
+1. **The main button of a whole page or of a modal:** its commit action (Gửi, Lưu, Đặt hàng). **At most one
    filled brand button per page and per modal**; a second one is a warning (`primary-actions`), unless the app's owner
    asked for that case (say so in a comment).
 2. **The nav's one main action** (`mainAction` of `AppShell`).
@@ -48,7 +48,7 @@ decisions C-006, C-008.
 | A toolbar action (Mời, Tuỳ chỉnh) | `surface` |
 | The main action of a card, or of a list page's title row (Thêm, Xem) | `inverse` (the pill: small, fully round) |
 | A secondary action beside an inverse one (Chia sẻ) | `outline` |
-| An icon button (32×32), the nav bottom row, a quiet row action | `ghost` |
+| An icon button (`h-control`), the nav bottom row, a quiet row action | `ghost` |
 | The one commit action of a page or modal; the nav's main action; a case the owner asked for | `primary` (or `secondary`, when the brand has one) |
 | A destructive confirm in a dialog | `danger` |
 
@@ -59,7 +59,7 @@ decisions C-006, C-008.
 | 5+ sections of one page, or sections with icons (settings-like pages, Cấu hình) | `PillTabs` |
 | 2–5 filter values shown in full, often with counts (Đang mở · Đã đóng · Tất cả) | `SegmentedControl` |
 | 2–4 top-level views of a discovery or reading page, as its heading (display face, brand underline) | big `TextTabs` |
-| Filters of a list (status, owner, date) | `FilterChipRow` (md+) / `PhoneFilterBar` + `FilterPanel` (phones) |
+| Filters of a list (status, owner, date) | `FilterChipRow`; phones: the `SearchPill` `config` button + `FilterSheet` (§4d) |
 | Sections of one record inside a card or dialog | `Tabs` (underline) |
 | List ↔ grid (and optional density) icon toggles | `ViewSwitch` |
 
@@ -88,7 +88,8 @@ other documents point here.
    exists, never the value (a people list that marks who has a phone number, not the number). More appears when asked for.
 4. **Protect by risk.** An action that is dangerous (what it can cost the person or others if it was a mistake: their
    data, something sensitive, money; judge it from the project) asks first **and** still offers undo. Every other
-   action runs at once and offers undo, with no question (§14c).
+   action runs at once and offers undo, with no question. Where a dangerous action cannot be undone, the confirm says so
+   (§14c).
 5. **Space shows relationship.** Related things sit close and different roles further apart; two blocks of different roles
    never touch. A label sits nearer what it names than anything else. Group inside a box by space, not more boxes. A
    control without an edge needs more room around it. A pinned thing clears the system areas and covers no content.
@@ -134,7 +135,7 @@ Names and values: **`TOKENS.md`** "Type scale" (the contract; values in `tokens/
 | **Meta**, not pressed: times, counts, hints, kbd, badges, tooltips | `text-chrome` (**12**) `text-body` / `text-muted` |
 | **Chrome you press**: a nav item, a breadcrumb link, a toolbar compact button, a section tab, a segment, a small chip; never a form label | `text-control` (**12** under `legacy`, 13 / 15 under the default dense, 1.5.0+; older: `text-chrome`; §19) |
 | Group label, kbd hint, "Untitled" | `text-chrome text-faint`; the nav group label is `text-nav-label` (10 / 500 uppercase, normal tracking, faint; AppShell draws it) |
-| Section label in a form or detail panel ("MODEL", "PROMPT") | `text-overline text-muted` (11 / 600 / +0.1em uppercase) |
+| Section label in a form or detail panel (typed in sentence case; the class uppercases it) | `text-overline text-muted` (11 / 600 / +0.1em uppercase) |
 | Tag, chip | `text-tag` (10 / 500 / +0.02em) |
 | Count badge | `text-badge` (10 / 700) |
 | Numbers | add `tabular-nums` |
@@ -317,11 +318,11 @@ Semi's own green. A brand change is made in the brand repo (`/semi-brand`) and r
   `rounded-card` 12 · frame panels, modals, drawers `rounded-panel` 16 · chips, pills, avatars, badges, dots
   `rounded-full`. Never `rounded-lg/xl/2xl` or `rounded-[Npx]` (`radius-token`).
 - **Height scale by role (Apple consistency, 1.13):** one regular height, **34px on a pointer, 44px on touch**: toolbar
-  buttons, chips, pills, tabs, search, selects, date pickers and form inputs are `h-control` / `h-field` (both 34;
-  touch takes `--semi-touch-target`, 44; density does not scale these two tokens, only padding, gaps and text). The other size classes are `sm` 28, `pill` 24 and `lg` 40 (one call to
+  buttons, chips, pills, tabs, search, selects, date pickers and form inputs are `h-control` / `h-field` (both 34 in the regular tier;
+  touch takes `--semi-touch-target`, 44; density does not scale these two tokens, only padding, gaps and text; `data-density="compact"` picks the small tier instead). The other size classes are `sm` 28, `pill` 24 and `lg` 40 (one call to
   action per header). Never a raw `h-8`…`h-12` / `w-8` on a control you press (`height-token`, warning); icon tiles,
   avatars and skeleton shapes keep their own size. Content rows (a card row, a menu item with two lines) are sized by
-  their text and padding, not a control size. Never `h-[34px]`. In compact, controls are 34px for now. **The `legacy` text-size opt-out follows the 34px control token too** (policy of the v1.13.0 release unit): it is still exact for text, but control heights (`h-control`, `h-field`, the modal close) are 34px under it as well, not the v1.4.0 28.8 / 32 / 36px (`tests/apple-shape.spec.ts`). Control size tiers (#383, v1.13.0) will make compact default to small, so this value will change.
+  their text and padding, not a control size. Never `h-[34px]`. **Size tiers:** a region picks one control size, small 28 / regular 34 / large 40 (rows 36 / 44 / 52), with `data-control-size`; compact density defaults to small, popups and dialogs stay regular, one bar has one size, and on a phone every target is still 44px (`docs/TOKENS.md` "Control size tiers"). **The `legacy` text-size opt-out follows the 34px control token too** (policy of the v1.13.0 release unit): it is still exact for text, but control heights (`h-control`, `h-field`, the modal close) are 34px under it as well, not the v1.4.0 28.8 / 32 / 36px (`tests/apple-shape.spec.ts`).
 - **Capsule or rounded rectangle, one rule:** buttons, chips, tabs, toggles, segmented controls, sliders and switches
   are capsules (`rounded-full`) at touch size; a search field is always a capsule (Apple's search
   fields are capsules on iOS 26 and macOS); the ordinary inputs, selects and text areas, and containers (cards,
@@ -360,7 +361,7 @@ Semi's own green. A brand change is made in the brand repo (`/semi-brand`) and r
 - **Frame (1.0, #144):** a `bg-canvas` frame (`sm:p-2 sm:gap-2`, none on phones) holding the **nav panel** (`bg-panel`,
   `rounded-panel`, padding 16 / 20, 224px or the 72px rail, `railWidth`) and the **content column** (`bg-app`,
   `rounded-panel`). The column holds the **RouteHeader** (h60 from `lg`, padding 0 16px, the content's inset, phones included, #188; the column's
-  full width; below `sm` the trail shows only the current page: crumbs left, an optional `middle` hidden below `md`, `actions` icon buttons 32×32 and the account avatar
+  full width; below `sm` the trail shows only the current page: crumbs left, an optional `middle` hidden below `md`, `actions` icon buttons (`w-control h-control`) and the account avatar
   menu right; `middle` and `actions` sit in their own `Suspense`; three slots, see below) and under it the **content card** (`bg-panel`,
   `rounded-panel`, flush with the column, 4px above its bottom, no border; inside it `bg-app` is the panel colour, since the card sets
   `--semi-app` to `--semi-panel`, so sticky strips that paint `bg-app` match the card). `page="fixed"`: the card does not scroll, its panels do. `flush`: no centred
@@ -401,9 +402,9 @@ Semi's own green. A brand change is made in the brand repo (`/semi-brand`) and r
 - **Nav order:** logo + collapse button (the logo expands the rail at `lg+`) · the **main action** (`mainAction`: an
   ordinary primary button with the app's label and icon, a `Menu` when it has `items`, its icon with a Tooltip in the
   rail; or your own slot) · the groups (`sections`, `pinned`) separated by a 24px spacer with a 1px `bg-raised` line,
-  labels `text-nav-label` (10 / 500, uppercase, normal tracking, `text-faint`) in an h32 row with optional 16px icon actions (`section.right`) · the
-  **bottom row** pinned to the bottom (`tools`: 32×32 ghost icon buttons 4px apart (on a touch phone they are 44px) with a Tooltip and an optional
-  `count` badge, brand-filled, "99+"; `toolsMenu` in a ••• Menu), stacked in the rail. Items are h32, 4px apart,
+  labels `text-nav-label` (10 / 500, uppercase, normal tracking, `text-faint`) in an `h-control` row with optional 16px icon actions (`section.right`) · the
+  **bottom row** pinned to the bottom (`tools`: `w-control h-control` ghost icon buttons 4px apart (44px on a touch phone) with a Tooltip and an optional
+  `count` badge, brand-filled, "99+"; `toolsMenu` in a ••• Menu), stacked in the rail. Items are `h-control`, 4px apart,
   `rounded-control`, `text-control` 500, icon 16; inactive `text-muted`, hover `bg-item-hover`, active
   `bg-item-selected text-strong`, the fill cross-fading with `transition-nav`. Brand colour in the shell: only the main
   action and count badges.
@@ -449,7 +450,7 @@ Also:
   `ListReaderLayout`) when people look for one of many records, a `SubNav` (`Page layout="two-column"`) when the area has
   a fixed set of places. Beyond that a row opens its record (`?open=`, `DetailOverlay`) and the crumbs show the way back.
   Never nest menus or put a folder tree in the nav, and give one area either sub-items or a `SubNav`, not both.
-- Every flex / grid child that holds text gets `min-w-0` + `truncate`, so long names never push the page wider; a work page's title wraps
+- Every flex / grid child that holds text gets `min-w-0`, so long names never push the page wider: it wraps, and truncates only where a second line cannot fit (principle 7); a work page's title wraps
   instead (§4a). Under a text size Semi's own rows take a second line on touch instead (TOKENS.md "Text size").
 
 ## 4a. Page layouts and rhythm (#149)
@@ -458,7 +459,7 @@ Inside the content card, pick one of four layouts with `<Page layout="work" | "r
 
 - **Work** (`layout="work"`, default: lists, tables, workspaces): flush, no centred max-width; card padding 16 / 24 (`px-4 sm:px-6`); 16 / 16 when the body holds two or more panels in a row as a direct child (`data-panels`: `ListReaderLayout`, horizontal `ResizablePanels`; one CSS rule, nothing to pass; `WorkspaceLayout` keeps 24).
 - **Reading** (`layout="reading"`: settings, explore, articles): one column centred at max 1536px (`max-w-screen-2xl`) inside 16px card padding, 64px bottom padding; pass `titleVariant="reading"` (or `<PageTitle variant="reading">`) to opt into the 44 / 500 display title (`font-display text-title-xl font-medium`).
-- **Two-column** (`layout="two-column"` + `subNav={<SubNav … />}`: an area with sub-pages or mailbox folders): a sub-nav card 240px (`md:w-60`), flush left, padding 20 / 10; a 4px gap; the main card to the right edge, padding 24 (16 with panels in a row, see Work); no wide side padding. Below `md` the sub-nav stacks above the content. When the main card holds a `ListReaderLayout`, the list and the reader get the room first (owner priority: the rail first, then the SubNav): while the page is narrower than SubNav + gap + the main card's padding + the layout's side-by-side width (956 / 1020 / 1068px for `listWidth` sm / md / lg), the SubNav card hides and a select-like trigger at the top of the main card (`data-page-subnav-trigger`: active item icon + label, `aria-haspopup="dialog"`) opens the same `SubNav` in a left `Drawer`, closed by choosing an item (#196). It is CSS (a container query on the page, `:has([data-list-width])`), so the server HTML is exact; only a `subNav` that is a `<SubNav>` element collapses. `SubNav` sections have a group label (`text-nav-label`, 10 / 500 uppercase faint, row h32, optional 16px icon actions on the right), then items (h32, `rounded-control`, padding 4 / 16, `text-control` 500, 16px icon, 2px apart; inactive muted, hover `bg-item-hover`, active `bg-item-selected text-strong`); sections split by a 1px `bg-raised` line. `hideSubNav` (1.5.0+) lets people hide it, see "Hidden panes".
+- **Two-column** (`layout="two-column"` + `subNav={<SubNav … />}`: an area with sub-pages or mailbox folders): a sub-nav card 240px (`md:w-60`), flush left, padding 20 / 10; a 4px gap; the main card to the right edge, padding 24 (16 with panels in a row, see Work); no wide side padding. Below `md` the sub-nav stacks above the content. When the main card holds a `ListReaderLayout`, the list and the reader get the room first (owner priority: the rail first, then the SubNav): while the page is narrower than SubNav + gap + the main card's padding + the layout's side-by-side width (956 / 1020 / 1068px for `listWidth` sm / md / lg), the SubNav card hides and a select-like trigger at the top of the main card (`data-page-subnav-trigger`: active item icon + label, `aria-haspopup="dialog"`) opens the same `SubNav` in a left `Drawer`, closed by choosing an item (#196). It is CSS (a container query on the page, `:has([data-list-width])`), so the server HTML is exact; only a `subNav` that is a `<SubNav>` element collapses. `SubNav` sections have a group label (`text-nav-label`, 10 / 500 uppercase faint, row `h-control`, optional 16px icon actions on the right), then items (`h-control`, `rounded-control`, padding 4 / 16, `text-control` 500, 16px icon, 2px apart; inactive muted, hover `bg-item-hover`, active `bg-item-selected text-strong`); sections split by a 1px `bg-raised` line. `hideSubNav` (1.5.0+) lets people hide it, see "Hidden panes".
 - **List + reader** (`ListReaderLayout` + `ReaderHeader`, mail, tickets, chat): a list card and a reader card, each its own scroller (`overflow-y-auto overscroll-contain`), filling the remaining column height on `Page fixed` / `AppShell page="fixed"` with zero hand-tuned `calc()`. Open item lives in `?open=` (`useDetailParam`, Back closes) and feeds `RouteHeader` breadcrumbs via `useRecordCrumb` (`recordTitle`). Side by side only while the reader keeps 360px: a container query on the layout's own width (list width + 16px + 360px: 664 / 728 / 776px for `listWidth` sm / md / lg), not the viewport, so a rail, a `SubNav` or a side panel count; below it the reader replaces the list with a Back button (#188: at 1024px with the rail and a `SubNav` the reader would have been ~270px); the Back button follows the same split (also an app's own `onBack`), and focus moves to the reader's title on open and back to the open row on Back, never to `<body>`. `className` sizes the outer container (`data-list-reader`), `gridClassName` styles the panes' grid. The container query classes live in `@semi/ui/src`, so they need the README's `@source` line for `src` (every set-up has it). `ReaderHeader` is the general pattern for every list + reader: one sticky row, wrapping title on the left (at least 70% of the row, clamped to 3 lines, a string title in full as the native tooltip; a cut title also gets a chevron toggle with `aria-expanded` that shows it whole, since touch screens never show the tooltip, #196), `[•••]` menu then one main action on the right, top-aligned, identical button height; every other action goes into `•••`. In a narrow pane, where the actions do not fit beside a 70% title, they wrap to their own row under it, on the right (flex-wrap, so it follows the pane, not the viewport). `hideList` (1.5.0+) lets people hide the list, see "Hidden panes".
 - **Workspace header that collapses** (`Page fixed collapseHeader`, with `ListReaderLayout`; default off): for a workspace of independently scrolling panels (e.g. `ListReaderLayout`) the panels scroll alone and the page does not, so the title row, the sub-nav trigger, the intro and the toolbar above them go away together when a person scrolls a panel down (wheel, touch, scroll keys, scrollbar; never a scroll the app starts, such as `scrollIntoView` on the selected row) and the panels grow into the freed height. It comes back on a new upward gesture (wheel, touch, ↑ / PageUp / Home, after 120ms without scroll input so momentum that just arrived at the top does not open it) from a panel at its top or from anywhere no panel scrolls, by Shift+Tab from the first control of the body (focus then lands on the last control of the header), and by itself when no panel scrolls any more (content fits, a search left a short list, a wider window). While it is collapsed the page draws a "Hiện đầu trang" / "Show page header" button (`data-page-reveal`, `aria-expanded="false"`, visually hidden until focused, the first tab stop of the body): the way back for a screen reader or switch user, who never scrolls; it opens the header and moves the focus to its first control. ↑ on a row opens it only when the row's own handler did not take the key. It collapses only when a panel still scrolls after growing, so it never flickers. The hidden header is `inert`. Put the search at the top of the list panel (`sticky top-0`) and the page's main action in `SubNav header` (pinned at the top of the card, e.g. a full-width compose `Button`): both stay when the header has gone. A page that scrolls as a whole keeps `StickyContextBar` (§4e). Demo and measurements: `/demo/collapse-reader/`.
 - **Hidden panes** (1.5.0+, #250; `ListReaderLayout hideList`, `Page hideSubNav`, type `PaneHideOptions`): opt-in, off by default, for pages where people read or write long records. One ghost toggle (`sidebar` icon, named "Ẩn / Hiện danh sách", "Ẩn / Hiện menu phụ") sits at the start of the pane that stays and never moves pane: in `ReaderHeader` (a row of its own without one), before the page title (a row of its own without a title). Keys: Alt / ⌥ + `\` the list, Alt / ⌥ + `[` the sub-nav, matched by key position; ignored in fields and contenteditable, while composing, in popovers, menus and open selects (also while the focus is on their trigger; an expanded disclosure does not count), while a dialog the layout is not in is open, and when the app already took the key. With several layouts on a page the one that holds the focus takes the key, the first one that shows both panes only when none holds it; one change per key press. Both work only while the panes sit side by side: narrower, Back, the stacked sub-nav and the sheet trigger are as without the prop, also when a pane was hidden before. A hidden pane is `display: none` (out of the tab order); hidden from inside (the shortcut, an option that arrives late), focus moves to the toggle; when a resize or a layout that mounts hides the focused toggle, Back, sheet trigger or a focused element of the pane, focus moves to what took its place; a focused toggle that changes its place (a title or `ReaderHeader` comes or goes) keeps the focus. The props may change while a page is open (a flag, a role, `subNav` that loads): nothing the app draws mounts again, and `defaultHidden` applies until the person or a remembered choice decides. Only when the prop itself turns off while its toggle is focused, focus is not handed over. With nothing open the list always shows and the next opening hides it again; closing a record focuses its row. Not remembered, unless the app gives a `storageKey` (per device, read after mount: a hard load of a page that stays hidden shifts once). Do not bind these keys to something else on such a page, and do not add a hide button of your own.
@@ -495,7 +496,7 @@ the right. Props: `title`, `productName` (home bar), `logo` / `logoIcon`, `homeH
 
 - Title = the app's name only (the product's name is never put in front of a module's name).
 - On the right: icon buttons (`HEADER_ICON_BTN` + `HEADER_ICON_OFF|ON`), "Huỷ" when opened from another app, and ONE
-  green main action (`headerPrimary(enabled)`), disabled until it can run; never a second green button elsewhere on the
+  main action (`headerPrimary(enabled)`, the brand fill), disabled until it can run; never a second filled brand button elsewhere on the
   screen (a panel's own action is `BTN_SUBTLE`).
 - **There is no Home button.** Clicking the logo + title returns home in the same tab; pass `onHome` when leaving needs
   a confirmation. The bar is full width, `h-13`, `bg-app/95 backdrop-blur-xl border-b border-divider`, sticky.
@@ -548,7 +549,8 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
   single-choice radio `Menu` (`kind: "single"`, "Hộp thư: Tất cả"; `clearValue` is the default, never in the URL and
   never an active filter) or a switch chip; the row scrolls sideways, fading into a bare chevron on the side that has more, and never wraps (`filter-chip-wrap`);
   "Xoá lọc" shows while one is on; the page's views lead it in `leading`, a `ViewSwitch` ends it in `trailing`. Below
-  `md` a `PhoneFilterBar` (views · "Bộ lọc · N" · settings) opens a `FilterPanel` (full screen, sort first, one
+  640px the `SearchPill` `config` button opens `FilterSheet` (§4e); a page with views or selection uses a
+  `PhoneFilterBar` below `md` (views · "Bộ lọc · N" · settings) that opens a `FilterPanel` (full screen, sort first, one
   accordion per filter, "Xem N kết quả" at the bottom). **Long option lists (#332):** `searchable: true` on a
   `FilterSpec` (default off; turn it on where a list is long, `searchable: options.length > 10`) puts a search field
   over its options: at the top of a multi popover (↑/↓ walk the field and the checkboxes), in a single chip's popover,
@@ -577,7 +579,7 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
   phones the config button's sheet.
 - **1.0 list calm & selection (#149, #173):** no result-count row: the list sits
   16px under the filter row. Sort (`sort`) and "Chọn" (`selection`, managed with `useListSelection`) sit on the filter
-  row (`FilterChipRow` trailing; phones: `PhoneFilterBar` keeps Bộ lọc + sort / Chọn on the same row). **Selection
+  row (`FilterChipRow` trailing; phones: the `config` button, or `PhoneFilterBar` with views or selection, keeps Bộ lọc + sort / Chọn on the same row). **Selection
   mode:** `"n đã chọn"` (600) and the bulk actions (at most one filled button, the rest in `•••`) plus `"Xong"` replace
   the right side of the filter row at the exact same height — nothing pushes the list down (replacing the `DataTable`
   bulk bar on list pages). On a phone under a text size, where a label of `PhoneFilterBar` takes two lines (#249), the
@@ -774,7 +776,7 @@ Card header row: `IconTile` (or the item's image) · name (`text-lead font-semib
 
 `<IconTile name="box" tone="green" size="sm|md|lg" />`: rounded square with a soft tint of the area's tone.
 `sm` 28px (list rows) · `md` 36px (card headers) · `lg` 44px (dialogs, empty states). Nav items use a grey 16px icon in
-an h32 row; the active item is `bg-item-selected text-strong` (§4). Dashboard quick feature tiles use `w-11 h-11
+an `h-control` row; the active item is `bg-item-selected text-strong` (§4). Dashboard quick feature tiles use `w-11 h-11
 rounded-card` with their area's `TILE_TONES`.
 
 ## 8. Section heading
@@ -848,7 +850,7 @@ Related actions are one control, not a row of separate buttons (`Menu`, `SplitBu
 | G8 | Icon-only buttons have a `title` and an `aria-label`; three or more icon-only buttons in a row go into ⋯. |
 | G9 | A bulk bar has one primary + ⋯, danger last. |
 | G10 | Refresh comes only from `SubpageToolbar` `onRefresh`, never an extra button. |
-| G11 | More than two filter controls collapse into "Bộ lọc" with the active ones as chips (D6, `FilterChipRow` / `PhoneFilterBar`). |
+| G11 | On a `SubpageToolbar`, more than two `filters` collapse into "Bộ lọc" with the active ones as chips (D6); a `FilterChipRow` scrolls instead (§4d). |
 | G12 | A detail header (page or `DetailOverlay` side panel) has one primary (a `SplitButton` when it has variants) + ⋯. |
 
 `Menu` items carry an icon, a `description` line, a `shortcut` (or a short hint such as a port), `checked`
@@ -882,10 +884,10 @@ it form by form; the four lint rules below are warnings until 1.0.
   `enterKeyHint`, it keeps its own type and keypad); a prop on the control wins (`autoComplete="new-password"`, `type="text"`
   next to an `https://` addon). `number` and `money` stay text inputs with the decimal keypad, never `type="number"`; the text
   holds Vietnamese separators, so parse it in the app (strip grouping separators / locale-aware parser), not `Number()`.
-- **Small counts and hinted text (#106, #148).** A small whole number people nudge (tấn per line, copies, seats) is a `Stepper`
+- **Small counts and hinted text (#106, #148).** A small whole number people nudge (quantity per line, copies, seats) is a `Stepper`
   (− value +, a spinbutton: arrows, Page Up / Down, Home / End; the − + buttons are out of the Tab order); typed numbers stay
   `NumberInput`. A message or note that can mention a record or insert a template or plain-text snippet is a `HintTextarea`:
-  a hint row under the text ("Gõ @ để nhắc nhà cung cấp · Gõ / để chèn mẫu") and a suggestion list positioned with the Popover
+  a hint row under the text ("Gõ @ để nhắc người liên quan · Gõ / để chèn mẫu") and a suggestion list positioned with the Popover
   engine (portaled at `z-popover`, flips above near the bottom, never clipped by a pane or modal; `HintToken.insert` overrides
   what is inserted, `showValue` controls the right-hand key column, long values truncate; keyCode 229 / composing keys are left
   to the input method). For a reply box, pass `autoGrow` / `resizable` on `Textarea` or `HintTextarea` (grows from 3 rows up to
@@ -938,7 +940,7 @@ title row while the list is empty, so the view has one filled button (`primary-a
 Below `sm` the state is compact and takes at most 40% of the viewport (`EMPTY_PHONE_CAP`, P13).
 
 **Guided** (`GuidedEmptyState`, the variant `guided`, L13, #106): the first use of a page whose value needs a few steps
-(suppliers before quotes). One card: the title (one sentence, `h2`), a link to the full guide from `sm`, the steps as a
+(set up what the first result needs, then make it). One card: the title (one sentence, `h2`), a link to the full guide from `sm`, the steps as a
 carousel ("Bước 1 / 4" in `text-overline`, a visual, ‹ ›; `layout="carousel"`, the default) or as a numbered list
 (`layout="steps"`), and the one primary action. Below it, rows of ready starting points by category (`templates`: grey
 `IconTile`s, colour only where they need telling apart), each with "Xem tất cả". Below `sm` the card follows the phone
@@ -954,7 +956,7 @@ Vietnamese and come from the locale table (`errorTitle`, `notFoundMessage`, `for
 `app/` gets a `not-found.tsx` for URLs that match no group:
 
 ```tsx
-// loading.tsx  → <PageSkeleton shape="list" inShell />   (shape = the page's: cards, list or detail; inShell = no full-page height / padding)
+// loading.tsx  → <PageSkeleton shape="list" inShell />   (shape = the page's: cards, list, detail or workspace; inShell = no full-page height / padding)
 // error.tsx    → "use client"; <ErrorState headingLevel={1} onRetry={reset} detail={error.digest} />
 // not-found.tsx → <NotFound />
 ```
@@ -1010,7 +1012,7 @@ at the top of a wrapped title. **Scroll edge effect** (C-022): the body of `Moda
 `confirmDialog` show a soft fade on the edge where more content continues, only on that side and only while it does
 (a short body shows none, the end of the scroll hides it). It fades with opacity in 150ms (`transition-hover`, none under
 reduced motion), from the panel colour to transparent (right in dark and light, no token of its own), never takes a
-click (`pointer-events-none`, `aria-hidden`); the system overlay scrollbar stays as it is. Your own scroller on
+click (`pointer-events-none`, `aria-hidden`). Your own scroller on
 `bg-panel` gets it with `useScrollEdges(ref)` (`top`, `bottom`, `scrolls`, `focusable`: while it scrolls or has focus) and one
 `SCROLL_EDGE.top` / `.bottom` span per edge in a `relative` wrapper (doc `scroll-edge`). It is one form of the only gradient Semi allows (§0): never copy its value (`semi-lint` `gradient` stays an error for the forms 1.3 blocked; Tailwind 4's `bg-linear-*` / `bg-radial` / `bg-conic` and `conic-gradient` are the warning `gradient-form`; only Semi's own lines pass both). **Other vertical scroll areas** (page card, nav, drawers, popovers, menus, option
 lists, `ScrollArea`, panels) fade at the bottom edge while there is more (an overlay, the scroller's own `::after`: a sticky box of no net height
@@ -1199,7 +1201,7 @@ and is listed in `semi-lint.json` → `skip.inline-svg-path`.
 | `Icon.tsx` | `Icon`, `ICONS`, `IconName`, `IconTile`, `TILE_TONES`, `TONE_TEXT`, `TileTone` |
 | `AppHeader.tsx` | `AppHeader` (stand-alone app top bar, §4b) |
 | `PageActions.tsx` | `PageActions` (a tab's header buttons), `PageActionsSlot` + `PageActionsProvider` |
-| `Skeleton.tsx` | `Skeleton`, `SkeletonCard`, `SkeletonGrid`, `SkeletonRows`, `SkeletonList`, `SkeletonTable`, `SkeletonDetail` (shaped: list rows, table rows, a record), `PageSkeleton` (`shape` cards / list / detail), `Loading`, `BootLoader` (boot / session gate only) (§13b) |
+| `Skeleton.tsx` | `Skeleton`, `SkeletonCard`, `SkeletonGrid`, `SkeletonRows`, `SkeletonList`, `SkeletonTable`, `SkeletonDetail` (shaped: list rows, table rows, a record), `PageSkeleton` (`shape` cards / list / detail / workspace), `Loading`, `BootLoader` (boot / session gate only) (§13b) |
 | `FormActions.tsx`, `useUnsavedGuard.ts`, `formValidation.tsx`, `fieldKinds.ts` | `FormActions` (Huỷ + Lưu / Tạo, sticky on a page, `placement="modal"` footer), `useUnsavedGuard` (reload, tab close, link, back), `useFormValidation` + `FormErrorSummary` (blur, then change; Alert summary), `FIELD_KINDS` / `FieldKind` (§9b) |
 | `Feedback.tsx`, `States.tsx` | `Alert`, `Progress`, `Avatar` (`size` sm 24 · md 32 · lg 40 · xl 64 · 2xl 96, `initials={1 \| 2}`, `tone="auto \| neutral"`), `LetterAvatar` (one-letter avatar on a name colour, `vi` locale), `EmptyState` (`variant` first-use / no-results, `onClearFilters`), `ErrorState`, `NotFound`, `Forbidden` (§13, §13c) |
 | `FileDrop.tsx` | `FileDrop`, `DropZone` (compact FileDrop for a workspace panel), `DropZoneProps`, `FileDropItem`, `FileRejection`, `matchesAccept`, `formatFileSize`, `classifyFiles`, `FileRejectReason` (§13b uploads: `FileDrop` + `Progress`) |
@@ -1249,7 +1251,7 @@ visible size (`size="sm" | "md"`) and the layout stay the same.
 | Any action | `Button` (`variant` subtle (default) / surface / inverse / outline / ghost / primary / secondary (brand) / danger, `size` xs / sm / md / modal, `badge` (attention count: after the text of a button with text, else the corner), `icon`, `iconOnly` + `aria-label`, `shape="round"` for a round icon button, `loading`); `Spinner` only inside a button or field running its own action, never for a page) |
 | Where the user is in an ordered multi-step flow (checkout, onboarding, pairing, import; done / current / upcoming / skipped steps) | `StepIndicator` (§16; `Stepper` is a − value + control) |
 | Overflow actions of a row / card / page | `Menu` (icon-only "more" trigger or your own; `danger` items always last; `group`, `description`, `checked`, `loading`, `href`, `hidden`; a bottom sheet below `sm`) (§9 G2, G4, G5) |
-| Other ways to start the main action | `SplitButton` (Thêm khách hàng \| ▾ Nhập từ file, Tìm trong Data Hub) (§9 G1) |
+| Other ways to start the main action | `SplitButton` (Thêm khách hàng \| ▾ Nhập từ file) (§9 G1) |
 | Quick actions on a card or media tile | `CardActions` (inside a `group relative` card; `label` names the item) |
 | Open a record from a list and step through it | `DetailOverlay` + `useDetailParam` (§4) |
 | A record's read-only attributes (label / value pairs) | `DescriptionList` + `DescriptionItem` (1.11.0+; `label` required, `labelWidth` `sm` / `md` / `lg` = 9 / 12 / 14rem, one per page; `card={false}` inside a panel that is already a card, e.g. `DetailOverlay`'s 360px column). Real `<dl>` / `<dt>` / `<dd>`; the term sits above the value until the list's own width is label + 16rem (a container query, not the viewport, so a side column stacks too); values wrap (`break-words`); an empty value (`null`, `undefined`, `false`, `""`; `0` is a value) shows an `aria-hidden` "—" and the `emptyValue` locale string for screen readers; `numeric` = `tabular-nums`. Not `Item` (an interactive row), `KpiCard` (one number), `Field` (editable). Put it in a block with a width, never a `w-fit` flex child (`@container` = inline-size containment). No `SkeletonDetail` pairing: its skeleton has the label above the value and would jump |
@@ -1395,7 +1397,7 @@ Every exported component marks its root element with `data-semi="<ComponentName>
   from the next and the 44px areas of two select boxes never overlap. Known trade-off: a `py-2` list stays under 44px
   apart and still overlaps, so a list of select boxes keeps `py-2.5` or more; a 44px `Breadcrumb` link drops the `semi-marks` pair there, so it
   sits on the row of the "…" button (#294).
-  `Chip` (34px) is not grown here: its look is the Magnific parity issue (#190). `tests/touch-targets.spec.ts` covers
+  `tests/touch-targets.spec.ts` covers
   one of each at 390 × 844 (touch), the dense rows (one row, no overlap, no page overflow), a tap on a label row, and
   the drawn sizes at 1440.
 - Motion: animations respect `prefers-reduced-motion`.
@@ -1474,7 +1476,7 @@ answer. A "no" is fixed, or written down with its reason.
 | Factor | Measured by | Ask of each screen |
 |---|---|---|
 | Visual hierarchy | `primary-actions`, `type-mix` | Is it clear in two seconds what the screen is for and what to do next? Is there one main block, bigger than the rest (§19)? Where does the main action sit (title row, dialog footer, reader header), with no brand-coloured buttons beside it (§0, §9)? |
-| Typography | `semi-lint` (sizes, weights, case) | Do titles, labels and numbers read as three levels? Do long names wrap or truncate with the full text on hover? |
+| Typography | `semi-lint` (sizes, weights, case) | Do titles, labels and numbers read as three levels? Do long names wrap, or truncate with the full text reachable without hover? |
 | Spacing & layout | `semi density` (§4c), phone overflow | Do related things sit together and unrelated ones apart, with no result-count row between the filter bar and the list (§4d)? Does it still read at 375px, and on a 1440px screen? |
 | Colour | `contrast`, `colour-noise`, `no-fixed-tone-text` | Does every colour mean something (§3)? Would the screen still make sense in greyscale? |
 | Consistency | `semi-lint` (no own primitives), `/semi-check` phase 4 | Does the same thing look and behave the same as on the other screens (button names that name the action, icons, where the main action sits)? Are there two pages that do the same job, or a hand-made step indicator instead of `StepIndicator` (§16), `Stepper` or `GuidedEmptyState` (§9b, §13)? |
@@ -1521,7 +1523,7 @@ catches and what it must not:
   control). The fixtures are `lint/test/patterns.test.mjs`.
 - **The 1.0 design rules (#145, warnings, fixtures in `lint/test/v1-rules.test.mjs`):**
   - **`one-brand-button`:** warns on a second filled brand button (`variant="primary"` / `"secondary"`, `BTN_PRIMARY`, `BTN_SECONDARY`, `MODAL_BTN_PRIMARY`, `MODAL_BTN_SECONDARY`) in the same standalone page or modal. `AppShell` `mainAction`, separate modals, neutral variants and mutually exclusive branches (`tab === "a" && (...)`, ternaries) are excluded. Fix by moving ordinary actions to neutral variants (`subtle`, `surface`, `inverse`, `outline`, `ghost`).
-  - **`brand-colour-use`:** warns when brand utilities (`bg-primary`, `bg-secondary`, `text-primary`, `border-primary`, `bg-primary/10` …) are used outside 1.0's allowed places (main buttons, `AppShell` `mainAction`, active big-tab underline `decoration-primary`, `CountBadge`, `NewTag`). Fix with neutral tokens (`text-strong`, `bg-item-selected`, `border-outline-line`, `ring-focus`).
+  - **`brand-colour-use`:** warns when brand utilities (`bg-primary`, `bg-secondary`, `text-primary`, `border-primary`, `bg-primary/10` …) are used outside 1.0's allowed places (main buttons, `AppShell` `mainAction`, active big-tab underline `decoration-primary`, `CountBadge`, `NewTag`). Fix with neutral tokens (`text-strong`, `bg-item-selected`, `border-outline-line`; focus is `FOCUS_RING`).
   - **`text-size`** (#249): warns on a `data-text-size` / `"textSize"` that is not `dense`, `standard` or `legacy` (it renders as dense), on a computed `data-text-size` with an `undefined` / `null` branch (that branch is now dense, not the v1.4.0 sizes), on `legacy` on an element other than `<html>` (it does nothing there), and on a root layout (the first `<html>` of an `app/**/layout` file; not email or print templates) that does not say what `semi-lint.json` says (a value the code computes is not checked).
   - **`text-control-place`** (#249): warns on `text-control` on an element nobody presses (`label`, `p`, a heading, a cell …): content is `text-ui`, meta is `text-chrome`.
   - **`text-chrome-pressed`** (#249): unless the app set `"textSize": "legacy"` (nothing set is dense, 1.6.0+), warns on `text-chrome` in the `className` of an element people press (`button`, `a`, `summary`, a name that ends in `Button`, `Link` or `Tab`, `motion.button`, or a pressed `role`): chrome you press is `text-control`, a row or a sentence is `text-ui`. Under `legacy` the two are the same 12 / 18 and nothing is said. Not checked: a class constant, text inside the pressed element (a count, a hint), a pressed count or time (`tabular-nums`), a footnote link, a string that also names `text-control` (`text-chrome max-lg:text-control`), a `label`, an element pressed only through `onClick` (a row is content), a text size set only on a wrapper.
@@ -1531,7 +1533,7 @@ catches and what it must not:
   - **`filter-under-search`** (#401, a warning only): a file with a `SearchPill` and a `FilterChipRow` and no `StickyContextBar` leaves the filters stacked under the search on wide screens (§4e "Same row"). File level: a bar drawn by another file is not seen (allow it with a reason).
   - **`removed-token`:** warns on tokens, classes, CSS variables and style attributes removed in 1.0 (`bg-accent-subtle`, `border-accent-line`, `text-accent-fg`, `text-contrast`, `text-caption`, `text-label`, `text-title*`, `text-heading*`, `text-kpi`, `z-keypad`, `data-style`, `@semi/ui/styles.json`), naming the 1.0 replacement from `docs/MIGRATION-1.0.md`.
   - **`one-large-button` (#189):** warns on a second `<Button size="lg">` (or `SplitButton`) inside the same page header (`RouteHeader`, `AppHeader`, `WorkspaceHeader`, `MinimalHeader`, `ReaderHeader`, `PageHeader` or a `<header>`: its props such as `actions={…}` and its children). `lg` is the one call to action; give the other actions `md`. Mutually exclusive branches count once; `lg` outside a header is not checked.
-  - **`heading-weight`:** warns on `font-semibold` / `font-bold` (≥ 600; a `text-lead` title is 600) on `<h1>`–`<h6>`, `PageTitle`, or heading/display utilities (`text-hero`, `text-title-xl`, `text-tab-xl`, `text-section`), and `font-medium`+ on big `TextTabs` (`text-tab-xl`, weight 400). `text-overline` headings are exempt.
+  - **`heading-weight`:** warns on `font-semibold` / `font-bold` (≥ 600; a `text-lead` title is 600) on `<h1>`–`<h6>`, `PageTitle`, or heading/display utilities (`text-hero`, `text-title-xl`, `text-tab-xl`, `text-section`), and `font-medium`+ on big `TextTabs` (`text-tab-xl`, which Semi draws at 700). `text-overline` headings are exempt.
   - **Opt-in allowance (with a reason):** for owner-approved exceptions (e.g. a second brand button or a product-specific brand colour), add `// semi-lint-allow <rule-id>: <reason>` on the same or immediately preceding line, or name the file with a reason under `skip` in `semi-lint.json` (`"skip": { "one-brand-button": { "app/checkout/page.tsx": "owner: dual CTA" } }`). An allowance without a reason is ignored.
 - **Emoji as icons (`emoji-icon`):** a brand whose voice allows emoji in copy disables the rule in `semi-lint.json`.
 
@@ -1544,7 +1546,7 @@ has it) also fails when the baseline, a
 
 - **Physical / literal colors (`no-literal-palette`):** Never use neutral / white / black colour classes on any prefix or variant (`bg-white`, `text-slate-900`, `border-b-gray-200`, `divide-zinc-100`, `ring-slate-300`, `from-white`, `dark:bg-slate-800`). Always use Semantic Tokens (`bg-panel`, `bg-field`, `text-strong`, `text-body`, `text-muted`, `border-line`, `divide-divider`).
 - **Fixed chromatic text (`no-fixed-tone-text`):** `text-emerald-400`, `text-rose-700 dark:text-rose-300`, `fill-amber-500` cannot pass contrast in both themes: use `text-strong`, `text-*-fg` or `text-tone-<hue>`.
-- **Brand scale as a state colour (`accent-state-token`):** `ring-primary-500/50`, `bg-primary-500/15`, `border-primary-500/30` are not themed and vanish for light brands on light surfaces (a yellow ring is ≈ 1.3:1 on white): use `ring-focus`, `border-focus`, `bg-item-selected` / `bg-item-checked`, `border-outline-line`. `/semi-check` rewrites them.
+- **Brand scale as a state colour (`accent-state-token`):** `ring-primary-500/50`, `bg-primary-500/15`, `border-primary-500/30` are not themed and vanish for light brands on light surfaces (a yellow ring is ≈ 1.3:1 on white): use `FOCUS_RING` for focus, `border-focus`, `bg-item-selected` / `bg-item-checked`, `border-outline-line`. `/semi-check` rewrites them.
 - **Brand scale as a fill or border (`primary-fill`):** `bg-primary-500`, `hover:bg-primary-600`, `border-primary-500`. The `primary-50…900` scale is removed in 1.0. Main actions are `bg-primary hover:bg-primary-hover text-on-primary` (`BTN_PRIMARY`, §0), "on" marks `bg-inverted`, selected borders `border-outline-line`, focused ones `border-focus`; charts use `chart-1…8`. The `/semi-check` codemod rewrites `bg-primary-400…600` to `bg-primary` when the same class list has `text-white` / `text-on-primary`, and reports the rest.
 - **Solid pastel surfaces (`no-solid-pastel-surfaces`), arbitrary colours (`hex-colour-class`), literal colours in code (`literal-colour-value`), off-scale sizes (`arbitrary-text-size`).**
 - The colour / size rules read class tokens from every string literal (className, `cn()`, constants, template parts, `@apply`), not lines, so any spelling of a colour is caught.
@@ -1554,7 +1556,7 @@ has it) also fails when the baseline, a
 - Solid greys for surfaces (`bg-gray-800/900`), `border-gray-700`, hard-coded hex colour classes (`bg-[#...]`, `text-[#...]`).
 - `font-bold` / `extrabold` / `black`, or a heading heavier than 500 (`font-semibold` on a title); `text-[9px]` / `text-[10px]`; `text-xs` / `text-sm`; `uppercase` labels; ALL-CAPS button text.
 - Raw or arbitrary radii (`rounded-lg`, `rounded-[10px]`) instead of the shape tokens; `font-mono` for numbers (fine on `<code>`, `<pre>`, `CodeBlock`, `Terminal` and `textarea` / `contentEditable` code editors); coloured icon tiles in front of every card title; one decorative icon colour per card (`decorative-icon-tones`, §19).
-- Emoji or unicode pictograms as icons; filled glyphs mixed with stroke icons; stroke 2+; new inline `<svg>` paths.
+- Emoji or unicode pictograms as icons; a filled glyph as decoration (filled is for status, selection and tabs); a hand-set icon stroke; new inline `<svg>` paths.
 - Native `<select>`, `type="date"`, `type="number"`, `window.confirm` / `alert`.
 - Tokens are named by role, like the large design systems (Material, Carbon, Primer: a type role, a layer), never by
   one component: `text-figure` (was `text-kpi`), `z-sheet` (was `z-keypad`). 1.0 removed the old names; the 0.30.0 and

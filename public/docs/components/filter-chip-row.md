@@ -4,7 +4,7 @@ A list page's filters as one line of chips (icon, label, chevron; solid with the
 
 ## When to use
 
-- The filters of a list, grid or table page on desktop and iPad (md+), under its SearchPill in a StickyContextBar.
+- The filters of a list, grid or table page on desktop and iPad (md+), and on a phone too with `inline`, with its SearchPill in a StickyContextBar.
 - Facets with a few to a few hundred values each (status, channel, owner, country), more than one value at a time; turn on `searchable` for the long ones.
 - A single-choice facet (mailbox, folder, warehouse, workspace) with a default option: FilterSpec kind "single" with clearValue.
 - A list page with exactly one filter of at most 10 options: `inline` shows them all on the row, one tap each.
@@ -13,7 +13,7 @@ A list page's filters as one line of chips (icon, label, chevron; solid with the
 
 | Need | Use |
 |---|---|
-| Filters on phones (below md) | PhoneFilterBar + FilterPanel |
+| Filters on a phone | SearchPill config + FilterSheet (below 640px); PhoneFilterBar only on a page with views or selection; one short filter: `inline` |
 | One choice among 2–5 views of the same list | SegmentedControl in FilterChipRow leading (PhoneFilterBar typeItems on phones), or TextTabs as the heading |
 | Picking a value in a form field, not filtering a list | MultiCombobox (single for one value) |
 

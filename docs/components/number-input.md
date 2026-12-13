@@ -10,7 +10,7 @@ NumberInput: numbers with a touch keypad (NumPadPopup) on phones and tablets, pl
 
 | Need | Use |
 |---|---|
-| A range picked by dragging | a slider (coming in a later release) |
+| A range picked by dragging | Slider |
 
 ## Import
 

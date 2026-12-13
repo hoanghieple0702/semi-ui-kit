@@ -4,14 +4,14 @@ A message that stays on the page: info, success, warning, danger, with a title, 
 
 ## When to use
 
-- State the user must see while working (firmware update, low material, failed print).
+- State the user must see while working (an outage, a limit reached, a failed job).
 
 ## Use something else when
 
 | Need | Use |
 |---|---|
 | A passing confirmation | toast() |
-| Ask before acting | confirmDialog() |
+| Ask before a dangerous action | confirmDialog() |
 
 ## Import
 

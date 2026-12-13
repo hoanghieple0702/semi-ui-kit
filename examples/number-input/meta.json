@@ -15,7 +15,7 @@
   "instead": [
     {
       "need": "A range picked by dragging",
-      "use": "a slider (coming in a later release)"
+      "use": "Slider"
     }
   ],
   "a11y": [

@@ -12,6 +12,7 @@ A panel that slides in from the right, left, bottom or top (a sheet), with title
 
 | Need | Use |
 |---|---|
+| Filters on a phone | FilterSheet |
 | A focused task | Modal |
 | A persistent tool panel beside a canvas | SidePanel |
 

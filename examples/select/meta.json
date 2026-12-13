@@ -1,7 +1,7 @@
 {
   "title": "Select",
   "group": "Forms",
-  "description": "CustomSelect: pick one value from a list, in a field, in a toolbar, inline in a row or bare. Never the native <select>.",
+  "description": "CustomSelect: pick one value from a list, in a field, in a toolbar, inline in a row or bare. Never the native <select>. Below 640px it opens as a bottom sheet (sheet={false} keeps the popover).",
   "components": [
     "CustomSelect"
   ],

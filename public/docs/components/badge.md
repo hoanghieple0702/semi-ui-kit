@@ -1,6 +1,6 @@
 # Badge
 
-A read-only status or tag in a tone (10% fill, no border, theme-safe text; one fixed palette for every brand), tone="overlay" for text on an image or video, and the attention marks in the brand colour: CountBadge (unread, to approve; 99+ cap) and NewTag ("Mới").
+A read-only status or tag in a tone (no fill or border: a status is a filled tone icon + short text, a category a muted label; one fixed palette for every brand), tone="overlay" for text on an image or video, and the attention marks in the brand colour: CountBadge (unread, to approve; 99+ cap) and NewTag ("Mới").
 
 ## When to use
 

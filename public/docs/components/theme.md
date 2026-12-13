@@ -1,10 +1,10 @@
 # Theme
 
-Light / dark / system: ThemeScript applies the stored theme before paint, ThemeProvider keeps it, ThemeSwitcher (three-way: segmented, or variant="menu" as one icon button) and ThemeToggle switch it, useThemeUtility() puts the three in AppShell's utilities. data-theme on any element re-scopes every token inside it.
+Light / dark / system: ThemeScript applies the stored theme before paint, ThemeProvider keeps it, ThemeSwitcher (three-way: segmented, or variant="menu" as one icon button) and ThemeToggle switch it, useThemeUtility() is an AppShell `tools` item for an app without an account menu (which already holds the theme). data-theme on any element re-scopes every token inside it.
 
 ## When to use
 
-- Once in every app's root layout; the segmented switcher in settings, variant="menu" in a header or toolbar, useThemeUtility() in AppShell's utilities (and its rail).
+- Once in every app's root layout; the segmented switcher in settings, variant="menu" in a header or toolbar, useThemeUtility() in AppShell's `tools` only when there is no account menu.
 
 ## Import
 
