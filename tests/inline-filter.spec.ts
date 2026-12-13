@@ -246,8 +246,8 @@ for (const [size, px] of [["small", 28], ["regular", 34]] as const) {
   }
 }
 
-// the same-row layout (#380) with `inline`: beside the search while the bar holds 16rem + 30rem, else under it
-for (const [width, beside] of [[800, true], [740, false]] as const) {
+// the same-row layout (#429) with `inline`: beside the search while every choice and control fits, else under it
+for (const [width, beside] of [[1100, true], [800, false]] as const) {
   test(`inline in a ${width}px bar at lg: ${beside ? "one row" : "stacked"}, also while selecting`, async ({ page }) => {
     await open(page, 1280);
     await page.getByTestId("seg").evaluate((e, w) => (e.style.width = `${w}px`), width);

@@ -571,7 +571,7 @@ export function FilterChipRow({
   const showMore = inBar && typeof selection?.moreActions === "function" ? true : Boolean(moreItems?.length);
   const selectionBar = selection && (
     <>
-      <span role="status" aria-live="polite" aria-atomic="true" className={cn("text-ui font-semibold text-strong tabular-nums whitespace-nowrap px-1", inlineDef && "max-sm:mr-auto max-sm:shrink-0", inBar && "lg:min-w-[13ch] lg:text-right")}>
+      <span role="status" aria-live="polite" aria-atomic="true" className={cn("text-ui font-semibold text-strong tabular-nums whitespace-nowrap px-1", inlineDef && "max-sm:mr-auto max-sm:shrink-0", inBar && "lg:min-w-[10ch] lg:text-right")}>
         {/* not selecting, this is only measured (the bar keeps room for the widest count) */}
         {t.nSelected(selecting ? selection.selected.length : 999)}
       </span>
@@ -626,8 +626,8 @@ export function FilterChipRow({
             onSelect: () => sort.onChange(o.value),
           }))}
           trigger={
-            <Button variant="ghost" size="sm" icon="sliders" aria-label={`${t.sort}: ${currentSort.label}`} className={inBar ? "lg:w-44" : undefined}>
-              <span title={inBar ? currentSort.label : undefined} className={cn("max-w-36 truncate semi-marks", inBar && BAR_CHIP_TEXT)}>{currentSort.label}</span>
+            <Button variant="ghost" size="sm" icon="sliders" aria-label={`${t.sort}: ${currentSort.label}`} className={inBar ? "lg:w-40 lg:justify-end" : undefined}>
+              <span title={inBar ? currentSort.label : undefined} className={cn("max-w-36 truncate semi-marks", inBar && "lg:min-w-0 lg:max-w-none")}>{currentSort.label}</span>
               <Icon name="chevronDown" size="sm" className="text-muted shrink-0" />
             </Button>
           }
@@ -672,7 +672,7 @@ export function FilterChipRow({
               // beside a segmented control its "All" already clears, so on a phone this leaves the row
               data-segmented={inlineDef && isSegmented(inlineDef) ? "" : undefined}
               // in the bar it holds its place from lg, so a first filter needs no more width
-              className={cn(CLEAR, inBar && "lg:w-control lg:px-0 lg:inline-flex lg:items-center lg:justify-center", inBar && !active && "max-lg:hidden lg:invisible")}
+              className={cn(CLEAR, inBar && "relative lg:w-control lg:px-0 lg:inline-flex lg:items-center lg:justify-center", inBar && !active && "max-lg:hidden lg:invisible")}
             >
               {inBar ? (
                 <>

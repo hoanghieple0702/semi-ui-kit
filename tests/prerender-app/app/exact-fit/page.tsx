@@ -9,6 +9,7 @@ import { SearchPill, StickyContextBar } from "../../../../src/SearchPill";
 import { SegmentedControl } from "../../../../src/SegmentedControl";
 import { ViewSwitch } from "../../../../src/ViewSwitch";
 import type { FilterDef } from "../../../../src/filterParams";
+import "../text-size/text-size.css";
 
 const LONG = "Đang xử lý, chờ khách xác nhận lại địa chỉ giao hàng";
 const STATUS = [
