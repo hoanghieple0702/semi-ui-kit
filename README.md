@@ -234,4 +234,4 @@ import { ConfirmHost, ThemeProvider, ThemeScript, ToastHost } from "@semi/ui";
    npm run build:storybook && npm run test:ui
    ```
 4. Nếu sửa `lint/semi-lint.mjs` hoặc `tokens/tokens.json`: chạy `npm run sync:vendor` để cập nhật bản copy trong plugin (`check` sẽ fail nếu quên).
-5. Cập nhật `CHANGELOG.md`, chạy `npm run bump -- X.Y.Z` (cập nhật cả 4 manifest, + `tokens.css`; minor cho thay đổi token/quy tắc, major khi đổi tên/xoá component), commit và gắn tag `vX.Y.Z` ngay sau khi merge (rồi chuyển ghim của `ui-kit` trong `semi-plugins` sang tag đó; [`docs/PLUGIN.md`](docs/PLUGIN.md)).
+5. Ghi thay đổi vào một file trong [`changelog.d/`](changelog.d/README.md) (không sửa `CHANGELOG.md`). Khi phát hành: chạy `npm run bump -- X.Y.Z` (gộp các file đó vào `CHANGELOG.md`, rồi đặt tiêu đề phiên bản; cập nhật cả 4 manifest, + `tokens.css`; minor cho thay đổi token/quy tắc, major khi đổi tên/xoá component), commit và gắn tag `vX.Y.Z` ngay sau khi merge (rồi chuyển ghim của `ui-kit` trong `semi-plugins` sang tag đó; [`docs/PLUGIN.md`](docs/PLUGIN.md)).
