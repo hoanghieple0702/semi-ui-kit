@@ -7,6 +7,7 @@ import { Button } from "./Button";
 import { Icon, type IconName } from "./Icon";
 import { Menu, Tooltip } from "./Overlay";
 import { useSemiLocale } from "./locale";
+import { OneRowBarContext } from "./oneRowBar";
 import { useStickyBarPin } from "./stickyBar";
 import { STICKY_TOOLBAR } from "../styles/surfaces";
 import { cn, HIT_AREA } from "../styles/utils";
@@ -105,14 +106,12 @@ export function BarActions({
   );
 }
 
-// from lg: one wrapping row. The first child (the search) takes 16rem; the rest sit beside it when the bar has room for
-// their reserved width, else they drop to their own row, where the search fills the first one again (both grow). The
-// reserve is a fixed width, so selection mode, a ticked row or another sort never move the row: 30rem for a FilterChipRow,
-// 46rem with its page views, 16rem for any other slot. Only content wider than the reserve counts instead (min-w-auto, a
-// FilterChipRow's chips as 10rem there, through `width`, which is no layout minimum, and scroll). A hidden slot is no
-// flex item, so a search alone fills the row. CSS only: nothing to measure, no jump on load.
+// from lg: one wrapping row. The first child (the search) takes 16rem. A slot with a FilterChipRow counts at its
+// max-content, so the two are one row exactly while everything on it shows, and the row's own width is the same filtered,
+// idle or selecting (OneRowBarContext, #429); on its own row too narrow, its chips scroll. Any other slot sits beside the
+// search from 16rem. A hidden slot is no flex item, so a search alone fills the row. CSS only: nothing to measure.
 const SAME_ROW =
-  "lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-3 lg:[&>:first-child]:flex-[1_1_16rem] lg:[&>:first-child]:min-w-0 lg:[&>:not(:first-child)]:flex-[999_1_16rem] lg:[&>:not(:first-child):has([data-filter-chips])]:basis-[30rem] lg:[&>:not(:first-child):has([data-filter-chips]):has([data-filter-leading])]:basis-[46rem] lg:[&>:not(:first-child)]:min-w-auto lg:[&>:not(:first-child)]:max-w-full lg:[&_[data-filter-chips]]:w-40";
+  "lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-3 lg:[&>:first-child]:flex-[1_1_16rem] lg:[&>:first-child]:min-w-0 lg:[&>:not(:first-child)]:flex-[999_1_16rem] lg:[&>:not(:first-child)]:min-w-auto lg:[&>:not(:first-child)]:max-w-full lg:[&>:not(:first-child):has([data-filter-chips])]:basis-auto lg:[&>:not(:first-child):has([data-filter-chips])]:min-w-0";
 
 /**
  * The search and filter bar of a list page, pinned to the top of the scrolling content while the rows scroll under it.
@@ -126,7 +125,7 @@ const SAME_ROW =
  * - Pins when the search text field gets focus (250ms ease-out, instant under reduced motion, cancelled by wheel/touch;
  *   works on short lists too; chips/sort/view buttons do not pin).
  * - Stays stuck across new results (filter, sort, search): the results start right under the bar.
- * - Wide screens (1024px and up): the filter slot sits beside the search when the bar is wide enough (#380), else under it.
+ * - Wide screens (1024px and up): the filter slot sits beside the search while all of it shows (#380, #429), else under it.
  * - Exposes `data-stuck` and `data-searching` on the bar and `--sticky-pin` / `--sticky-view` on the scroller, clearing
  *   them on unmount. The pin and `data-stuck` are measured from the scroller's padding edge (where sticky children stick).
  */
@@ -138,12 +137,12 @@ export function StickyContextBar({
 }: {
   /**
    * The search (SearchPill), then the filters slot: FilterChipRow, or for a page with one filter of few options its
-   * choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row when the
-   * bar has room for a 16rem search and the width reserved for the slot: 30rem for a FilterChipRow (748px inside the bar),
-   * 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); wider content counts as
-   * it is. The reserve does not depend on selection mode or the labels, so they do not change the bar's height while the slot's content fits the reserve. In a
-   * narrower bar the filters drop to their own row and the search fills the first. Below 1024px they stack (the pill has
-   * `config`, the filters slot is `max-sm:hidden`, except a `FilterChipRow inline`). The list sits 16px under the bar.
+   * choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row while
+   * everything in a 16rem search and the FilterChipRow is fully visible; when something would be cut the filters drop to
+   * their own row and the search fills the first. The row keeps one width filtered, idle or selecting (see FilterChipRow),
+   * so these never change the number of rows. Any other slot sits beside the search when it has 16rem. Below 1024px they
+   * stack (the pill has `config`, the filters slot is `max-sm:hidden`, except a `FilterChipRow inline`). The list sits
+   * 16px under the bar.
    */
   children: React.ReactNode;
   /** Accessible name of the region ("Tìm và lọc khách hàng"); leave it out when the bar holds only a search. */
@@ -163,7 +162,7 @@ export function StickyContextBar({
       aria-label={label}
       className={cn(STICKY_TOOLBAR, "shrink-0 flex flex-col gap-2 mb-1.5", SAME_ROW, className)}
     >
-      {children}
+      <OneRowBarContext.Provider value>{children}</OneRowBarContext.Provider>
     </div>
   );
 }
