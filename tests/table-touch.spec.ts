@@ -65,6 +65,18 @@ for (const view of VIEWS) {
   });
 }
 
+// The row checkbox is not set on the text baseline: a font with another baseline added 1-3px to an airy row (#383).
+test("a selectable row stays 44px whatever the font's baseline", async ({ browser }) => {
+  const page = await open(browser, [375, false], URL);
+  await set(page, "standard", "airy");
+  for (const font of ["Times New Roman", "Courier New"]) {
+    await page.getByTestId("select").evaluate((el, font) => ((el as HTMLElement).style.fontFamily = font), font);
+    await page.getByTestId("select").locator("tbody td").evaluateAll((tds, font) => tds.forEach((td) => ((td as HTMLElement).style.fontFamily = font)), font);
+    await every(page, "select", 44, font);
+  }
+  await page.close();
+});
+
 /**
  * Distance of each header text to the top and the bottom of its cell, without the part of the border line inside the
  * cell box: half of it in a collapsed table.

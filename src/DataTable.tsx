@@ -419,7 +419,8 @@ export function DataTable<T>({
                       >
                         {selectable && (
                           <TD onClick={(e) => e.stopPropagation()} {...pinned(false, 0)}>
-                            <Checkbox checked={isSel} onChange={(on) => toggleRow(id, on)} aria-label={t.selectRow} />
+                            {/* a block, not an inline box: on the text baseline the font's metrics would add to the row's height */}
+                            <Checkbox className="flex! w-fit" checked={isSel} onChange={(on) => toggleRow(id, on)} aria-label={t.selectRow} />
                           </TD>
                         )}
                         {cells.shown.map(({ column: c, keys, span }, ci) => {
