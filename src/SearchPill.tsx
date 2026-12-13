@@ -111,7 +111,7 @@ export function BarActions({
 // idle or selecting (OneRowBarContext, #429); on its own row too narrow, its chips scroll. Any other slot sits beside the
 // search from 16rem. A hidden slot is no flex item, so a search alone fills the row. CSS only: nothing to measure.
 const SAME_ROW =
-  "lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-3 lg:[&>:first-child]:flex-[1_1_16rem] lg:[&>:first-child]:min-w-0 lg:[&>:not(:first-child)]:flex-[999_1_16rem] lg:[&>:not(:first-child)]:min-w-auto lg:[&>:not(:first-child)]:max-w-full lg:[&>:not(:first-child):has([data-filter-chips])]:basis-auto lg:[&>:not(:first-child):has([data-filter-chips])]:min-w-0";
+  "lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-3 lg:[&>:first-child]:flex-[1_1_16rem] lg:[&>:first-child]:min-w-0 lg:[&>:not(:first-child)]:flex-[999_1_16rem] lg:[&>:not(:first-child)]:min-w-auto lg:[&>:not(:first-child)]:max-w-full lg:[&>:not(:first-child):has([data-filter-chips])]:basis-auto lg:[&>:not(:first-child):has([data-filter-chips])]:min-w-0 lg:[&>:not(:first-child):has([data-filter-chips])]:w-auto";
 
 /**
  * The search and filter bar of a list page, pinned to the top of the scrolling content while the rows scroll under it.

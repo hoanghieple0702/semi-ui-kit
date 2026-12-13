@@ -356,7 +356,8 @@ at the right end.
 In a `StickyContextBar`, from lg, the row needs the same width filtered, idle or selecting, so the bar never changes its
 number of rows: chips and the sort have a fixed width, "Xoá lọc" is an icon button that keeps its place, the bulk
 action shows its icon alone (without an `icon` it keeps its text) and the selection bar takes the place of sort, "Chọn"
-and `trailing` (where it is wider than them, that room is kept while idle too).
+and `trailing` (where it is wider than them, that room is kept while idle too; so is the room of a 5-digit count).
+There `className` cannot set the row's width from lg.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
@@ -364,7 +365,7 @@ and `trailing` (where it is wider than them, that room is kept while idle too).
 | `onChange` * | `(key: string, selected: string[]) => void` |  |  |
 | `onClear` | `() => void` |  | Clears every filter; the "Xoá lọc" button shows while one is on. |
 | `leading` | `React.ReactNode` |  | Before the chips: the page's views (`<SegmentedControl>`: Đang mở · Đã đóng · Tất cả), the md+ twin of PhoneFilterBar's `typeItems`. A view is not a filter: "Xoá lọc" leaves it alone. Keep it short (2–5 views); it does not scroll. |
-| `trailing` | `React.ReactNode` |  | Extra tools at the end of the row (e.g. `ViewSwitch`). Replaced in place while `selection` is active. |
+| `trailing` | `React.ReactNode` |  | Extra tools at the end of the row (e.g. `ViewSwitch`). Replaced in place while `selection` is active; in a `StickyContextBar` they stay mounted meanwhile (hidden and inert, like sort and "Chọn"), so their state and effects live on. |
 | `sort` | `SortDef` |  | Sort menu at the right end of the filter row. |
 | `selection` | `ListSelection` |  | Selection mode ("Chọn") and bulk actions replacing the right side at the same height (zero list shift). |
 | `label` | `string` |  | Accessible name of the chip group (default "Bộ lọc"; with `inline` in effect, the filter's label). |

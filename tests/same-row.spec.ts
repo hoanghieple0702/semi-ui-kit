@@ -149,8 +149,9 @@ for (const collapsed of [false, true]) {
 }
 
 // each fixture bar at every width around its threshold: page views, only "Chọn" on the right, a bulk action with no icon,
-// `inline`, long values
-for (const id of ["full", "plain", "select-only", "no-icon", "inline"]) {
+// `inline`, a row with its own `w-full`, the English locale, long values
+for (const id of ["full", "plain", "select-only", "no-icon", "inline", "w-full", "english"]) {
+  const [select, done] = id === "english" ? ["Select", "Done"] : ["Chọn", "Xong"];
   // the light theme and the other control tiers change sizes, not the rule (touch sizes are phones only, below lg)
   for (const [theme, size] of id === "full" ? [["dark", "regular"], ["light", "small"], ["light", "large"]] : [["dark", "regular"]]) {
     test(`fixture ${id} (${theme}, ${size}): the same rows idle, filtered and selecting at every bar width`, async ({ page }) => {
@@ -177,17 +178,20 @@ for (const id of ["full", "plain", "select-only", "no-icon", "inline"]) {
       const idle = await measure();
       expect(new Set(idle.map((g) => g.oneRow)).size).toBe(2);
       const same = (states: Awaited<ReturnType<typeof measure>>, state: string) => {
-        // `inline` shows every option: a count of ticked ones does not change its width either
-        expect(Math.abs(states[0].need - idle[0].need), `${state}: the row's width`).toBeLessThan(1);
+        // the same boxes in every state, whatever the font or the count: not even a fraction of a pixel apart
+        expect(Math.abs(states[0].need - idle[0].need), `${state}: the row's width`).toBeLessThan(0.05);
         expect(states.map((g) => g.oneRow), state).toEqual(idle.map((g) => g.oneRow));
       };
       await scope.getByRole("button", { name: "Lọc", exact: true }).click();
       await scope.getByRole("button", { name: "Đổi thứ tự" }).click();
       same(await measure(), "filtered");
-      await bar.getByRole("button", { name: "Chọn", exact: true }).click();
+      await bar.getByRole("button", { name: select, exact: true }).click();
       same(await measure(), "selecting");
       await scope.getByRole("button", { name: "Đánh dấu dòng" }).click();
       same(await measure(), "ticked");
+      await scope.getByRole("button", { name: "Đánh dấu nhiều" }).click();
+      await expect(bar.getByRole("button", { name: done, exact: true })).toBeVisible();
+      same(await measure(), "12345 ticked");
     });
   }
 }
@@ -262,6 +266,44 @@ test("keyboard: hidden controls take no focus, and selection mode keeps it", asy
   await bar.getByRole("button", { name: "Xong" }).focus();
   await page.keyboard.press("Enter");
   await expect(bar.getByRole("button", { name: "Chọn", exact: true })).toBeFocused();
+});
+
+for (const width of [768, 1023]) {
+  test(`in the bar at ${width}px: only the controls of the current state take a box`, async ({ page }) => {
+    await open(page, FIXTURE, width);
+    const scope = page.getByTestId("full");
+    const bar = scope.locator(BAR);
+    await bar.locator("[data-field-frame]").waitFor();
+    await page.waitForLoadState("networkidle");
+    const done = bar.locator('button:text-is("Xong")');
+    const clear = bar.locator(`button[title="Xoá lọc"]`);
+    const select = bar.locator('button:text-is("Chọn")');
+    const sort = bar.locator('button[aria-label^="Sắp xếp"]');
+    for (const shown of [select, sort]) await expect(shown).toBeVisible();
+    for (const hidden of [done, clear]) await expect(hidden).toBeHidden();
+    await select.click();
+    await expect(done).toBeVisible();
+    for (const hidden of [select, sort]) await expect(hidden).toBeHidden();
+  });
+}
+
+test("in the bar: an open sort or overflow menu closes when selection starts or ends from code", async ({ page }) => {
+  await open(page, FIXTURE, 1600);
+  const scope = page.getByTestId("full");
+  const bar = scope.locator(BAR);
+  await bar.locator("[data-field-frame]").waitFor();
+  await page.waitForLoadState("networkidle");
+  // element.click(): no pointer goes down outside the menu, as when the app's own code changes the selection
+  const fromCode = (name: string) => scope.getByRole("button", { name }).evaluate((el) => (el as HTMLElement).click());
+  await bar.getByRole("button", { name: /^Sắp xếp/ }).click();
+  await expect(page.getByRole("menu")).toHaveCount(1);
+  await fromCode("Đánh dấu dòng");
+  await expect(bar.getByRole("button", { name: "Xong" })).toBeVisible();
+  await expect(page.getByRole("menu")).toHaveCount(0);
+  await bar.getByRole("button", { name: "Thao tác khác" }).click();
+  await expect(page.getByRole("menu")).toHaveCount(1);
+  await bar.getByRole("button", { name: "Xong" }).evaluate((el) => (el as HTMLElement).click());
+  await expect(page.getByRole("menu")).toHaveCount(0);
 });
 
 // the list-page example (views, sort, Chọn, view switch) in its docs preview: a bar narrower than its slot needs

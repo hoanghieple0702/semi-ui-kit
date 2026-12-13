@@ -39,7 +39,13 @@ import { scrollFade } from "./scrollFade";
 
 /** The one filled bulk action shown directly on the filter row in selection mode; every other action goes into •••. */
 export interface BulkAction {
+  /**
+   * The button's name. In a `StickyContextBar`: from lg it is hidden behind the `icon` (kept as the accessible name);
+   * without an `icon` it shows, cut at 160px; it is the `title` at every width. Keep a count of ticked rows out of it:
+   * the width, and so the bar's number of rows, would follow the selection.
+   */
   label: string;
+  /** In a `StickyContextBar`, from lg, the button shows this alone. */
   icon?: IconName;
   onClick: (selectedIds: string[]) => void;
   /** Button variant (default `"inverse"` inside a content card; never add a second brand primary). */
@@ -61,9 +67,15 @@ export interface ListSelection {
   onEnter: () => void;
   /** Exit selection mode and clear checked items ("Xong"). */
   onExit: () => void;
-  /** At most one filled bulk action button shown directly on the row. */
+  /**
+   * At most one filled bulk action button shown directly on the row. In a `StickyContextBar` pass it while nothing is
+   * ticked too (it is disabled then), so its room is kept and ticking a row never changes the bar's rows.
+   */
   primaryAction?: BulkAction;
-  /** Every other bulk action goes into the ••• `Menu`. */
+  /**
+   * Every other bulk action goes into the ••• `Menu`. In a `StickyContextBar` pass it while nothing is ticked too: a
+   * function or an array, also an empty one, keeps the place of •••.
+   */
   moreActions?: MenuItem[] | ((selectedIds: string[]) => MenuItem[]);
 }
 
@@ -438,7 +450,8 @@ export function FilterOptions({ def, onChange, className }: { def: FilterDef; on
  * In a `StickyContextBar`, from lg, the row needs the same width filtered, idle or selecting, so the bar never changes its
  * number of rows: chips and the sort have a fixed width, "Xoá lọc" is an icon button that keeps its place, the bulk
  * action shows its icon alone (without an `icon` it keeps its text) and the selection bar takes the place of sort, "Chọn"
- * and `trailing` (where it is wider than them, that room is kept while idle too).
+ * and `trailing` (where it is wider than them, that room is kept while idle too; so is the room of a 5-digit count).
+ * There `className` cannot set the row's width from lg.
  */
 export function FilterChipRow({
   controlSize,
@@ -462,7 +475,11 @@ export function FilterChipRow({
    * `typeItems`. A view is not a filter: "Xoá lọc" leaves it alone. Keep it short (2–5 views); it does not scroll.
    */
   leading?: React.ReactNode;
-  /** Extra tools at the end of the row (e.g. `ViewSwitch`). Replaced in place while `selection` is active. */
+  /**
+   * Extra tools at the end of the row (e.g. `ViewSwitch`). Replaced in place while `selection` is active; in a
+   * `StickyContextBar` they stay mounted meanwhile (hidden and inert, like sort and "Chọn"), so their state and effects
+   * live on.
+   */
   trailing?: React.ReactNode;
   /** Sort menu at the right end of the filter row. */
   sort?: SortDef;
@@ -567,16 +584,18 @@ export function FilterChipRow({
     : undefined;
   const bulk = selection?.primaryAction;
   const bulkIconOnly = inBar && Boolean(bulk?.icon);
-  // in the bar ••• keeps its place while a function of the ticked rows has nothing for them yet
-  const showMore = inBar && typeof selection?.moreActions === "function" ? true : Boolean(moreItems?.length);
+  // in the bar ••• keeps its place while `moreActions` has nothing for the ticked rows yet
+  const showMore = inBar ? selection?.moreActions !== undefined : Boolean(moreItems?.length);
   const selectionBar = selection && (
     <>
-      <span role="status" aria-live="polite" aria-atomic="true" className={cn("text-ui font-semibold text-strong tabular-nums whitespace-nowrap px-1", inlineDef && "max-sm:mr-auto max-sm:shrink-0", inBar && "lg:min-w-[10ch] lg:text-right")}>
-        {/* not selecting, this is only measured (the bar keeps room for the widest count) */}
-        {t.nSelected(selecting ? selection.selected.length : 999)}
+      <span role="status" aria-live="polite" aria-atomic="true" className={cn("text-ui font-semibold text-strong tabular-nums whitespace-nowrap px-1", inlineDef && "max-sm:mr-auto max-sm:shrink-0", inBar && "lg:grid lg:justify-items-end")}>
+        <span className={cn(inBar && "lg:col-start-1 lg:row-start-1")}>{selecting && t.nSelected(selection.selected.length)}</span>
+        {/* in the bar from lg the widest count gives the width, so no count and no font can change it */}
+        {inBar && <span aria-hidden className="hidden lg:block lg:invisible lg:col-start-1 lg:row-start-1">{t.nSelected(99999)}</span>}
       </span>
       {showMore && (
         <Menu
+          key={String(selecting)}
           label={t.moreActions}
           items={moreItems ?? []}
           trigger={
@@ -614,10 +633,12 @@ export function FilterChipRow({
       </Button>
     </>
   );
+  // in the bar both layers stay mounted: the `key` of each menu closes one left open across a change of `selecting`
   const idle = (
     <>
       {sort && currentSort && (
         <Menu
+          key={String(selecting)}
           label={t.sort}
           items={sort.options.map((o) => ({
             label: o.label,
