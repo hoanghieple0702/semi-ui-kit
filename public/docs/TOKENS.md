@@ -342,9 +342,11 @@ never a density fraction (no 28.8 / 25.2px):
   too; under `legacy` there is no floor.
 - **Per element**: `h-control-sm` (28, `Button size="sm"`, `BTN_SM`) and `h-control-lg` (40, `size="lg"`, `BTN_LG`) are fixed whatever the
   region's tier, drawn sizes with no touch floor of their own (a `Button` gets 44px from `BTN_HIT`; `hit: false` keeps it small); `size="xs"` / pill stay 24. `h-11-touch` stays for an app's own cells. An app's taller `h-*` on a table cell still wins over the row height.
-- **Popups and dialogs** (menus, listboxes, pickers, `Popover`, `Modal`, `CommandPalette`, `OptionSheet`) are always regular: they
-  set `data-control-size="regular"` themselves. `Drawer`, `FilterPanel` and `DetailOverlay` are panels: they follow the product
-  default (or `Drawer controlSize`). An app's own popup adds the attribute.
+- **Popups and dialogs** set `data-control-size="regular"` themselves: menus, listboxes, pickers (`OptionSheet` too), `Popover`
+  and `HoverCard`, `Modal`, `CommandDialog`, `CommandPalette`, `FeatureIntro`, `FilterPanel`, `DetailOverlay`, `ConfirmHost`,
+  `TaskHost`, `Chat` / `ChatPanel` with `placement="screen"` and `AppShell`'s phone nav. Only `Drawer` follows the product default, or
+  its `controlSize`. `FilterPanel` and `DetailOverlay` get small only through a `data-control-size="small"` wrapper inside them.
+  An app's own popup adds the attribute.
 - **Spacing**: control geometry (height, row, control padding) is fixed per tier; layout spacing (`p-card`, `gap-stack`, bar gaps) stays
   density-scaled.
 - Tokens: `--spacing-control`, `--spacing-field`, `--spacing-row` (h-row), `--spacing-control-sm`, `--spacing-control-lg`; lint

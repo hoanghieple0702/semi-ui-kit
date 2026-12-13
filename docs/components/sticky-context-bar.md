@@ -142,12 +142,13 @@ Pin behaviour (#150):
 - Pins when the search text field gets focus (250ms ease-out, instant under reduced motion, cancelled by wheel/touch;
   works on short lists too; chips/sort/view buttons do not pin).
 - Stays stuck across new results (filter, sort, search): the results start right under the bar.
+- Wide screens (1024px and up): the filter slot sits beside the search when the bar is wide enough (#380), else under it.
 - Exposes `data-stuck` and `data-searching` on the bar and `--sticky-pin` / `--sticky-view` on the scroller, clearing
   them on unmount. The pin and `data-stuck` are measured from the scroller's padding edge (where sticky children stick).
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` * | `React.ReactNode` |  | Usually SearchPill (with optional BarActions in `trailing`), then FilterChipRow (PhoneFilterBar on phones). The list sits 16px under the filter row. |
+| `children` * | `React.ReactNode` |  | The search (SearchPill), then the filters slot: FilterChipRow, or for a page with one filter of few options its choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row when the bar has room for a 16rem search and the width reserved for the slot: 30rem for a FilterChipRow (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); wider content counts as it is. The reserve does not depend on selection mode or the labels, so they do not change the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. Below 1024px they stack (the pill has `config`, the filters slot is `max-sm:hidden`). The list sits 16px under the bar. |
 | `label` | `string` |  | Accessible name of the region ("Tìm và lọc khách hàng"); leave it out when the bar holds only a search. |
 | `pin` | `boolean` | `true` | Enable the sticky position, focus-pin and `data-stuck` / `data-searching` state (default `true`). |
 | `className` | `string` |  |  |
@@ -175,6 +176,7 @@ One action (and no `menu`) is its own round button; more than one are all in a s
 
 ## Notes
 
+- **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden`. A search alone stays full width. Test: `tests/same-row.spec.ts`.
 - One per page, right under the page heading: PageTitle with `actions` (the page's one `inverse` or `primary` action + `•••` / RefreshButton) or TextTabs. Pass `<BarActions actions={…} menu={…} />` in SearchPill's `actions` prop so the page actions appear at the right of the pill, outside it, when the title row scrolls out of view: one action is a round button, several are one round `•••` menu (primary first). On phones give SearchPill `config` (one round filters-and-sort button in the pill that opens FilterPanel, badge = filter groups with a selection + 1 when the sort is not the default) instead of a PhoneFilterBar row.
 - 1.0 list pages have no result-count row: the list sits 16px under the filter row, and `sort` + `selection` ("Chọn", managed with `useListSelection`) live on FilterChipRow / PhoneFilterBar.
 - Desktop and iPad show FilterChipRow (max-md:hidden on the phone bar's sibling), phones PhoneFilterBar (md:hidden): same filters, same state.

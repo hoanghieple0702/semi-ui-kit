@@ -105,6 +105,15 @@ export function BarActions({
   );
 }
 
+// from lg: one wrapping row. The first child (the search) takes 16rem; the rest sit beside it when the bar has room for
+// their reserved width, else they drop to their own row, where the search fills the first one again (both grow). The
+// reserve is a fixed width, so selection mode, a ticked row or another sort never move the row: 30rem for a FilterChipRow,
+// 46rem with its page views, 16rem for any other slot. Only content wider than the reserve counts instead (min-w-auto, a
+// FilterChipRow's chips as 10rem there, through `width`, which is no layout minimum, and scroll). A hidden slot is no
+// flex item, so a search alone fills the row. CSS only: nothing to measure, no jump on load.
+const SAME_ROW =
+  "lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-3 lg:[&>:first-child]:flex-[1_1_16rem] lg:[&>:first-child]:min-w-0 lg:[&>:not(:first-child)]:flex-[999_1_16rem] lg:[&>:not(:first-child):has([data-filter-chips])]:basis-[30rem] lg:[&>:not(:first-child):has([data-filter-chips]):has([data-filter-leading])]:basis-[46rem] lg:[&>:not(:first-child)]:min-w-auto lg:[&>:not(:first-child)]:max-w-full lg:[&_[data-filter-chips]]:w-40";
+
 /**
  * The search and filter bar of a list page, pinned to the top of the scrolling content while the rows scroll under it.
  *
@@ -117,6 +126,7 @@ export function BarActions({
  * - Pins when the search text field gets focus (250ms ease-out, instant under reduced motion, cancelled by wheel/touch;
  *   works on short lists too; chips/sort/view buttons do not pin).
  * - Stays stuck across new results (filter, sort, search): the results start right under the bar.
+ * - Wide screens (1024px and up): the filter slot sits beside the search when the bar is wide enough (#380), else under it.
  * - Exposes `data-stuck` and `data-searching` on the bar and `--sticky-pin` / `--sticky-view` on the scroller, clearing
  *   them on unmount. The pin and `data-stuck` are measured from the scroller's padding edge (where sticky children stick).
  */
@@ -126,7 +136,15 @@ export function StickyContextBar({
   pin = true,
   className,
 }: {
-  /** Usually SearchPill (with optional BarActions in `trailing`), then FilterChipRow (PhoneFilterBar on phones). The list sits 16px under the filter row. */
+  /**
+   * The search (SearchPill), then the filters slot: FilterChipRow, or for a page with one filter of few options its
+   * choices inline (SegmentedControl, a chip row, #385), or a select. From 1024px (lg) the two share one row when the
+   * bar has room for a 16rem search and the width reserved for the slot: 30rem for a FilterChipRow (748px inside the bar),
+   * 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); wider content counts as
+   * it is. The reserve does not depend on selection mode or the labels, so they do not change the bar's height. In a
+   * narrower bar the filters drop to their own row and the search fills the first. Below 1024px they stack (the pill has
+   * `config`, the filters slot is `max-sm:hidden`). The list sits 16px under the bar.
+   */
   children: React.ReactNode;
   /** Accessible name of the region ("Tìm và lọc khách hàng"); leave it out when the bar holds only a search. */
   label?: string;
@@ -143,7 +161,7 @@ export function StickyContextBar({
       data-sticky-bar=""
       role={label ? "search" : undefined}
       aria-label={label}
-      className={cn(STICKY_TOOLBAR, "shrink-0 flex flex-col gap-2 mb-1.5", className)}
+      className={cn(STICKY_TOOLBAR, "shrink-0 flex flex-col gap-2 mb-1.5", SAME_ROW, className)}
     >
       {children}
     </div>
@@ -203,7 +221,8 @@ export function SearchPill({
   };
   /**
    * Outside the pill, at its right: the page's `<BarActions />`. With it the pill and the actions are one row; the
-   * pill takes the whole row while the actions are hidden.
+   * pill takes the whole row while the actions are hidden. In a `StickyContextBar` row beside the filters (from 1024px)
+   * the two share the search's 16rem: the pill narrows while the actions show, the filters do not move.
    */
   actions?: React.ReactNode;
   className?: string;
