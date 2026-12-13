@@ -1,5 +1,5 @@
 // Colour maths for the brand generator: sRGB hex ↔ OKLCH (Björn Ottosson's Oklab), WCAG contrast, gamut fitting.
-// No dependencies; runs in Node and in the browser (Storybook brand preview).
+// No dependencies; runs in Node and in the browser.
 
 const toLinear = (v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 const toGamma = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);

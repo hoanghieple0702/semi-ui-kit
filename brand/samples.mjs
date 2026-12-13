@@ -1,4 +1,4 @@
-// Sample brands a core change of the generator is checked on (Design Lab "So sánh", `semi-brand compare`): colours
+// Sample brands a core change of the generator is checked on (`semi-brand compare`): colours
 // that are hard for a different reason each, so a parameter that helps one brand and breaks another shows up before
 // it ships. A sample is a brand.json without the guideline (generateBrand needs only these fields).
 const base = (id, name, primary, why, extra = {}) => ({
