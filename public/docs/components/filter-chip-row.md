@@ -1,12 +1,13 @@
 # Filter chip row
 
-A list page's filters as one line of chips (icon, label, chevron; solid with the value or count when on). Each chip opens a small multi-select popover, a single-choice chip a radio menu (“Hộp thư: Tất cả”), a switch chip toggles; a `searchable` filter gets a search field over its options (a single one then opens a combobox + listbox); the page's views (SegmentedControl) can lead the row; the row scrolls sideways with ‹ › when it overflows, shows “Xoá lọc” while a filter is on and ends with `sort`, zero-shift `selection` (“Chọn” via `useListSelection`) and `ViewSwitch`. State in the URL with useFilterParams or the filterParams helpers.
+A list page's filters as one line of chips (icon, label, chevron; solid with the value or count when on). Each chip opens a small multi-select popover, a single-choice chip a radio menu (“Hộp thư: Tất cả”), a switch chip toggles; a `searchable` filter gets a search field over its options (a single one then opens a combobox + listbox); the page's views (SegmentedControl) can lead the row; the row scrolls sideways with ‹ › when it overflows, shows “Xoá lọc” while a filter is on and ends with `sort`, zero-shift `selection` (“Chọn” via `useListSelection`) and `ViewSwitch`. `inline` shows every option of a page's one filter (at most 10) on the row instead. State in the URL with useFilterParams or the filterParams helpers.
 
 ## When to use
 
 - The filters of a list, grid or table page on desktop and iPad (md+), under its SearchPill in a StickyContextBar.
 - Facets with a few to a few hundred values each (status, channel, owner, country), more than one value at a time; turn on `searchable` for the long ones.
 - A single-choice facet (mailbox, folder, warehouse, workspace) with a default option: FilterSpec kind "single" with clearValue.
+- A list page with exactly one filter of at most 10 options: `inline` shows them all on the row, one tap each.
 
 ## Use something else when
 
@@ -227,6 +228,111 @@ export default function FilterChipRowSearchable() {
 }
 ```
 
+### One filter shown in full: segmented
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import { FilterChipRow, FilterSheet, SearchPill, StickyContextBar, useFilterParams } from "@semi/ui";
+
+const ORDERS = [
+  { id: "1024", customer: "Nguyễn An", status: "new", total: 320 },
+  { id: "1025", customer: "Trần Bình", status: "packing", total: 180 },
+  { id: "1026", customer: "Lê Chi", status: "new", total: 540 },
+  { id: "1027", customer: "Phạm Dũng", status: "shipped", total: 260 },
+];
+
+export default function FilterChipRowInline() {
+  // one filter, one of 3 options + "Tất cả": a segmented control on the row, its value in the URL (?i.status=new)
+  const f = useFilterParams(
+    [
+      {
+        key: "status",
+        label: "Trạng thái",
+        kind: "single",
+        clearValue: "all",
+        options: [
+          { value: "all", label: "Tất cả" },
+          { value: "new", label: "Mới" },
+          { value: "packing", label: "Đang đóng gói" },
+          { value: "shipped", label: "Đã giao" },
+        ],
+      },
+    ],
+    { prefix: "i.", sort: { defaultSort: { key: "id", dir: "asc" }, options: [{ value: "id.asc", label: "Mã đơn" }, { value: "total.desc", label: "Giá trị cao" }] } },
+  );
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const rows = ORDERS.filter((o) => (!f.values.status.length || f.values.status.includes(o.status)) && o.customer.toLocaleLowerCase("vi").includes(q.toLocaleLowerCase("vi")));
+  if (f.sort?.key === "total") rows.sort((a, b) => b.total - a.total);
+  return (
+    <div className="flex flex-col w-full min-w-0">
+      <StickyContextBar pin={false} label="Tìm và lọc đơn hàng">
+        {/* phones: the choices stay on the row; the sort moves to the pill's config button */}
+        <SearchPill value={q} onChange={setQ} label="Tìm đơn hàng" config={{ onClick: () => setOpen(true), badge: f.sort?.key === "total" ? 1 : 0, open }} />
+        <FilterChipRow inline filters={f.filters} onChange={f.onChange} onClear={f.onClear} sort={f.sortDef} />
+      </StickyContextBar>
+      <p className="text-ui text-muted">{rows.map((o) => `#${o.id}`).join(" · ") || "—"}</p>
+      <FilterSheet open={open} onClose={() => setOpen(false)} title="Sắp xếp" filters={[]} onChange={f.onChange} onClear={f.onClear} sort={f.sortDef} />
+    </div>
+  );
+}
+```
+
+### One filter shown in full: chips
+
+```tsx
+"use client";
+
+import { FilterChipRow, useFilterParams } from "@semi/ui";
+
+const CHANNELS = [
+  { value: "web", label: "Website" },
+  { value: "shopee", label: "Shopee" },
+  { value: "lazada", label: "Lazada" },
+  { value: "tiktok", label: "TikTok" },
+  { value: "store", label: "Cửa hàng" },
+  { value: "phone", label: "Điện thoại" },
+];
+const DAYS = ["Thứ 2", "Thứ 3", "Thứ 4", "Thứ 5", "Thứ 6", "Thứ 7", "CN"];
+
+export default function FilterChipRowInlineChips() {
+  // multi-select: one toggle chip per option (?c.channel=web&c.channel=shopee); "Xoá lọc" is the "all" state
+  const channel = useFilterParams([{ key: "channel", label: "Kênh bán", options: CHANNELS }], { prefix: "c." });
+  // one of 6 to 10: a single-select chip row with the "Tất cả" chip first
+  const day = useFilterParams(
+    [{ key: "day", label: "Ngày giao", kind: "single", clearValue: "all", options: [{ value: "all", label: "Tất cả" }, ...DAYS.map((label, i) => ({ value: String(i + 2), label }))] }],
+    { prefix: "d." },
+  );
+  return (
+    <div className="flex flex-col gap-4 w-full min-w-0">
+      <FilterChipRow inline filters={channel.filters} onChange={channel.onChange} onClear={channel.onClear} />
+      <FilterChipRow inline filters={day.filters} onChange={day.onChange} onClear={day.onClear} />
+    </div>
+  );
+}
+```
+
+### Too many options to show in full
+
+```tsx
+"use client";
+
+import { FilterChipRow, useFilterParams } from "@semi/ui";
+
+const PROVINCES = ["Hà Nội", "Hải Phòng", "Quảng Ninh", "Thanh Hoá", "Nghệ An", "Huế", "Đà Nẵng", "Khánh Hoà", "Gia Lai", "Lâm Đồng", "Đồng Nai", "Cần Thơ"];
+
+export default function FilterChipRowInlineOver() {
+  // 12 options are too many to show: `inline` leaves the usual chip with its (searchable) popover
+  const f = useFilterParams(
+    [{ key: "province", label: "Tỉnh thành", icon: "mapPin", searchable: true, options: PROVINCES.map((label, i) => ({ value: `p${i + 1}`, label })) }],
+    { prefix: "p." },
+  );
+  return <FilterChipRow inline className="w-full" filters={f.filters} onChange={f.onChange} onClear={f.onClear} />;
+}
+```
+
 ## API
 
 ### FilterChipRow
@@ -246,7 +352,8 @@ at the right end.
 | `trailing` | `React.ReactNode` |  | Extra tools at the end of the row (e.g. `ViewSwitch`). Replaced in place while `selection` is active. |
 | `sort` | `SortDef` |  | Sort menu at the right end of the filter row. |
 | `selection` | `ListSelection` |  | Selection mode ("Chọn") and bulk actions replacing the right side at the same height (zero list shift). |
-| `label` | `string` |  | Accessible name of the chip group (default "Bộ lọc"). |
+| `label` | `string` |  | Accessible name of the chip group (default "Bộ lọc"; with `inline` in effect, the filter's label). |
+| `inline` | `boolean` | `false` | Show every option of the page's one filter on the row, one tap each, instead of a chip with a popover. It takes effect when `filters` holds exactly one `multi` or `single` filter with at most 10 options ("All", the `clearValue`, not counted): a single filter with "All" and up to 5 others is a SegmentedControl, else one toggle chip per option. With more options, more filters or another kind the row is as without it. Leave it off where the labels are too long for one row, or the page has page views too. While in effect, keep the row on phones (no `max-sm:hidden`): it scrolls sideways, and below 640px `sort`, "Chọn" and `trailing` are hidden (the sort goes to SearchPill `config`). |
 | `className` | `string` |  |  |
 
 ### FilterChip
@@ -279,10 +386,12 @@ field sits above it: ↑/↓ walk the field and the boxes; Escape clears the que
 - An active chip's name says the filter and its value (“Quốc gia: Đức”, or “Quốc gia · 2”); the options are named checkboxes in a group named after the filter.
 - The ‹ › buttons are for the pointer only (aria-hidden, out of the tab order): Tab reaches every chip and scrolls it into view.
 - A searchable filter's field is named “Tìm kiếm <filter>”. In a multi popover the field gets focus (on a device with a physical keyboard; on touch the popover holds it until the field is tapped), ↑/↓ walk the field and the checkboxes. A searchable single chip has aria-haspopup=dialog: its field is a combobox (aria-controls, aria-activedescendant) over a listbox of options (aria-selected on the chosen one), it opens on the chosen option, ↑/↓ Home End move, Enter picks the active option, closes and returns to the chip (with an empty query the chosen option is active; with none, Enter closes with no change). Escape clears the query first, the next one closes. Keys of an input method (Telex) never pick or close.
+- With `inline`: up to 5 options with “All” are a radiogroup named after the filter (arrows and Home / End move, Enter / Space pick, one history entry per pick); else one toggle button per option (aria-pressed; Tab, Space / Enter) in a group named after the filter.
 
 ## Notes
 
 - **Same row on wide screens (#380; product-agnostic).** From 1024px (`lg`) the filter slot sits beside the search, which is then 16rem, when the bar is wide enough for the search and the width reserved for the slot: 30rem for a `FilterChipRow` (748px inside the bar), 46rem for one with `leading` views (1004px), 16rem for any other slot (524px); only content wider than the reserve counts instead. Filters, sort and view then share the row instead of stacking under a full-width search; the chips scroll. The reserve does not depend on selection mode or the labels, so entering it, ticking a row or picking a sort never changes the bar's height. In a narrower bar the filters drop to their own row and the search fills the first. `StickyContextBar` does it for its children (the search first, then one filters slot: `FilterChipRow`, a select, or the inline choices of a one-filter page, #385); the stuck bar keeps the same layout, and the pinned actions share the search's 16rem, so the filters do not move. Below 1024px they stack as before; below 640px the pill has `config` (one round filters-and-sort button), the filter slot is `max-sm:hidden`. A search alone stays full width. Test: `tests/same-row.spec.ts`.
+- **One filter, few options (#385).** A screen with a search and exactly one filter with at most 10 options (the “All” state not counted) shows them all on the row: `inline`. One of up to 5 (a `single` filter with `clearValue`) is a SegmentedControl, one of 6 to 10 a single-select chip row, a `multi` filter toggle chips; URL state, “Xoá lọc” and the same-row layout stay as for any filter. A count is the trigger but fit has the last word: wide screens must show the set in one row (it never wraps); on phones the row scrolls sideways with its edge fade, and below 640px `sort`, “Chọn” and `trailing` are hidden there (put the sort in SearchPill `config`, selection in PhoneFilterBar). Labels too long for that, more than 10 options, two or more filters, or page views beside the filter: leave `inline` off (a chip with its popover; on phones the config button's sheet).
 - One line, never wrapping rows of chips (C-032 L3); more than one row → this row.
 - A single filter has one value in the URL (?f.box=sales) and none while its clearValue is in effect: selected is [] then (not an active filter, “Xoá lọc” resets it), so read it as selected[0] ?? clearValue. Without clearValue nothing is checked until a value is picked.
 - `leading` holds the page's views (`SegmentedControl`), the md+ twin of PhoneFilterBar typeItems. A view is not a filter: “Xoá lọc” leaves it, and it does not scroll with the chips.

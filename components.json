@@ -1765,6 +1765,7 @@
         "sort",
         "selection",
         "label",
+        "inline",
         "className"
       ],
       "doc": "docs/components/filter-chip-row.md"

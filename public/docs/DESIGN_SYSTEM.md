@@ -559,6 +559,16 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
   320px (at most the screen less 16px); long labels wrap there and in a single chip's menu (at most 360px). State lives in the URL: `useFilterParams(specs)` (or
   `readFilters` / `writeFilters` / `clearFilters` / `activeFilterCount`); a filter change is a history entry, so Back
   undoes it.
+- **One filter, few options: show them all (#385).** On a screen with a search field and exactly **one** filter with at
+  most **10** options (the "All" state not counted), every option is on the row, one tap, no menu or panel:
+  `<FilterChipRow inline>`. One of up to 5 (`kind: "single"` + `clearValue`) is a `SegmentedControl`, one of 6 to 10 a
+  single-select chip row, a multi-select filter toggle chips ("Xoá lọc" is its "All"). The value is in the URL and resets
+  like any filter; wide screens keep it on the search's row (§4e). **Fit has the last word over the count:** on a wide
+  screen the set must fit one row (it never wraps); on a narrow one it stays one row that scrolls sideways with an edge
+  fade, the chosen chip in view. Below 640px the row stays (no `max-sm:hidden`), `sort`, "Chọn" and `trailing` leave it
+  (sort: `SearchPill config`; selection: `PhoneFilterBar`). Labels too long for this, more than 10 options, two or more
+  filter groups (page views count as one): leave `inline` off, so a chip with its popover (`searchable` when long), on
+  phones the config button's sheet.
 - **1.0 list calm & selection (#149, #173):** no result-count row: the list sits
   16px under the filter row. Sort (`sort`) and "Chọn" (`selection`, managed with `useListSelection`) sit on the filter
   row (`FilterChipRow` trailing; phones: `PhoneFilterBar` keeps Bộ lọc + sort / Chọn on the same row). **Selection

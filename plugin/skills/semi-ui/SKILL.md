@@ -99,6 +99,8 @@ Full rules: `node_modules/@semi/ui/docs/DESIGN_SYSTEM.md` (§0 first).
   button opening `FilterPanel`, `PhoneFilterBar` only with views or selection), no `ResultLine`, filter and sort state in the URL (`useFilterParams`), chips on one line,
   never wrapped rows; the filter bar is the one sticky layer (a table's `stickyHeader` and a tab bar's `sticky` only when
   nothing else holds the top); bulk actions swap in place on the filter row at the same height (`useListSelection`).
+  **One filter with at most 10 options** ("All" not counted): show them all, `<FilterChipRow inline>`, on phones too
+  (no `max-sm:hidden`; the sort goes to `config`), unless the labels do not fit one row.
 - **Shape and size** (`DESIGN_SYSTEM.md` §4): 34px regular (44 on touch); SegmentedControl, PillTabs, Slider, Switch and chips are always capsules, Button, Toggle and ToggleGroup only at touch size, and SearchPill and the banner search field are always capsules; ordinary fields and containers are rounded rectangles; an inner shape is the outer radius minus its inset (`rounded-in-card-2`); one focus outline (`FOCUS_RING`), never `ring-*`.
 - **Density budgets** (`DESIGN_SYSTEM.md` §4c, measured by `semi density`): at most three frames inside each other, four
   text sizes and three colours (brand + status) in one box, text 12px from a box's sides and 8px from its top and
