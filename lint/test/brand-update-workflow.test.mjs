@@ -31,7 +31,8 @@ function run(step, env = {}) {
   const artifact = join(dir, "kit-artifact", "kit");
   mkdirSync(join(artifact, "dist"), { recursive: true });
   mkdirSync(join(artifact, ".github"));
-  for (const f of [...GENERATED, "package.json", "package-lock.json", "README.md", ".github/injected"]) writeFileSync(join(artifact, f), "new\n");
+  mkdirSync(join(artifact, "dist", "logo"));
+  for (const f of [...GENERATED, "dist/logo/mark.svg", "dist/injected.js", "package.json", "package-lock.json", "README.md", ".github/injected"]) writeFileSync(join(artifact, f), "new\n");
   const stub = (name, body) => (writeFileSync(join(bin, name), `#!/bin/bash\n${body}\n`), chmodSync(join(bin, name), 0o755));
   const realGit = spawnSync("bash", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim();
   // Remote commands are faked; local ones are real.
@@ -60,14 +61,14 @@ exit 0`,
     "gh",
     `echo "gh $*" >> "$CALLS"
 if [ "$2" = list ]; then
-  state=open
-  args="$*"
-  while [ $# -gt 0 ]; do [ "$1" = --state ] && state=$2; shift; done
-  for s in $PRS; do # PRS: states of the pull requests from the branch; "closed" includes merged ones, as in gh
-    case "$s" in *:fork) case "$args" in *isCrossRepository*) continue ;; esac; s=\${s%:fork} ;; esac # a fork's pull request: only a lookup that filters on isCrossRepository drops it
-    case "$state:$s" in all:*|open:OPEN|closed:CLOSED|closed:MERGED|merged:MERGED) echo "$s" ;; esac
-  done
-  exit 0
+  # As gh does: the states matching --state, only the --json fields, then the --jq filter (run by jq).
+  state=open; fields=; filter=.
+  while [ $# -gt 0 ]; do case "$1" in --state) state=$2 ;; --json) fields=$2 ;; --jq) filter=$2 ;; esac; shift; done
+  for s in $PRS; do # PRS: states of the pull requests from the branch, ":fork" for one from a fork
+    fork=false; case "$s" in *:fork) fork=true; s=\${s%:fork} ;; esac
+    case "$state:$s" in all:*|open:OPEN|closed:CLOSED|closed:MERGED|merged:MERGED) echo "$s $fork" ;; esac # "closed" includes merged, as in gh
+  done | jq -R -s --arg fields "$fields" '[split("\\n")[] | select(. != "") | split(" ") | {state: .[0], isCrossRepository: (.[1] == "true")} | with_entries(select(.key as $k | $fields | split(",") | index($k)))]' | jq -r "$filter"
+  exit
 fi
 [ "$2" = create ] && [ -n "$PR_REFUSED" ] && exit 1
 exit 0`,
@@ -115,9 +116,10 @@ test("pull request: only the rebuilt files are committed; skipped when one is op
   const first = run(openPr);
   assert.equal(first.status, 0, first.log);
   assert.match(first.calls, /push .*semi-update\/v9\.0\.0[\s\S]*gh pr create/);
-  // Nothing but the listed files is taken from the artifact: no extra file in the work tree, no other file changed.
+  // Nothing but the listed files is taken from the artifact, also inside dist/: no extra file in the work tree, no
+  // other file changed.
   assert.match(first.calls, /dirty \n/);
-  assert.match(first.calls, /committed AGENTS\.brand\.md BRAND\.md dist\/brand\.css dist\/brand\.json package-lock\.json package\.json \n/);
+  assert.match(first.calls, /committed AGENTS\.brand\.md BRAND\.md dist\/brand\.css dist\/brand\.json dist\/logo\/mark\.svg package-lock\.json package\.json \n/);
   const already = run(openPr, { PRS: "OPEN", BRANCH_BY: BOT });
   assert.equal(already.status, 0, already.log);
   assert.doesNotMatch(already.calls, /push|pr create/);
@@ -167,7 +169,13 @@ test("token: only the pr job can write, it runs no npm, and nothing persists cre
   assert.deepEqual(workflow.permissions, { contents: "read" });
   assert.deepEqual(build.permissions, { contents: "read" });
   assert.deepEqual(pr.permissions, { contents: "write", "pull-requests": "write" });
-  for (const step of pr.steps) assert.doesNotMatch(`${step.run ?? ""}\n${step.uses ?? ""}`, /\bnpm\b|\bnpx\b|\bnode\b|setup-node/);
+  // The pattern is checked too, so the line below it cannot pass for matching nothing.
+  const runsNode = /\bnpm\b|\bnpx\b|\bnode\b|setup-node/;
+  for (const hit of ["npm ci", "npx semi-brand check", "node x.mjs", "a && /usr/bin/node -e 1", "actions/setup-node@v4"]) assert.match(hit, runsNode);
+  for (const miss of ["rm -rf node_modules", "cp -R nodes x", "actions/download-artifact@v4"]) assert.doesNotMatch(miss, runsNode);
+  const text = (step) => `${step.run ?? ""}\n${step.uses ?? ""}`;
+  assert.ok(build.steps.some((s) => runsNode.test(text(s))));
+  for (const step of pr.steps) assert.doesNotMatch(text(step), runsNode);
   assert.doesNotMatch(JSON.stringify(build), /github\.token/);
   for (const job of [build, pr]) assert.equal(job.steps.find((s) => s.uses?.startsWith("actions/checkout")).with["persist-credentials"], false);
   assert.match(openPr.run, /core\.hooksPath=\/dev\/null commit/);

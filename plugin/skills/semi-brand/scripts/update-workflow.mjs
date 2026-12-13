@@ -129,10 +129,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "$bot"
           git switch -c "$branch"
-          # Only the files a rebuild writes are taken from the artifact.
-          rm -rf dist
-          cp -R "$RUNNER_TEMP/kit/dist" dist
-          for f in BRAND.md AGENTS.brand.md package.json package-lock.json; do cp "$RUNNER_TEMP/kit/$f" "$f"; done
+          # Only the files a rebuild writes are taken from the artifact, also inside dist/.
+          mkdir -p dist
+          rm -rf dist/logo
+          if [ -d "$RUNNER_TEMP/kit/dist/logo" ]; then cp -R "$RUNNER_TEMP/kit/dist/logo" dist/logo; fi
+          for f in dist/brand.css dist/brand.json BRAND.md AGENTS.brand.md package.json package-lock.json; do cp "$RUNNER_TEMP/kit/$f" "$f"; done
           git add -- dist BRAND.md AGENTS.brand.md package.json package-lock.json
           git -c core.hooksPath=/dev/null commit -m "Rebuild with @semi/ui $TAG"
           remote push --force origin "$branch"
