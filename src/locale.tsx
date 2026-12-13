@@ -167,6 +167,8 @@ export const vi = {
   number: (n: number) => n.toLocaleString("vi-VN"),
   results: (n: number) => `${n.toLocaleString("vi-VN")} kết quả`,
   showResults: (n: number) => `Xem ${n.toLocaleString("vi-VN")} kết quả`,
+  /** Spoken while a sheet's list is searched. */
+  resultsFound: (n: number) => `${n.toLocaleString("vi-VN")} kết quả`,
   sort: "Sắp xếp",
   viewMode: "Kiểu xem",
   viewList: "Danh sách",
@@ -392,6 +394,7 @@ export const en: SemiStrings = {
   number: (n) => n.toLocaleString("en-US"),
   results: (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "result" : "results"}`,
   showResults: (n) => `Show ${n.toLocaleString("en-US")} ${n === 1 ? "result" : "results"}`,
+  resultsFound: (n) => `${n.toLocaleString("en-US")} ${n === 1 ? "result" : "results"}`,
   sort: "Sort",
   viewMode: "View",
   viewList: "List",

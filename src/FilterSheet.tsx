@@ -3,7 +3,7 @@
 // The phone config panel of a list page (opened by the SearchPill's config button): a bottom sheet with one iOS row per
 // filter group and the sort (the current value + a chevron); a row opens that group's OptionSheet on top. Switches are
 // toggles in the row. Same props as FilterPanel, so a page swaps one for the other.
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Button } from "./Button";
 import { Switch } from "./Choice";
 import { Drawer } from "./Drawer";
@@ -53,6 +53,9 @@ export function FilterSheet({
 }) {
   const t = useSemiLocale();
   const [detail, setDetail] = useState<string | null>(null);
+  useEffect(() => {
+    if (!open) setDetail(null); // a parent closed (Back, the scrim, "Xong") takes its open child with it
+  }, [open]);
   const label = title ?? t.filters;
   const groups = filters.filter((f) => f.kind !== "switch" && f.kind !== "action");
   // the sheet that was open stays rendered while it slides out
@@ -94,7 +97,7 @@ export function FilterSheet({
             .filter((f) => f.kind === "switch")
             .map((f) => (
               <div key={f.key} className={cn(ROW, "cursor-default hover:bg-transparent active:bg-transparent")}>
-                <Switch checked={f.selected.length > 0} onChange={(c) => onChange(f.key, c ? ["1"] : [])} label={f.label} className="w-full" />
+                <Switch checked={f.selected.length > 0} onChange={(c) => onChange(f.key, c ? ["1"] : [], "replace")} label={f.label} className="w-full" />
               </div>
             ))}
           {groups.map((f) => (
@@ -118,7 +121,7 @@ export function FilterSheet({
           single={open1.kind === "single"}
           clearValue={open1.clearValue}
           searchAbove={open1.searchable === false ? Infinity : undefined}
-          onChange={(s) => onChange(open1.key, s, open1.kind === "single" ? "replace" : undefined)}
+          onChange={(s) => onChange(open1.key, s, "replace")}
         />
       )}
       {sortOpen && (

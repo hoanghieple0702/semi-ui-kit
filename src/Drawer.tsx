@@ -46,6 +46,7 @@ export function Drawer({
   nonModalAtMedium = false,
   closeButton = true,
   history = false,
+  onBodyScroll,
   children: childrenProp,
 }: {
   open: boolean;
@@ -85,6 +86,8 @@ export function Drawer({
    * Stacked sheets close one at a time. Not for a sheet whose open state is already in the URL (`useDetailParam`). @default false
    */
   history?: boolean;
+  /** The body (the scrolling part between the head and the footer) scrolled: `OptionSheet` grows a long list to large by it. */
+  onBodyScroll?: (scrollTop: number) => void;
   children: React.ReactNode;
 }) {
   const [mounted, setMounted] = useState(false);
@@ -277,6 +280,7 @@ export function Drawer({
         <div className="relative flex-1 min-h-0 flex flex-col">
           <div
             ref={bodyRef}
+            onScroll={onBodyScroll ? (e) => onBodyScroll(e.currentTarget.scrollTop) : undefined}
             // at medium most content scrolls: keyboard users scroll it here (as in confirmDialog)
             tabIndex={sheet && edges.focusable ? 0 : undefined}
             role={sheet && edges.focusable ? "group" : undefined}

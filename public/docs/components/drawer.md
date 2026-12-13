@@ -257,6 +257,7 @@ export default function DrawerNonModal() {
 | `nonModalAtMedium` | `boolean` | `false` | At `medium` the page behind stays usable: no backdrop, no focus trap, no `inert`, the page scrolls, Escape closes only from inside the sheet. At `large`, from `sm` up, and over another modal dialog, the sheet is modal. Meanwhile `--semi-sheet-inset` on the root element holds the covered height: AppShell makes room by it, another page pads its end. |
 | `closeButton` | `boolean` | `true` | The X in the head. `false` for a sheet that has its own "Xong" (Escape, the scrim and a drag down still close it). |
 | `history` | `boolean` | `false` | The sheet owns one history entry while it is open: the back swipe / Back button closes it (calls `onClose`) instead of leaving the page; closing by hand pops the entry. Filters written to the URL meanwhile (`useFilterParams`) are kept. Stacked sheets close one at a time. Not for a sheet whose open state is already in the URL (`useDetailParam`). |
+| `onBodyScroll` | `(scrollTop: number) => void` |  | The body (the scrolling part between the head and the footer) scrolled: `OptionSheet` grows a long list to large by it. |
 | `children` * | `React.ReactNode` |  |  |
 
 ## Accessibility

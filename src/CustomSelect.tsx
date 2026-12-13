@@ -162,7 +162,7 @@ export function CustomSelect({
   };
   const optionId = (i: number) => `${listId}-o-${i}`;
   const onKey = (e: React.KeyboardEvent) => {
-    if (disabled) return;
+    if (disabled || (asSheet && open)) return; // the sheet has the keys
     const current = Math.max(0, options.findIndex((o) => o.value === value));
     if (e.key === "ArrowDown" || e.key === "ArrowUp") {
       e.preventDefault();
@@ -227,7 +227,7 @@ export function CustomSelect({
             btnRef.current?.focus();
           }}
           title={ariaLabel ?? placeholder}
-          options={options.map(({ value: v, label, group, disabled: off }) => ({ value: v, label, group, disabled: off }))}
+          options={options.map(({ value: v, label, group, disabled: off, title: tip, icon }) => ({ value: v, label, group, disabled: off, title: tip, leading: iconsInList ? icon : undefined }))}
           selected={selected ? [value] : []}
           onChange={(s) => s[0] !== undefined && onChange(s[0])}
           single

@@ -107,6 +107,11 @@ matching part of the label. At least 44px high.
 | `count` | `number` |  | Rows with this choice. |
 | `query` | `string` |  | The search text: its match in the label is bold. |
 | `disabled` | `boolean` |  |  |
+| `tabIndex` | `number` |  | Roving tabindex of the list (OptionSheet): 0 for the one tab stop, -1 for the rest. |
+| `rowKey` | `string` |  | Identifies the row for the list's arrow keys. |
+| `icon` | `IconName` |  | An icon before the label (a `FilterOption.icon`). |
+| `leading` | `React.ReactNode` |  | Anything else before the label (a `CustomSelect` option's icon node). |
+| `title` | `string` |  | Tooltip. |
 
 ### MatchText
 

@@ -1119,7 +1119,12 @@
         "mode",
         "count",
         "query",
-        "disabled"
+        "disabled",
+        "tabIndex",
+        "rowKey",
+        "icon",
+        "leading",
+        "title"
       ],
       "doc": "docs/components/option-sheet.md"
     },
@@ -1517,6 +1522,7 @@
         "nonModalAtMedium",
         "closeButton",
         "history",
+        "onBodyScroll",
         "children"
       ],
       "doc": "docs/components/drawer.md"
@@ -4296,6 +4302,13 @@
       "module": "src/urlState.ts",
       "client": true,
       "summary": "Fired after a write here, so every hook on the page (and a second one) re-reads the URL."
+    },
+    {
+      "name": "PUSH_EVENT",
+      "kind": "constant",
+      "module": "src/urlState.ts",
+      "client": true,
+      "summary": "Fired after a write with `pushState` (before `URL_EVENT`): an overlay that owns a history entry counts the entries above it."
     },
     {
       "name": "HEADER_ICON_BTN",
