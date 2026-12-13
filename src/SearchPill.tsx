@@ -36,7 +36,7 @@ export interface BarAction {
   /**
    * Keep the label next to the icon when the action is the only one of the bar. Only where the icon alone is unclear,
    * could be mistaken for another or several buttons look alike; default: icon only (the label is the accessible name
-   * and the tooltip).
+   * and the tooltip). The button is at most 24rem wide: a longer label is cut with an ellipsis (the tooltip has it all).
    */
   showLabel?: boolean;
   disabled?: boolean;
@@ -81,8 +81,8 @@ export function BarActions({
       {one ? (
         <Tooltip content={one.label}>
           {one.showLabel ? (
-            <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} icon={one.icon} className="!h-11 px-4" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect}>
-              {one.label}
+            <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} icon={one.icon} className="!h-11 px-4 max-w-96" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect}>
+              <span className="min-w-0 truncate">{one.label}</span>
             </Button>
           ) : (
             <Button size="md" shape="round" variant={one.variant ?? (one.primary ? "inverse" : "surface")} iconOnly icon={one.icon} className="!size-11 [&>svg]:icon-unset-5" aria-label={one.label} disabled={one.disabled} onClick={one.onSelect} />
