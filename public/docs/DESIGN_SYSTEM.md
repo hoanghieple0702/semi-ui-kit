@@ -524,6 +524,9 @@ padding that comes from three files.
 | One line between two things | `double-line` | no `border-b` on the last row of a card (`TBody`, `ItemGroup` do it), no border next to a `divide-y` |
 | A button, switch or button-styled link inside a horizontal scroller sits in the visible part at rest (warning only, exit code unchanged; chip rows, tablists and carousels/rails whose first action is visible are left out; `semi density` checks 1280px plus 820px and 375px on touch, in dark and light) | `action-off-screen` | `DataTable` `priority` on secondary columns so actions fit, row actions in `DetailOverlay` or `•••`, or wrap the toolbar |
 
+`type-mix` and `colour-noise` judge boxes inside the page, not the page itself: the layout's page column (`<main>`,
+`AppShell`'s content) whatever its height, or a box 90% of the viewport tall or more.
+
 Not counted: controls and chips (their size is the style's), trees (`FileTree` rows are dense on purpose), field
 frames (a composer: a field and its buttons), charts, code and drawings, text a scroller or a clamp hides. Two
 attributes cover the rest, and review lists both:
@@ -601,7 +604,8 @@ action: `inverse`, or the brand `primary` when it is the page's commit action; a
   to two as chips, more collapse into "Bộ lọc"), or `collapseFilters` for its `left`, and `secondaryActions`.
 - The app-wide "Tìm hoặc tạo" box is one `CommandPalette` in the root layout (⌘K / Ctrl+K, `openCommandPalette()`):
   places from the layout, each page's actions and records from `useRegisterCommands`; groups under `text-overline`
-  headings; ⌘↵ opens an item with `href` in a new tab.
+  headings; ⌘↵ opens an item with `href` in a new tab, under the app's `basePath` (write `href` as for `next/link`; an
+  address another app serves on the same origin must be an absolute URL).
 
 ## 4e. StickyContextBar behaviour
 

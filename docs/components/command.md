@@ -138,7 +138,7 @@ listbox; the active option follows aria-activedescendant so focus never leaves t
 | `label` | `string` |  | Accessible name of the listbox (default from the locale). |
 | `inputEnd` | `React.ReactNode` |  | Shown at the end of the input row (an Esc key cap). |
 | `footer` | `React.ReactNode` |  | Shown under the list (a key legend). |
-| `onOpenInNewTab` | `(item: CommandItem) => void` |  | ⌘↵ / Ctrl+↵ on an item with `href` (default: open `href` in a new tab). |
+| `onOpenInNewTab` | `(item: CommandItem) => void` |  | ⌘↵ / Ctrl+↵ on an item with `href` (default: open `href`, under the app's `basePath`, in a new tab). |
 
 ### CommandDialog
 

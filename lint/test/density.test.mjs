@@ -275,3 +275,21 @@ test("density: action-off-screen warns (exit 0) at 820/375 touch across dark,lig
     await browser.close();
   }
 });
+
+test("density: a layout's page column (<main>) is the page whatever its height; a card with the same text is not (#428)", async (t) => {
+  const pw = await chromium();
+  const browser = pw && (await launchChromium(pw).catch((e) => void t.diagnostic(e.message)));
+  if (!browser) return t.skip(process.env.PW_CHROMIUM ? `the browser in PW_CHROMIUM (${process.env.PW_CHROMIUM}) did not start` : "no Chrome / Playwright browser here");
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  const text = [30, 24, 20, 16, 12].map((px, i) => `<p style="margin:0;font-size:${px}px;color:${["#c00", "#080", "#00c", "#a0a", "#222"][i]}">Đơn hàng</p>`).join("");
+  // AppShell's shape: a rounded surface under 90% of the viewport.
+  const frame = "height:600px;padding:16px;background:#fff;border:1px solid #ccc;border-radius:16px";
+  const rules = async (tag, attrs = "") => {
+    await page.setContent(`<body style="font:14px/1.5 sans-serif;margin:0;padding:24px;background:#eee"><${tag}${attrs} style="${frame}">${text}</${tag}></body>`);
+    return (await page.evaluate(densityAudit, {})).map((h) => h.rule);
+  };
+  assert.deepEqual(await rules("main"), []);
+  assert.deepEqual(await rules("div", ' role="main"'), []);
+  assert.deepEqual(await rules("div"), ["type-mix", "colour-noise"]);
+});

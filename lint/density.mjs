@@ -306,10 +306,11 @@ export function densityAudit(opts) {
   }
 
   // type-mix and colour-noise: per box that is not the whole page (no box inside it is counted twice: the
-  // innermost box owns its text).
+  // innermost box owns its text). The page is a layout's page column (<main>, AppShell's content) whatever its
+  // height, or any box nearly as tall as the viewport.
   const tall = innerHeight * 0.9;
   for (const box of boxList) {
-    if (box.getBoundingClientRect().height > tall) continue;
+    if (box.matches("main, [role=main]") || box.getBoundingClientRect().height > tall) continue;
     const sizes = new Set();
     const hues = new Set();
     const mark = (c) => {
