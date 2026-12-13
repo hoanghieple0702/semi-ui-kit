@@ -1107,6 +1107,28 @@
       "doc": "docs/components/ai-chat.md"
     },
     {
+      "name": "CheckRow",
+      "kind": "component",
+      "module": "src/CheckRow.tsx",
+      "client": true,
+      "summary": "One choice of a list in a sheet (iOS style): the label, its count and a check mark at the end while chosen. A radio (`mode=\"single\"`, put in a `role=\"radiogroup\"`) or a checkbox (`\"multi\"`, in a `role=\"group\"`). `query` bolds the matching part of the label. At least 44px high.",
+      "props": [
+        "label",
+        "checked",
+        "onChange",
+        "mode",
+        "count",
+        "query",
+        "disabled",
+        "tabIndex",
+        "rowKey",
+        "icon",
+        "leading",
+        "title"
+      ],
+      "doc": "docs/components/option-sheet.md"
+    },
+    {
       "name": "Chip",
       "kind": "component",
       "module": "src/Chip.tsx",
@@ -1337,7 +1359,8 @@
         "buttonClassName",
         "id",
         "title",
-        "aria-label"
+        "aria-label",
+        "sheet"
       ],
       "doc": "docs/components/select.md"
     },
@@ -1497,6 +1520,9 @@
         "defaultDetent",
         "onDetentChange",
         "nonModalAtMedium",
+        "closeButton",
+        "history",
+        "onBodyScroll",
         "children"
       ],
       "doc": "docs/components/drawer.md"
@@ -1768,6 +1794,27 @@
       "module": "src/FilterPanel.tsx",
       "client": true,
       "summary": "The full filter set in a modal panel: full screen on phones, a right side sheet from `sm` (also the \"Bộ lọc\" panel of a desktop page with more filters than its chip row shows). Changes apply at once (the list behind updates); \"Xem N kết quả\" closes. Focus moves in, is trapped, and returns to the opener; Escape closes.",
+      "props": [
+        "open",
+        "onClose",
+        "filters",
+        "onChange",
+        "onClear",
+        "sort",
+        "resultCount",
+        "title",
+        "search",
+        "history",
+        "children"
+      ],
+      "doc": "docs/components/filter-panel.md"
+    },
+    {
+      "name": "FilterSheet",
+      "kind": "component",
+      "module": "src/FilterSheet.tsx",
+      "client": true,
+      "summary": "The phone config panel of a list page (opened by the SearchPill's config button): a bottom sheet with one iOS row per filter group and the sort (the current value + a chevron); a row opens that group's OptionSheet on top.",
       "props": [
         "open",
         "onClose",
@@ -2227,6 +2274,27 @@
         "aria-labelledby"
       ],
       "doc": "docs/components/option-cards.md"
+    },
+    {
+      "name": "OptionSheet",
+      "kind": "component",
+      "module": "src/OptionSheet.tsx",
+      "client": true,
+      "summary": "A bottom sheet to choose among options (iOS style): check rows, a search field and \"Gợi ý\" only above a few options, footer [Bỏ chọn] [Xong].",
+      "props": [
+        "open",
+        "onClose",
+        "title",
+        "options",
+        "selected",
+        "onChange",
+        "single",
+        "clearValue",
+        "clearable",
+        "searchAbove",
+        "history"
+      ],
+      "doc": "docs/components/option-sheet.md"
     },
     {
       "name": "Tooltip",
@@ -3446,6 +3514,18 @@
         "children"
       ],
       "doc": "docs/components/locale.md"
+    },
+    {
+      "name": "MatchText",
+      "kind": "component",
+      "module": "src/matchText.tsx",
+      "client": false,
+      "summary": "`text` with the first match of `query` in bold (marks and case ignored); plain text without a query.",
+      "props": [
+        "text",
+        "query"
+      ],
+      "doc": "docs/components/option-sheet.md"
     }
   ],
   "hooks": [
@@ -3872,6 +3952,13 @@
       "summary": "The rows in DataTable's order for `sort`: numbers by value, text in Vietnamese order with numbers inside compared as numbers (\"SO-9\" before \"SO-10\"), empty values (`null` / `undefined`) last in both directions, ties in their input order. No sort, or a key no column has, returns `rows` itself."
     },
     {
+      "name": "matchRange",
+      "kind": "function",
+      "module": "src/matchText.tsx",
+      "client": false,
+      "summary": "The [start, end) range of the first match of `query` in `text` (marks and case ignored), or null."
+    },
+    {
       "name": "currentSearch",
       "kind": "function",
       "module": "src/urlState.ts",
@@ -4070,6 +4157,13 @@
       "summary": "Height of the bar above the safe area; AppShell pads its main scroll area by this much."
     },
     {
+      "name": "SHEET_SEARCH_ABOVE",
+      "kind": "constant",
+      "module": "src/OptionSheet.tsx",
+      "client": true,
+      "summary": "More options than this get the search field and \"Gợi ý\"."
+    },
+    {
       "name": "RecordCrumbContext",
       "kind": "constant",
       "module": "src/RouteHeader.tsx",
@@ -4208,6 +4302,13 @@
       "module": "src/urlState.ts",
       "client": true,
       "summary": "Fired after a write here, so every hook on the page (and a second one) re-reads the URL."
+    },
+    {
+      "name": "PUSH_EVENT",
+      "kind": "constant",
+      "module": "src/urlState.ts",
+      "client": true,
+      "summary": "Fired after a write with `pushState` (before `URL_EVENT`): an overlay that owns a history entry counts the entries above it."
     },
     {
       "name": "HEADER_ICON_BTN",

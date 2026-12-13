@@ -161,7 +161,8 @@
     "description": "Filters on phones: one segmented pill (the page's views · Bộ lọc with the count · sort and view settings) that opens a full-screen panel: sort first, booleans as switches, one accordion per filter (a radio group for a single-choice one, with a search field over it when `searchable`), “Xem N kết quả” at the bottom. From sm the panel is a side sheet, also the “Bộ lọc” panel of a page with more filters than its chip row shows.",
     "components": [
       "PhoneFilterBar",
-      "FilterPanel"
+      "FilterPanel",
+      "FilterSheet"
     ]
   },
   {
@@ -384,6 +385,17 @@
     "description": "The shared dialog: full screen on phones, a centred panel from sm up, with title, description, body and footer. Focus is trapped and returns to the opener.",
     "components": [
       "Modal"
+    ]
+  },
+  {
+    "id": "option-sheet",
+    "title": "Option sheet",
+    "group": "Overlays",
+    "description": "A bottom sheet to choose among options, iOS style: check rows, a search field and suggestions only above 5 options, \"Bỏ chọn\" · \"Xong\" in the footer. One choice closes on a pick, several stay open. The sheet of every filter group on a phone (FilterSheet) and of every CustomSelect below 640px.",
+    "components": [
+      "OptionSheet",
+      "CheckRow",
+      "MatchText"
     ]
   },
   {
