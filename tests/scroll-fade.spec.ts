@@ -327,7 +327,7 @@ test("a Menu's panel takes the fade", async ({ page }) => {
 });
 
 // Without scroll-driven animations the reader panel's height is the --sticky-room that src/stickyBar.ts writes per
-// scroll. This browser has them, so CSS still draws the panel: the JS number must agree with what CSS draws.
+// scroll. This browser has them, so the animation is switched off: the panel is then as tall as CSS makes the variable.
 test("without scroll-driven animations --sticky-room follows the scroll: the room from the panel to the bottom of the view", async ({ page }) => {
   await page.addInitScript(() => {
     const supports = CSS.supports.bind(CSS) as (...a: string[]) => boolean;
@@ -336,13 +336,15 @@ test("without scroll-driven animations --sticky-room follows the scroll: the roo
   await page.setViewportSize({ width: 1440, height: 700 });
   await page.goto("/demo/sticky-reader/?open=m-1");
   await page.waitForFunction(() => !!document.getElementById("main")?.style.getPropertyValue("--sticky-room"));
+  await page.addStyleTag({ content: "[data-reader-pane] { animation: none !important; }" });
   const pin = await page.evaluate(() => parseFloat(document.getElementById("main")!.style.getPropertyValue("--sticky-pin")));
   const off = () =>
     page.evaluate(() => {
       const main = document.getElementById("main")!;
       const pane = document.querySelector("[data-reader-pane]")!.getBoundingClientRect();
       const view = main.getBoundingClientRect().top + main.clientTop + main.clientHeight;
-      return Math.abs(view - pane.top - parseFloat(main.style.getPropertyValue("--sticky-room")));
+      // the number is the room, and the panel takes it: it ends at the bottom of the view
+      return Math.max(Math.abs(view - pane.top - parseFloat(main.style.getPropertyValue("--sticky-room"))), Math.abs(view - pane.bottom));
     });
   const rooms: number[] = [];
   for (const y of [0, Math.round(pin / 2), pin + 1, pin + 250]) {

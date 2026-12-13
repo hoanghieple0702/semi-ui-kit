@@ -8,7 +8,8 @@ const PRERENDER_BASE = `http://127.0.0.1:${PRERENDER_PORT}`;
 // what is tested. Measured by the runner it grows with the machine's load and a held gesture becomes two (#398): the
 // page's clock is paused instead, and only `pause` moves it on. Native scrolling is not on that clock.
 async function pauseClock(page: Page) {
-  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+  // a minute ahead: the clock runs on between the read and the pause, and a time already past is refused
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 60_000));
 }
 /** `ms` of page time after what was just sent has been handled (real time for the browser's own scroll). */
 async function pause(page: Page, ms: number) {
