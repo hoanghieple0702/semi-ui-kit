@@ -237,6 +237,7 @@ for (const dir of ["ltr", "rtl"] as const) {
     await page.waitForFunction(() => !!document.getElementById("main")?.style.getPropertyValue("--sticky-pin"));
     await page.evaluate((d) => { document.documentElement.dir = d; document.getElementById("main")!.scrollTop = 5; }, dir);
     await page.setViewportSize({ width: 1430, height: 700 });
+    await page.waitForFunction(() => document.getElementById("main")!.hasAttribute("data-scroll-fade"), null, { timeout: 5000 });
     const r = await page.evaluate(() => {
       const main = document.getElementById("main")!;
       const pane = document.querySelector("[data-reader-pane]")!.getBoundingClientRect();
@@ -246,7 +247,7 @@ for (const dir of ["ltr", "rtl"] as const) {
       const x = parseFloat(main.style.getPropertyValue("--semi-fade-x"));
       return { on: main.hasAttribute("data-scroll-fade"), w, x, left: m.left + main.clientLeft, right: m.left + main.clientLeft + main.clientWidth, pane: [pane.left, pane.right], list: [list.left, list.right] };
     });
-    test.skip(!r.on, "the page itself does not fade here");
+    expect(r.on, "the page scroller fades beside the reader pane").toBe(true);
     // the box starts at the inline start and ends where the pane starts
     const start = dir === "ltr" ? r.left + r.x : r.right - r.x - r.w;
     const end = start + r.w;
