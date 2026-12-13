@@ -8,15 +8,12 @@ import { ThemeSwitcher } from "../src/ThemeProvider";
 import { DocsShell } from "../site/DocsShell";
 import pkg from "../package.json";
 import { Badge } from "../src/Badge";
-import { BrandPreviewHost } from "./BrandPreview";
-import { LabHost } from "./LabPreview";
 import { ComponentInspector } from "./inspector/Inspector";
 import { InspectorToggle } from "./inspector/InspectorToggle";
 
 const ICON_COUNT = Object.keys(ICONS).length;
 
-/** Semi's own docs: the shared DocsShell (site/) plus the Semi pages and the style / brand previews. `/brand/` and `/lab/`
- *  are not in the menu (#415): they open by URL. */
+/** Semi's own docs: the shared DocsShell (site/) plus the Semi pages. */
 const START: ShellNavSection[] = [
   {
     label: "Bắt đầu",
@@ -59,11 +56,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         }
       >
         {children}
-        {/* What is previewed on every page: a brand (Brand preview) and a draft of core values (Design Lab) */}
-        <div className="fixed bottom-20 md:bottom-4 right-4 z-toast flex flex-col items-end gap-2">
-          <LabHost />
-          <BrandPreviewHost />
-        </div>
       </DocsShell>
       {/* Hover a piece of an example: its component name, description and page (#194). Outside main: its live region
           and card are not part of the page column. */}

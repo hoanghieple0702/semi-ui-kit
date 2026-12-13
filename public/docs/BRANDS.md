@@ -60,7 +60,7 @@ Mở thư mục đó bằng Claude Code (hoặc agent có plugin `ui-kit`).
 | Font | Geist (+ Montserrat Alternates cho hero, tab lớn) | Font giao diện bắt buộc; font hiển thị tuỳ chọn (không có thì dùng font giao diện). Chọn trong danh sách, hoặc tên một Google Font có tiếng Việt |
 | Giọng văn | Thân thiện · gọi "bạn" · không emoji | Agent soạn nháp 2 nên / 2 không nên và câu mẫu cho nút, lỗi, trạng thái trống để bạn sửa |
 
-Đã có `brand.json` (vd. copy từ trang Brand preview của docs, <https://hoanghuynh296.github.io/semi-ui-kit/brand/>, bằng "Copy lệnh cho agent")? Dán vào `/semi-brand`: agent
+Đã có `brand.json` (vd. của một kit khác)? Dán vào `/semi-brand`: agent
 lấy mọi lựa chọn trong đó và chỉ hỏi phần còn thiếu.
 
 👉 *Bạn làm:* chọn. *Agent làm:* tạo repo kit (`package.json`, `brand.json`, workflow GitHub Pages), cài `@semi/ui`
@@ -342,7 +342,7 @@ tag mới): `brand.css` cũ đặt các biến mà 1.0 không còn đọc (`--se
 theo style).
 
 Con số duy nhất của cách sinh (`hoverStep`) nằm ở `brand/params.mjs`, giống nhau cho mọi thương hiệu. Người bảo trì Semi
-thử nó trên trang **Design Lab** của docs, kèm so sánh trên các brand mẫu, trước khi đổi ([LAB.md](LAB.md)); đổi nó là
+kiểm nó trên các brand mẫu (`semi-brand compare --params <file>`) trước khi đổi; đổi nó là
 thay đổi core: mọi kit đổi màu hover khi build lại.
 
 Chi tiết kỹ thuật: bộ sinh màu nằm ở `@semi/ui/brand` (`generateBrand`), lệnh trong kit là `semi-brand build | check`

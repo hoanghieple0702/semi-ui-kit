@@ -170,8 +170,6 @@ test("semi-brand build writes the kit, check catches a stale file, storybook enc
   execFileSync("node", [CLI, "check"], { cwd: dir });
   writeFileSync(join(dir, "brand.json"), JSON.stringify(brand({ name: "3D Noobs", package: "@3dnoobs/brand", primary: "#2563EB" })));
   assert.throws(() => execFileSync("node", [CLI, "check"], { cwd: dir, stdio: "pipe" }));
-  const url = execFileSync("node", [CLI, "storybook"], { cwd: dir, encoding: "utf8" }).trim();
-  assert.equal(JSON.parse(Buffer.from(url.split("#brand=")[1], "base64url").toString()).primary, "#2563EB");
   rmSync(dir, { recursive: true });
 });
 

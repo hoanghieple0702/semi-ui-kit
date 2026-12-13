@@ -1,5 +1,5 @@
 // Every sample brand (./samples.mjs) generated with two sets of generator parameters (./params.mjs), side by side:
-// the check a core change of the generator needs before it ships (Design Lab "So sánh", `semi-brand compare`).
+// the check a core change of the generator needs before it ships (`semi-brand compare`).
 // No Node imports: the docs site runs it in the browser.
 import { deltaE } from "./color.mjs";
 import { generateBrand } from "./generate.mjs";
@@ -42,7 +42,7 @@ export function compareSamples({ tokens }, { before, after, samples = SAMPLES } 
   });
 }
 
-/** Rows of the comparison as text (the CLI and lab-apply print it). */
+/** Rows of the comparison as text (the CLI prints it). */
 export function formatComparison(rows) {
   const pad = (s, n) => String(s).padEnd(n);
   const fill = (x) => (x.error ? "lỗi" : `${x.primary.on} · hover ${x.primary.hover}`);

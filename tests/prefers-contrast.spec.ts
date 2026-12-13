@@ -11,7 +11,7 @@ import { CONTRAST_FILLS, CONTRAST_SURFACES, contrastRatio, CONTROL_LINES, TEXT_T
 import { a11yAudit } from "../lint/a11y.mjs";
 import { a11yHits } from "./contrast";
 
-const PAGES = ["/", "/components/", "/foundations/", "/foundations/text-size/", "/icons/", "/brand/", "/lab/", "/demo/app-shell/", ...(docs as { id: string }[]).map((d) => `/components/${d.id}/`)];
+const PAGES = ["/", "/components/", "/foundations/", "/foundations/text-size/", "/icons/", "/demo/app-shell/", ...(docs as { id: string }[]).map((d) => `/components/${d.id}/`)];
 const THEMES = ["dark", "light"] as const;
 const STAGED = ["/staged/orders", "/staged2/orders"].map((p) => `http://127.0.0.1:${PRERENDER_PORT}${p}`);
 type Theme = (typeof THEMES)[number];

@@ -177,7 +177,6 @@ const llms = [
   "- [Introduction](./): what Semi is, install, resources for agents",
   "- [Components](./components/): every component with a live example",
   "- [Foundations](./foundations/): surface tokens, type scale, icon registry",
-  "- [Brand preview](./brand/): preview a brand on every page before creating its kit",
   "",
   "## Components",
   "",
