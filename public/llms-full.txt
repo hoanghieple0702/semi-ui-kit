@@ -1597,8 +1597,21 @@ are the app's); the parts draw it and report `onSend` / `onStop` / `onRetry` / `
 **Semantic Icon Guide** in `docs/ICONS.md`: every icon has an explicit purpose, do's & don'ts, and canonical action mapping
 (e.g. `trash` for delete, `close` for dialog dismiss, `refresh` for sync, `sliders` for process parameters, `user` for profile, `filter` for search filters).
 
-Round caps and joins. **Outline by default**, beside text, in lists and toolbars. **Filled** (`<Icon filled>`) for emphasis: status marks (also a grey status), the selected item, tab bars, swipe actions; a glyph without a filled twin stays
-outline. **The stroke follows the text beside it**: the role's own under a text size (TOKENS.md), 2 without one, thicker
+Round caps and joins. **Outline by default**, beside text, in lists and toolbars. **Filled** (`<Icon filled>`) for
+emphasis, and only where the glyph says a state (Apple's SF Symbols `.fill` practice). A name has a twin
+(`src/iconFilled.ts`, shown on `/icons/`) when it is one of:
+
+| Group | When to fill | Examples |
+|---|---|---|
+| Status | the mark of a state, also a grey one (a grey `Badge` with a category icon stays outline; `Alert` and a status tone always fill) | `check`, `alert`, `clock`, `block`, `packageCheck` |
+| Selection and toggle | on, chosen, active (off stays outline) | `heart`, `star`, `thumbsUp`, `thumbsDown`, `pin`, `bell`, `lock`, `filter`, `mic` |
+| Navigation destination | the selected tab or rail item | `home`, `grid`, `user`, `inbox`, `cart`, `settings` |
+| Swipe action | the glyph on the coloured surface | `trash`, `pin`, `mail` |
+| Media transport | playback controls | `play`, `pause`, `stop`, `skipForward` |
+
+Plain verbs and shapes (`plus`, `close`, `search`, `refresh`, chevrons, arrows, `more`, the editor set, brand marks) have
+none and stay outline; `filled` on them (or on an unknown name) draws the outline. A new twin is one original even-odd
+path in the 24 box, as large as the outline with its stroke, legible at 16px. **The stroke follows the text beside it**: the role's own under a text size (TOKENS.md), 2 without one, thicker
 beside semibold and bold text. Never write `strokeWidth` (`thick-stroke`). One size, one stroke and optical alignment in
 one list. Size by role (1.5.0+): `<Icon size="xs|sm|md|md-control|lg|xl">`
 (a tag or check · chevron, close, in-field, meta · beside `text-ui` · beside `text-control` · icon-only bar button, tab bar ·
@@ -2179,7 +2192,7 @@ Mọi dự án web thuộc Semi (bao gồm `3D Noobs Studio`, `auton`, `iot`, `b
 1. **Một component duy nhất:** Sử dụng `<Icon name="..." />` hoặc `<IconTile name="..." tone="..." />` từ `@semi/ui`.
 2. **Không dùng inline SVG:** Không được copy `<svg><path ... /></svg>` vào file giao diện.
 3. **Không dùng Unicode Glyphs:** Không dùng `✓`, `✕`, `✗`, `⚠`, `☑`, `☒` — luôn dùng `check`, `close`, `alert`.
-4. **Chuẩn đồ hoạ:** ViewBox `0 0 24 24`, `stroke="currentColor"`, `fill="none"`. Mặc định là nét viền (outline); bản tô đặc (`filled`) để nhấn: trạng thái, mục đang chọn, thanh tab, hành động vuốt. Nét đi cùng độ đậm của chữ bên cạnh (token): 2 khi `data-text-size="legacy"`; dưới một cỡ chữ là 1.75 đến 2.4 tuỳ vai trò (`icon-xs` 2.4 · `icon-sm` 2.1 · `icon-md`, `icon-md-control` 2 · `icon-lg` 1.8 · `icon-xl` 1.75; `docs/TOKENS.md`, "Icon sizes"). Không tự đặt `strokeWidth` (`thick-stroke`).
+4. **Chuẩn đồ hoạ:** ViewBox `0 0 24 24`, `stroke="currentColor"`, `fill="none"`. Mặc định là nét viền (outline); bản tô đặc (`filled`) để nhấn, chỉ khi icon nói một trạng thái: trạng thái, lựa chọn / bật tắt, mục điều hướng đang chọn, hành động vuốt, điều khiển phát (bảng ở `DESIGN_SYSTEM.md` §15, danh sách ở trang `/icons/`). Icon không có bản tô đặc thì vẫn vẽ nét viền. Nét đi cùng độ đậm của chữ bên cạnh (token): 2 khi `data-text-size="legacy"`; dưới một cỡ chữ là 1.75 đến 2.4 tuỳ vai trò (`icon-xs` 2.4 · `icon-sm` 2.1 · `icon-md`, `icon-md-control` 2 · `icon-lg` 1.8 · `icon-xl` 1.75; `docs/TOKENS.md`, "Icon sizes"). Không tự đặt `strokeWidth` (`thick-stroke`).
 5. **Cỡ theo vai trò (1.5.0+):** `<Icon size="xs|sm|md|md-control|lg|xl">`, chọn theo chỗ đứng: trong tag, dấu chọn `xs` · mũi tên, nút đóng, trong ô nhập, meta `sm` · cạnh chữ `text-ui` `md` · cạnh chữ `text-control` `md-control` · nút chỉ có icon trên một thanh, thanh tab `lg` · trạng thái rỗng `xl`. Thao tác trong nội dung (⋯ của thẻ, nút copy của tin nhắn) là `md`. Không viết `w-* h-* size-*` lên icon: class đó thắng vai trò nên icon không còn theo chữ (`icon-size` cảnh báo trong app có `textSize`).
 6. **Dùng đúng ngữ nghĩa (Semantic consistency):** Mỗi icon được chỉ định rõ ràng cho một mục đích cụ thể. Không dùng sai ngữ cảnh (ví dụ: dùng `close` để xoá dữ liệu là vi phạm nghiêm trọng).
 
@@ -15086,7 +15099,7 @@ themes. `tone="overlay"` is the only filled one, on media.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `tone` | `SemanticTone \| "overlay"` | `"gray"` | Status tone: a coloured icon + neutral text, no fill or border. `"gray"` (default) is a neutral category label: muted text, no icon unless given. `"overlay"`: only for text on an image or video (grey at 55% + 12px backdrop blur, strong text); never on a page or card surface. |
-| `icon` | `IconName` |  | Icon from the Semi registry; replaces the tone's default icon. |
+| `icon` | `IconName` |  | Icon from the Semi registry; replaces the tone's default icon. Filled on a status tone; on `"gray"` only a status mark is. |
 | `dot` | `boolean` |  |  |
 | `children` * | `React.ReactNode` |  |  |
 | `className` | `string` | `""` |  |
@@ -16248,7 +16261,7 @@ export default function IconRoles() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `name` * | `IconName` |  |  |
-| `filled` | `boolean` | `false` | Draw the filled glyph (status marks) when the name has one; else the outline. |
+| `filled` | `boolean` | `false` | Draw the filled twin (status, selection, tab bar, swipe action) when the name has one; else the outline. |
 | `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| 'md-control'` |  | Its role: `xs` in a tag or a check · `sm` chevron, close, in-field, meta · `md` beside `text-ui` (nav, button, menu) · `md-control` beside `text-control` · `lg` icon-only bar button, tab bar · `xl` empty state. The size follows the text size of the app (12 / 14 / 16 / 16 / 20 / 24px without one). A `w-* h-*` or `size-*` class wins. Without `size` and `className` the icon is 16px. |
 | `className` | `string` |  |  |
 | `strokeWidth` | `number` |  | In the 24 box. Default: 1.75, or the role's own under a text size. |

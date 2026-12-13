@@ -125,7 +125,7 @@ themes. `tone="overlay"` is the only filled one, on media.
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `tone` | `SemanticTone \| "overlay"` | `"gray"` | Status tone: a coloured icon + neutral text, no fill or border. `"gray"` (default) is a neutral category label: muted text, no icon unless given. `"overlay"`: only for text on an image or video (grey at 55% + 12px backdrop blur, strong text); never on a page or card surface. |
-| `icon` | `IconName` |  | Icon from the Semi registry; replaces the tone's default icon. |
+| `icon` | `IconName` |  | Icon from the Semi registry; replaces the tone's default icon. Filled on a status tone; on `"gray"` only a status mark is. |
 | `dot` | `boolean` |  |  |
 | `children` * | `React.ReactNode` |  |  |
 | `className` | `string` | `""` |  |
