@@ -10,6 +10,7 @@ import { ClampToggle, useClampToggle } from "./clampedTitle";
 import { useScrollEdges } from "./scrollEdges";
 import { scrollEdgeFades } from "./scrollEdgeFades";
 import { useDialog } from "./a11y";
+import { useHistoryLayer } from "./historyLayer";
 import { isTopDialog, overModalDialog, subscribeDialogs } from "./dialogStack";
 import { inertBehind } from "./inertBehind";
 import { useSemiLocale } from "./locale";
@@ -43,6 +44,8 @@ export function Drawer({
   defaultDetent,
   onDetentChange,
   nonModalAtMedium = false,
+  closeButton = true,
+  history = false,
   children: childrenProp,
 }: {
   open: boolean;
@@ -74,6 +77,14 @@ export function Drawer({
    * `--semi-sheet-inset` on the root element holds the covered height: AppShell makes room by it, another page pads its end. @default false
    */
   nonModalAtMedium?: boolean;
+  /** The X in the head. `false` for a sheet that has its own "Xong" (Escape, the scrim and a drag down still close it). @default true */
+  closeButton?: boolean;
+  /**
+   * The sheet owns one history entry while it is open: the back swipe / Back button closes it (calls `onClose`) instead of
+   * leaving the page; closing by hand pops the entry. Filters written to the URL meanwhile (`useFilterParams`) are kept.
+   * Stacked sheets close one at a time. Not for a sheet whose open state is already in the URL (`useDetailParam`). @default false
+   */
+  history?: boolean;
   children: React.ReactNode;
 }) {
   const [mounted, setMounted] = useState(false);
@@ -130,6 +141,7 @@ export function Drawer({
     if (!root.contains(document.activeElement) && isTopDialog(root)) root.querySelector<HTMLElement>("[data-sheet-grabber],button")?.focus({ preventScroll: true });
   }, [sheet]);
   const { titleId } = useDialog(ref, active, onClose, { autoFocusFirstField, modal });
+  useHistoryLayer(history && active, onClose);
   const keyboard = useSheetKeyboard(ref, active && sheet);
   const drag = useSheetDrag({ panel: ref, open, active: active && sheet, detents: list, setDetent, onClose });
   // turned modal while open (grown, rotated), or its focused grabber went: focus comes in, unless a dialog on top has it;
@@ -200,9 +212,11 @@ export function Drawer({
         </h2>
         {clamp.cut && <ClampToggle expanded={clamp.expanded} onToggle={clamp.toggle} controls={titleId} className="self-start" />}
       </div>
-      <button type="button" onClick={onClose} aria-label={t.close} className={cn(MODAL_CLOSE, "self-start")}>
-        <Icon name="close" size="sm" className="icon-unset-4" />
-      </button>
+      {closeButton && (
+        <button type="button" onClick={onClose} aria-label={t.close} className={cn(MODAL_CLOSE, "self-start")}>
+          <Icon name="close" size="sm" className="icon-unset-4" />
+        </button>
+      )}
     </>
   );
 
