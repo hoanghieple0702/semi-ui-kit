@@ -319,7 +319,7 @@ Semi's own green. A brand change is made in the brand repo (`/semi-brand`) and r
   `rounded-full`. Never `rounded-lg/xl/2xl` or `rounded-[Npx]` (`radius-token`).
 - **Height scale by role (Apple consistency, 1.13):** one regular height, **34px on a pointer, 44px on touch**: toolbar
   buttons, chips, pills, tabs, search, selects, date pickers and form inputs are `h-control` / `h-field` (both 34 in the regular tier;
-  touch takes `--semi-touch-target`, 44; density does not scale these two tokens, only padding, gaps and text). The other size classes are `sm` 28, `pill` 24 and `lg` 40 (one call to
+  touch takes `--semi-touch-target`, 44; density does not scale these two tokens, only padding, gaps and text; `data-density="compact"` picks the small tier instead). The other size classes are `sm` 28, `pill` 24 and `lg` 40 (one call to
   action per header). Never a raw `h-8`…`h-12` / `w-8` on a control you press (`height-token`, warning); icon tiles,
   avatars and skeleton shapes keep their own size. Content rows (a card row, a menu item with two lines) are sized by
   their text and padding, not a control size. Never `h-[34px]`. **Size tiers:** a region picks one control size, small 28 / regular 34 / large 40 (rows 36 / 44 / 52), with `data-control-size`; compact density defaults to small, popups and dialogs stay regular, one bar has one size, and on a phone every target is still 44px (`docs/TOKENS.md` "Control size tiers"). **The `legacy` text-size opt-out follows the 34px control token too** (policy of the v1.13.0 release unit): it is still exact for text, but control heights (`h-control`, `h-field`, the modal close) are 34px under it as well, not the v1.4.0 28.8 / 32 / 36px (`tests/apple-shape.spec.ts`).
@@ -1012,7 +1012,7 @@ at the top of a wrapped title. **Scroll edge effect** (C-022): the body of `Moda
 `confirmDialog` show a soft fade on the edge where more content continues, only on that side and only while it does
 (a short body shows none, the end of the scroll hides it). It fades with opacity in 150ms (`transition-hover`, none under
 reduced motion), from the panel colour to transparent (right in dark and light, no token of its own), never takes a
-click (`pointer-events-none`, `aria-hidden`); Your own scroller on
+click (`pointer-events-none`, `aria-hidden`). Your own scroller on
 `bg-panel` gets it with `useScrollEdges(ref)` (`top`, `bottom`, `scrolls`, `focusable`: while it scrolls or has focus) and one
 `SCROLL_EDGE.top` / `.bottom` span per edge in a `relative` wrapper (doc `scroll-edge`). It is one form of the only gradient Semi allows (§0): never copy its value (`semi-lint` `gradient` stays an error for the forms 1.3 blocked; Tailwind 4's `bg-linear-*` / `bg-radial` / `bg-conic` and `conic-gradient` are the warning `gradient-form`; only Semi's own lines pass both). **Other vertical scroll areas** (page card, nav, drawers, popovers, menus, option
 lists, `ScrollArea`, panels) fade at the bottom edge while there is more (an overlay, the scroller's own `::after`: a sticky box of no net height
