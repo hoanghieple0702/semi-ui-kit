@@ -2041,7 +2041,10 @@ Every Semi component is documented the same way, for people and agents at once, 
 4. Check with `npx semi-lint`.
 
 The same pages are on the docs site (`/components/<id>/`, with live previews and a "Copy page" button that copies the
-markdown) and in `llms.txt` / `llms-full.txt`. `components.json` links each component to its page (`doc`).
+markdown) and in `llms.txt` / `llms-full.txt`. The site shows visuals first (#422): the title, one line of the
+description and the examples, then the text (description, when to use, import, API, accessibility, notes); the agent
+markdown keeps its own order, with the text before the examples. So give the first example of a `meta.json` the one
+that shows the component best. `components.json` links each component to its page (`doc`).
 
 ## For maintainers: how they are built
 
@@ -16345,7 +16348,6 @@ export default function ItemLocked() {
           title="Bài 1"
           description="Làm quen với màu sắc và tương phản"
           meta={<Badge size="sm">Đã học</Badge>}
-          aria-label="Bài 1, đã học: Làm quen với màu sắc và tương phản"
           onClick={() => setOpened("Bài 1")}
         />
         <Item icon="block" title="Bài 2" description="Bố cục trang" aria-disabled disabledReason="Làm xong bài tập của Bài 1 để mở." onClick={() => setOpened("Bài 2")} />
@@ -16354,7 +16356,6 @@ export default function ItemLocked() {
           title="Bài 3"
           description="Chữ"
           meta={<Badge size="sm">Gói Pro</Badge>}
-          aria-label="Bài 3: Chữ"
           aria-disabled
           disabledReason="Có trong gói Pro."
           href="#lesson-3"
