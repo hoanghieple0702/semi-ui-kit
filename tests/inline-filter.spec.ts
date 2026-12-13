@@ -207,12 +207,14 @@ test("options that load later: no popover chip first, the height holds", async (
 // control size tiers (#383): the inline choices follow the row's tier, and selecting does not change the bar's height
 for (const [size, px] of [["small", 28], ["regular", 34]] as const) {
   for (const width of [390, 1024]) {
-    test(`${size} tier at ${width}px: the choices are ${px}px high and the bar keeps its height`, async ({ page }) => {
+    // below 640px the 44px touch floor wins in every tier (chips 44, the segmented track 44 + its 6px inset)
+    const [track, chip] = width < 640 ? [50, 44] : [px, px];
+    test(`${size} tier at ${width}px: the choices are ${chip}px high and the bar keeps its height`, async ({ page }) => {
       await open(page, width);
       await page.evaluate((s) => (document.documentElement.dataset.controlSize = s), size);
-      const track = row(page, "seg").getByRole("radiogroup");
-      await expect.poll(async () => (await track.boundingBox())!.height).toBe(px);
-      expect((await row(page, "multi").getByRole("button", { name: "Kênh 1", exact: true }).boundingBox())!.height).toBe(px);
+      const group = row(page, "seg").getByRole("radiogroup");
+      await expect.poll(async () => (await group.boundingBox())!.height).toBe(track);
+      expect((await row(page, "multi").getByRole("button", { name: "Kênh 1", exact: true }).boundingBox())!.height).toBe(chip);
       for (const id of ["seg", "multi"]) await (await selectionKeepsHeight(page, id))();
     });
   }
