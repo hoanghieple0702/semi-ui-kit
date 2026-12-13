@@ -4,6 +4,35 @@ All notable changes to the **Semi Design System** (`@semi/ui` and `ui-kit` plugi
 
 ## Unreleased
 
+**Summary (v1.13.0 group, #357; the owner approved the five Apple consistency rules).** Every control now follows one set of rules, measured on all 114 component pages: **one focus look**, **one regular height** (34px on a pointer, 44px on touch), **concentric radii**, **capsule vs rounded rectangle by one rule**, and **continuous corners** behind one token. Apps get the new look without code changes; fields are 2px shorter and the focus outline replaces the ring. Warnings (`height-token`, `focus-style`, `motion-raw`) tell an app's own code where it still differs. Compact layouts will see a second height change: compact controls are 34px for now, and control size tiers (#383, v1.13.0) will make compact default to small.
+
+**What apps must do.** Run `/semi-sync` (no migration script: nothing can be rewritten safely). Check by hand:
+1. **Own controls with a raw `h-8…h-12`, `w-8` or a `focus-visible:ring-*`:** use `h-control` / `h-field` and `FOCUS_RING` (`semi-lint` warns, `/semi-check` lists them).
+2. **Layouts that counted on 36px fields or 32px buttons:** both are 34px now (the touch size stays 44px). **The `data-text-size="legacy"` opt-out follows the 34px control token too:** it is no longer exact for control heights (field, modal close, `h-control`), only for text. **Compact layouts:** compact controls are 34px for now; control size tiers (#383, v1.13.0) will make compact default to small, so expect a second height change.
+3. **Brand kits:** nothing to rebuild (no brand token changed).
+4. **To keep round corners instead of continuous ones:** set `--semi-corner-shape: round` on `:root` (the one token; browsers without `corner-shape`, i.e. Safari and Firefox today, already show plain radii).
+
+**Verified.** `npm run check` (exit 0); the new corner, focus and height rules were looked at in the Chromium of the Claude app (docs site, both themes) and by the stage-1 probe on every component page.
+
+**UNVERIFIED:** the browser specs of `test:ui` (no Playwright browser on the build Mac; CI runs them), a real iPhone and iPad, Safari `corner-shape`, Firefox.
+
+### Added
+
+- Token `--semi-corner-shape` (`squircle`; `round` turns continuous corners off) and one rule giving every `rounded-*` box except `rounded-full` that shape.
+- Utilities `rounded-in-control-<n>`, `rounded-in-card-<n>`, `rounded-in-panel-<n>`: the concentric inner radius (outer radius minus an inset of *n* spacing units).
+- Lint warnings `height-token` (a raw `h-8…h-12` / `w-8` on a control you press: use `h-control` / `h-field`), `focus-style` (a `focus-visible:ring-*` or a focus colour of your own: use `FOCUS_RING`) and `motion-raw` (`transition-all`, or a raw `duration-*` / `ease-*` on a control or surface: use `transition-hover` / `--motion-hover` / `--motion-slide`). Warnings now, errors in 1.0 (C-021). An owner-approved exception is allowed per line with `// semi-lint-allow <rule>: <reason>` (for example `// semi-lint-allow height-token: <reason>`); the rules are listed in DESIGN_SYSTEM.md with the other lint rules.
+
+### Changed
+
+- **Focus (visible):** every focusable control shows one look: a 2px outline, offset 2px, in `--color-focus` (`FOCUS_RING`; inset where an element is clipped). It replaces the ring-and-panel-offset halo (51 classes in 28 files), and the Slider thumb, Drawer handle and AppShell focus-within follow. Pagination, the number stepper and the SidePanel toggles had the browser default and now match.
+- **Height (visible):** toolbar controls on `h-8` (32px) or `h-9` (36px) are `h-control` (34px, 44px on touch): AppShell nav rows and tools, Tabs, Pagination, Calendar, FilterChipRow, SearchPill clear, Carousel, CardActions, the modal close, ViewSwitch, menus' option rows. `--semi-spacing-field` 36 → 34, so inputs and selects are 2px shorter. SegmentedControl and PillTabs are 34px (thumb 28px, padding `p-0.5`), were 38px / 36px. The control height is a shape token (`--semi-spacing-control`, 34px) like the field height: **data-density no longer scales it** (a compact `h-8` was 28.8px, now 34px; padding, gaps and text still follow the density). The AppShell rail pads itself by `--spacing-control`, so its items are 34px wide (32px before), and the rail icons centre on the same line. In compact, controls are 34px for now. Control size tiers (#383, v1.13.0) will make compact default to small, so this value will change.
+- **Shape (visible):** Button, Toggle and ToggleGroup are `rounded-control` on a pointer and capsules on touch; SearchPill and the RouteHeaderBanner field stay capsules (a search field is always a capsule, as on Apple platforms); ordinary inputs and selects are rounded rectangles. SegmentedControl, PillTabs, Slider and Switch are always capsules (their inner thumb and items are concentric with the capsule); chips are capsules too.
+- **Concentric padding (visible):** the floating toolbar (`p-1`), chat composer, HintTextarea list and NavigationMenu panel pad `p-1`, so inner radius = outer radius − inset.
+- **Corners (visible):** continuous corners in Chromium 139+ (Safari and Firefox keep plain radii); `--semi-corner-shape: round` turns them off.
+- **Motion:** `transition-all` (Carousel and FeatureIntro dots) and raw `duration-*` (large title, RouteHeader, Feedback, Agent ring, AppShell nav width 200 → 300ms) use `--motion-hover` / `--motion-slide`. CardActions round buttons lose their shadow.
+
+### Other changes in this release (not part of the Apple chain)
+
 - **Added: `CodeBlock` highlights syntax (#381):** the block showed every snippet as plain text (no highlighter existed; the docs site's examples passed no language either). It now colours `ts`, `tsx`, `js`, `jsx`, `json`, `css`, `html`, `bash` and `python` (aliases such as `sh`, `py`, `typescript` work) with a new `language` prop; left out, the extension of `title` decides (`app/globals.css` → css), and with neither the code stays plain. A small built-in lexer (`src/highlight.ts`, no dependency, pure, so the server and the client render the same spans): colours only, no bold or italic, so nothing shifts. Token colours are the existing themed `text-tone-*` tokens (no new tokens, no raw colours), 7.09:1 or more on the block surface in both themes (measured per token, table in `docs/DECISIONS.md`). Indentation is kept (`tab-size` 2), long lines still scroll sideways, the copy button and the focusable block are unchanged; input over 40,000 characters stays plain. Every code example and import line on the docs site, and `ToolCall`'s JSON input and output, now show highlighted.
   - **Changed (visible):** the docs home page's install snippet is two blocks (a shell command, then `app/globals.css`) so each is coloured as its own language. *Migration:* none; code without a `language` or a recognised title looks as before.
 
