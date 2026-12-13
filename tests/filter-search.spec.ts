@@ -80,8 +80,6 @@ for (const theme of THEMES) {
   });
 
   test(`single: a combobox over a listbox, opens on the chosen option, Enter picks, about 1300 options (${theme})`, async ({ page }) => {
-    // 1301 options plus axe over them: about 18s alone on a CI runner, past 30s when 4 workers share its 4 cores (#398)
-    test.slow();
     await open(page, "/components/filter-chip-row/", theme);
     const ex = example(page, "filter-chip-row/searchable");
     const chip = ex.getByRole("button", { name: "Mã hàng: Tất cả" });

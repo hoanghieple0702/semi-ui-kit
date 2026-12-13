@@ -18,6 +18,8 @@ export default defineConfig({
   fullyParallel: true,
   // CI runners have 4 cores; the default (half of them) left two idle (#398).
   workers: process.env.CI ? 4 : undefined,
+  // 4 workers share 4 cores with 3 web servers, so a test runs far slower than alone: several heavy ones pass 30s.
+  timeout: process.env.CI ? 60_000 : 30_000,
   reporter: process.env.CI ? [["github"], ["list"]] : "list",
   use: { baseURL: `http://127.0.0.1:${PORT}`, ...(process.env.PW_CHROMIUM ? { launchOptions: { executablePath: process.env.PW_CHROMIUM } } : { channel: "chrome" }), colorScheme: "dark" },
   webServer: [
