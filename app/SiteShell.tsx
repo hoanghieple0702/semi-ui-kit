@@ -23,6 +23,7 @@ const START: ShellNavSection[] = [
       { id: "foundations", label: "Foundations", shortLabel: "Tokens", icon: "palette", href: "/foundations/" },
       { id: "icons", label: "Icons", shortLabel: "Icons", icon: "shapes", href: "/icons/" },
       { id: "logos", label: "Logos", shortLabel: "Logos", icon: "tag", href: "/logos/" },
+      { id: "showcase", label: "Showcase", shortLabel: "Demo", icon: "package", href: "/demo/showcase/" },
     ],
   },
 ];
