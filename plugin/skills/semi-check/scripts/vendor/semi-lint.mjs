@@ -669,21 +669,29 @@ export function patternHits(code) {
   }
   // control-size-mixed (#383): within one parent (sibling lines at one indent, no shallower line between), a size="sm"
   // Button beside a field, select, segmented control or pills that sit at the region's size.
-  if (!/data-control-size|controlSize\s*=/.test(code)) {
+  // A line inside a region that sets a small tier is consistent (unless a nearer element sets regular or large back).
+  const CONTROL_SIZE = /(?<![\w-])(?:data-control-size|controlSize)\s*=/;
+  const smallTag = (tag) => CONTROL_SIZE.test(tag) && !/(?:data-control-size|controlSize)\s*=\s*\{?\s*["'](?:regular|large)["']/.test(tag);
+  const inSmallRegion = (at) => {
+    const own = openStack(code.slice(0, at)).map((e) => tagFrom(code, e.index).text).filter((tag) => CONTROL_SIZE.test(tag));
+    return own.length > 0 && smallTag(own[own.length - 1]);
+  };
+  {
     const lines = code.split("\n");
     const FIELDISH = /^\s*<(?:Input|Select|Combobox|MultiCombobox|SegmentedControl|PillTabs|SearchPill|DatePicker)\b/;
     const indent = (l) => l.match(/^\s*/)[0].length;
     let off = 0;
     const starts = lines.map((l) => { const o = off; off += l.length + 1; return o; });
     for (let i = 0; i < lines.length; i++) {
-      if (!/^\s*<Button\b[^\n]*\ssize="sm"/.test(lines[i])) continue;
+      if (!/^\s*<Button\b[^\n]*\ssize="sm"/.test(lines[i]) || inSmallRegion(starts[i])) continue;
       const ind = indent(lines[i]);
       let found = false;
       for (const dir of [-1, 1])
         for (let j = i + dir, n = 0; j >= 0 && j < lines.length && n < 12 && !found; j += dir, n++) {
           if (!lines[j].trim()) continue;
           if (indent(lines[j]) < ind) break;
-          if (indent(lines[j]) === ind && FIELDISH.test(lines[j])) found = true;
+          // a field that sets the small tier itself matches the sm button
+          if (indent(lines[j]) === ind && FIELDISH.test(lines[j]) && !smallTag(tagFrom(code, starts[j] + ind).text)) found = true;
         }
       if (found) push("control-size-mixed", starts[i]);
     }

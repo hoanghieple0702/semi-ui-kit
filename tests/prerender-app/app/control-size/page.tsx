@@ -3,7 +3,7 @@
 // Control size tiers (#383): regions, a density default, popups under a small product default. The test sets the
 // attributes on <html>.
 import { useState } from "react";
-import { Button, CustomSelect, DataTable, Input, Menu, Modal, SegmentedControl, TD, TR, TBody, Table, type DataTableColumn } from "@semi/ui";
+import { Button, ChatPanel, ConfirmHost, CustomSelect, DataTable, DetailOverlay, FilterPanel, Input, Menu, Modal, SegmentedControl, TaskHost, TD, TR, TBody, Table, confirmDialog, startTask, type DataTableColumn } from "@semi/ui";
 import "../text-size/text-size.css";
 
 type Row = { id: string; name: string };
@@ -29,6 +29,8 @@ function Bar({ id }: { id: string }) {
 export default function Page() {
   const [value, setValue] = useState("a");
   const [open, setOpen] = useState(false);
+  const [layer, setLayer] = useState<"chat" | "filters" | "detail" | null>(null);
+  const close = () => setLayer(null);
   return (
     <main className="flex flex-col gap-group p-4">
       <Bar id="unset" />
@@ -66,6 +68,24 @@ export default function Page() {
         <CustomSelect aria-label="Chọn" value={value} onChange={setValue} options={[{ value: "a", label: "Một" }]} />
         <Button onClick={() => setOpen(true)}>Mở hộp</Button>
       </div>
+      <div data-control-size="small" data-testid="dialogs" className="flex gap-2">
+        <Button onClick={() => void confirmDialog({ title: "Hỏi" })}>ConfirmHost</Button>
+        <Button onClick={() => startTask({ label: "Việc", onCancel: () => {} })}>TaskHost</Button>
+        <Button onClick={() => setLayer("chat")}>ChatPanel</Button>
+        <Button onClick={() => setLayer("filters")}>FilterPanel</Button>
+        <Button onClick={() => setLayer("detail")}>DetailOverlay</Button>
+      </div>
+      <ConfirmHost />
+      <TaskHost />
+      {layer === "chat" && (
+        <ChatPanel title="Chat" placement="screen" shown onClose={close}>
+          <p className="text-ui">Nội dung</p>
+        </ChatPanel>
+      )}
+      <FilterPanel open={layer === "filters"} onClose={close} filters={[]} onChange={() => {}} onClear={close} />
+      <DetailOverlay open={layer === "detail"} onClose={close} title="Chi tiết">
+        <p className="text-ui">Nội dung</p>
+      </DetailOverlay>
       <Modal open={open} onClose={() => setOpen(false)} title="Hộp" footer={<Button>Xong</Button>}>
         <span className="text-ui">Nội dung</span>
       </Modal>

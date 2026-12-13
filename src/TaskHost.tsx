@@ -113,7 +113,7 @@ export function TaskHost() {
 
   if (!c) return null;
   const overlay = (
-    <div data-semi="TaskHost" className={MODAL_BACKDROP}>
+    <div data-semi="TaskHost" data-control-size="regular" className={MODAL_BACKDROP}>
       <div
         ref={panelRef}
         role="alertdialog"

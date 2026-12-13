@@ -92,6 +92,27 @@ for (const attrs of [{}, { "data-density": "compact" }, { "data-control-size": "
     await page.close();
   });
 
+test("body-mounted dialogs pin regular under a small product default", async ({ browser }) => {
+  const page = await open(browser, 1280);
+  await html(page, { "data-control-size": "small" });
+  for (const name of ["ConfirmHost", "TaskHost", "ChatPanel", "FilterPanel", "DetailOverlay"]) {
+    await page.getByTestId("dialogs").getByRole("button", { name }).click();
+    const layer = page.locator(`[data-semi="${name}"]`);
+    await expect(layer, name).toHaveAttribute("data-control-size", "regular");
+    expect(await layer.evaluate((el) => getComputedStyle(el).getPropertyValue("--control-tier")), name).toBe("");
+    await page.reload();
+    await page.waitForLoadState("networkidle");
+    await html(page, { "data-control-size": "small" });
+  }
+  // the phone nav of AppShell
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto(URL.replace("/control-size", "/shell/a"));
+  await page.waitForLoadState("networkidle");
+  await page.locator("header").getByRole("button", { name: "Mở menu" }).click();
+  await expect(page.getByRole("dialog").filter({ has: page.locator("[data-semi-nav-footer], nav") })).toHaveAttribute("data-control-size", "regular");
+  await page.close();
+});
+
 test("phone: every tier is 44px, rows too, and typed text stays at least 16px", async ({ browser }) => {
   const page = await open(browser, 375, true);
   for (const attrs of [{}, { "data-density": "compact" }] as Record<string, string>[]) {

@@ -254,6 +254,10 @@ test("control-size-mixed: a size=sm Button beside regular controls warns; a regi
   for (const code of [
     bar(`<Input value={q} onChange={setQ} />\n<Button size="sm">Lọc</Button>`),
     bar(`<SegmentedControl options={o} />\n<Button size="sm">A</Button>`),
+    // a size somewhere else in the file says nothing about this bar
+    `<DataTable controlSize="small" />\n` + bar(`<Input />\n<Button size="sm">A</Button>`),
+    `<Drawer controlSize="small">\n  <p />\n</Drawer>\n` + bar(`<Input />\n<Button size="sm">A</Button>`),
+    `<div data-control-size="small">\n<div data-control-size="regular">\n` + bar(`<Input />\n<Button size="sm">A</Button>`) + `\n</div>\n</div>`,
   ])
     assert.deepEqual(mixed(code), ["control-size-mixed"], code);
   for (const code of [
@@ -261,7 +265,8 @@ test("control-size-mixed: a size=sm Button beside regular controls warns; a regi
     bar(`<Button size="sm">A</Button>`),
     bar(`<Button size="sm">A</Button>\n<Button>B</Button>`),
     `<Field>\n  <Input />\n</Field>\n<div>\n  <Button size="sm">A</Button>\n</div>`,
-    `<DataTable controlSize="small" />\n` + bar(`<Input />\n<Button size="sm">A</Button>`),
+    bar(`<SegmentedControl controlSize="small" options={o} />\n<Button size="sm">A</Button>`),
+    `<Drawer open={o} controlSize={"small"}>\n` + bar(`<Input />\n<Button size="sm">A</Button>`) + `\n</Drawer>`,
     `<div data-control-size="small">\n` + bar(`<Input />\n<Button size="sm">A</Button>`) + `\n</div>`,
   ])
     assert.deepEqual(mixed(code), [], code);
