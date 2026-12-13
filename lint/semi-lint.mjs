@@ -158,7 +158,7 @@ export const RATCHET = [
   [
     "accent-state-token",
     null,
-    "States use the neutral tokens, never the brand scale: ring-focus (focus ring), border-focus / border-field-line-focus (focused field), bg-item-hover (hover), bg-item-selected (selected item, the open record), bg-item-checked (checked rows), border-outline-line (selected / outline border). primary-N/alpha is not checked in either theme and disappears for light brands.",
+    "States use the neutral tokens, never the brand scale: outline-focus (focus outline), border-focus / border-field-line-focus (focused field), bg-item-hover (hover), bg-item-selected (selected item, the open record), bg-item-checked (checked rows), border-outline-line (selected / outline border). primary-N/alpha is not checked in either theme and disappears for light brands.",
   ],
   [
     "primary-fill",
@@ -209,7 +209,7 @@ export const RATCHET = [
   [
     "focus-hidden",
     /(?<![\w:-])outline-none\b/g,
-    "outline-none hides the focus indicator: keep FOCUS_RING (or focus-visible:ring-2 focus-visible:ring-focus; a field: focus:border-focus focus:ring-1 focus:ring-focus) on the same element.",
+    "outline-none hides the focus indicator: keep FOCUS_RING (or focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus focus-visible:outline-solid; a field: focus:border-focus and the frame's outline) on the same element.",
   ],
   ["emoji-icon", /[\u{1F300}-\u{1FAFF}\u{1F1E6}-\u{1F1FF}]/gu, "Icons are <Icon name> (docs/ICONS.md), not emoji. A brand whose voice allows emoji in copy disables this rule in semi-lint.json."],
   [
@@ -352,7 +352,7 @@ export const WARN = [
   // Apple consistency (#357): warnings first, errors in 1.0 (C-021); detection lands in the lint PR of the group.
   ["height-token", "A control's height is a token: h-control (34 pointer) or h-field (a field, 34), 44 on touch through --semi-touch-target; sm 28, pill 24 and lg 40 stay the size classes. Not a raw h-8 / h-9 / h-10 / h-12 on a button, field or row you press (icon tiles and avatars are not controls)."],
   ["focus-style", "One focus look: focus-visible:outline-2 outline-offset-2 outline-focus outline-solid (FOCUS_RING; inset on a scroll container or a row clipped by overflow). Not a focus-visible:ring-*, ring-offset-* or a focus colour of your own."],
-  ["motion-raw", "Motion comes from the tokens: transition-hover / --motion-hover / --motion-slide. Not transition-all, and not a raw duration-* or ease-* on a control."],
+  ["motion-raw", "Motion comes from the tokens: transition-hover / --motion-hover / --motion-slide. Not transition-all, and not a raw duration-* or ease-* on a control or surface."],
   ["raw-pill-button", "A round icon button is <Button iconOnly shape=\"round\" icon aria-label> from @semi/ui (it keeps the focus ring, the title and the hit area), not a hand-made rounded-full button with a tint / field fill."],
   ["detail-overlay-url", "A DetailOverlay is driven by the URL (L9): const { openId, open, close } = useDetailParam(); open={openId !== null} onClose={close}, so the record has a link, Back closes it and the list keeps its scroll."],
   ["overline-place", "text-overline is allowed only as a group or section label (nav / sub-nav groups, palette groups, form and detail panel sections like 'MODEL', 'PROMPT'); never as a single field's label, button, link, title, badge, table cell or sentence."],
@@ -654,6 +654,21 @@ export function patternHits(code) {
     const tag = tagFrom(code, m.index).text;
     if (/\siconOnly\b/.test(tag) && /(?<![\w-])!?rounded-full(?![\w-])/.test(attrValue(tag, "className") ?? "")) push("raw-pill-button", m.index);
   }
+
+  // height-token (#357): a control you press takes its height from h-control / h-field (34, 44 on touch), not a raw h-8…h-12.
+  for (const m of code.matchAll(/(["'`])((?:(?!\1)[^\n\\]|\\.)*?(?<![\w-])(?:min-)?h-(?:8|9|10|12)(?![\w.-])(?:(?!\1)[^\n\\]|\\.)*)\1/g)) {
+    const cls = m[2];
+    if (!/(?<![\w-])rounded-(?:control|full|chip)(?![\w-])/.test(cls)) continue;
+    const host = enclosingTag(code, m.index);
+    if (host) {
+      if (/^(?:Avatar|Skeleton|Icon|IconTile)$/.test(host.name) || !CLICKABLE_TAG.test(host.text)) continue;
+    } else if (!INTERACTIVE_CLS.test(cls)) continue;
+    push("height-token", m.index);
+  }
+  // focus-style (#357): one focus look (FOCUS_RING), not a ring: a focus ring + offset, a ring-focus halo.
+  for (const m of code.matchAll(/(?<![\w-])(?:[\w[\]:()-]+:)?(?:focus|focus-visible|focus-within):(?:ring-(?:\d|inset|offset-\w+|focus)(?![\w-]))/g)) push("focus-style", m.index);
+  // motion-raw (#357): transition-all, and a raw duration-* / ease-* instead of the --motion-* tokens.
+  for (const m of code.matchAll(/(?<![\w-])(?:[\w[\]:()-]+:)?(?:transition-all|duration-(?!0(?!\d))\d+|ease-(?:in|out|in-out|linear))(?![\w-])/g)) push("motion-raw", m.index);
 
   // hand-press (#218): a hand-written press scale; PRESS (motion-safe:active:scale-[0.98]) is the one press, disabled: / aria-disabled: may undo it.
   for (const m of code.matchAll(/(?<![\w:\[-])((?:[\w-]+:)*active:!?scale-[\w.\[\]-]+)/g)) {
