@@ -757,8 +757,10 @@ Semi's own green. A brand change is made in the brand repo (`/semi-brand`) and r
   Chromium 139+, Safari / Firefox keep the plain radius) through the one token `--semi-corner-shape`; set
   `--semi-corner-shape: round` on `:root` (or a scope) to turn them off. Nothing else to write: do not set
   `corner-shape` yourself. **Limit:** the rule reads class names. `rounded-full`, any `<variant>:rounded-full`
-  (`md:rounded-full`, `group-hover:rounded-full`) and `rounded-[50%]` keep their round ends at every width (a class name
-  cannot tell which breakpoint is active); Semi's own capsule-on-touch boxes (Button, Toggle, ToggleGroup: `rounded-control`
+  (`md:rounded-full`, `group-hover:rounded-full`), a corner or side capsule (`rounded-tl-full`, `rounded-l-full`,
+  `rounded-ss-full`, `rounded-e-full`…), `rounded-[50%]` / `[100%]` and a huge arbitrary radius (`rounded-[999px]`,
+  `[100vmax]`, `[1e5px]`, also per side, also with `!` / variants) keep their round ends at every width (a class name
+  cannot tell which breakpoint is active; an arbitrary radius outside those prefixes is a squircle); Semi's own capsule-on-touch boxes (Button, Toggle, ToggleGroup: `rounded-control`
   with `pointer-coarse:max-sm:` / `semi-touch:rounded-full`) are squircles at a pointer and round under touch.
 - **Spacing by role** (from `tokens.json` "space", scaled by density: compact 90%, airy 115%):
 
