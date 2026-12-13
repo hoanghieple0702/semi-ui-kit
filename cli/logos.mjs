@@ -20,6 +20,7 @@ function score(logo, q, qFlat) {
     if (s === q || flat(spelling) === qFlat) best = Math.max(best, 90);
     // a statement line holds the spelling: "CIRCLE K 0123 HCM"
     else if (s.length > 2 && ` ${q} `.includes(` ${s} `)) best = Math.max(best, 50 + Math.min(s.length, 30));
+    else if (` ${s} `.includes(` ${q} `)) best = Math.max(best, 45); // a whole word of the name: "MB" in "MB Bank"
     else if (qFlat.length > 2 && flat(spelling).startsWith(qFlat)) best = Math.max(best, 40);
     else if (qFlat.length > 3 && flat(spelling).includes(qFlat)) best = Math.max(best, 20);
   }

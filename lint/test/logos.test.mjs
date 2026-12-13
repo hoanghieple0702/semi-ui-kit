@@ -28,6 +28,7 @@ test("every logo of the data has its file, its place in the index, and no file i
 test("search finds a logo by name, spelling, statement line and id", () => {
   assert.equal(searchLogos("Vietcombank")[0].id, "vcb");
   assert.equal(searchLogos("momo")[0].id, "momo");
+  assert.equal(searchLogos("MB", { kind: "bank" })[0].id, "mbb");
   assert.equal(searchLogos("CIRCLE K 0123 HCM")[0].id, "circle-k");
   assert.equal(searchLogos("react", { kind: "tech" })[0].id, "react");
   assert.deepEqual(searchLogos("zzzz-nothing"), []);
