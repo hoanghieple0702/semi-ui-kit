@@ -4,14 +4,15 @@ import { Badge, Button, Drawer, Item, ItemGroup, Switch } from "@semi/ui";
 import { PAGE_RULES, SHELL_RULES, type Rule } from "./rules";
 
 // classes the pointed-at region gets for a moment (listed here so Tailwind builds them)
-const POINT = ["outline-2", "outline-solid", "outline-offset-4"];
+const POINT = ["outline-2", "outline-solid"];
 
 function pointAt(n: number) {
   const el = document.querySelector<HTMLElement>(`[data-region="${n}"]`);
   if (!el) return;
   el.scrollIntoView({ block: "nearest" });
-  el.classList.add(...POINT);
-  setTimeout(() => el.classList.remove(...POINT), 2500);
+  const marks = [...POINT, el.dataset.regionInside ? "-outline-offset-2" : "outline-offset-4"];
+  el.classList.add(...marks);
+  setTimeout(() => el.classList.remove(...marks), 2500);
 }
 
 /** The visible legend: every numbered region of this screen and the rules it exercises. */

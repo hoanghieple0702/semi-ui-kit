@@ -1,8 +1,8 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useCallback, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { AppShell, Button, toast, useRegisterCommands, type CommandItem, type ShellNavSection } from "@semi/ui";
+import { AppShell, Button, toast, useRegisterCommands, type CommandItem, type ShellNavSection, type UnsavedGuard } from "@semi/ui";
 import { CreateOrder } from "./CreateOrder";
 import { ShowcaseContext } from "./context";
 import { ORDERS } from "./data";
@@ -18,25 +18,38 @@ const PLACES = [
   { id: "settings", label: "Cấu hình", shortLabel: "Cài đặt", icon: "settings", href: `${ROOT}settings/` },
 ] as const;
 const SECTIONS: ShellNavSection[] = [{ items: [...PLACES] }];
+// an id is never given twice, also after the newest order is deleted (and may come back by Undo)
+const LAST_ID = Math.max(...ORDERS.map((o) => Number(o.id.slice(3))));
 
 /** The showcase product's frame: one shell, one palette, one create form for every screen (app/demo/showcase/layout.tsx). */
 export function Shell({ children }: { children: React.ReactNode }) {
   const route = routeOf(usePathname());
   const router = useRouter();
   const [orders, setOrders] = useState(ORDERS);
+  const [lastId, setLastId] = useState(LAST_ID);
+  const leaveGuard = useRef<UnsavedGuard["confirmLeave"] | null>(null);
+  // links are watched by the guard itself; a push from code has to ask
+  const go = useCallback(
+    (href: string) => {
+      const push = () => router.push(href);
+      if (leaveGuard.current) void leaveGuard.current(push);
+      else push();
+    },
+    [router],
+  );
   const [creating, setCreating] = useState(false);
   const [legend, setLegend] = useState(false);
   const [marks, setMarks] = useState(true);
   const place = [...PLACES].reverse().find((p) => route.startsWith(p.href)) ?? PLACES[0];
-  const value = useMemo(() => ({ orders, setOrders, createOrder: () => setCreating(true), marks }), [orders, marks]);
+  const value = useMemo(() => ({ orders, setOrders, createOrder: () => setCreating(true), leaveGuard, marks }), [orders, marks]);
 
   const commands = useMemo<CommandItem[]>(
     () => [
       { id: "new-order", label: "Tạo đơn", group: "Hành động", icon: "plus", tone: "emerald", onSelect: () => setCreating(true) },
       { id: "rules", label: "Xem luật trên màn hình này", group: "Hành động", icon: "fileText", onSelect: () => setLegend(true) },
-      ...PLACES.map((p) => ({ id: p.id, label: p.label, group: "Đi tới", icon: p.icon, href: p.href, onSelect: () => router.push(p.href) })),
+      ...PLACES.map((p) => ({ id: p.id, label: p.label, group: "Đi tới", icon: p.icon, href: p.href, onSelect: () => go(p.href) })),
     ],
-    [router],
+    [go],
   );
   useRegisterCommands(commands);
 
@@ -57,8 +70,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
             icon: "bell",
             count: 2,
             menu: [
-              { label: "3 mặt hàng sắp hết", icon: "alert", onSelect: () => router.push(ROOT) },
-              { label: "Thư mới từ Tiệm Lá Xanh", icon: "mail", onSelect: () => router.push(`${ROOT}inbox/`) },
+              { label: "3 mặt hàng sắp hết", icon: "alert", onSelect: () => go(ROOT) },
+              { label: "Thư mới từ Tiệm Lá Xanh", icon: "mail", onSelect: () => go(`${ROOT}inbox/`) },
             ],
           },
           { id: "docs", label: "Tài liệu Semi", icon: "external", href: "/components/" },
@@ -72,7 +85,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           account: {
             name: "Người Dùng Mẫu",
             detail: "Kho trung tâm",
-            items: [{ label: "Cấu hình", icon: "settings", onSelect: () => router.push(`${ROOT}settings/`) }],
+            items: [{ label: "Cấu hình", icon: "settings", onSelect: () => go(`${ROOT}settings/`) }],
             onSignOut: () => toast.info("Bản mẫu: không có phiên đăng nhập"),
           },
         }}
@@ -84,8 +97,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <CreateOrder
         open={creating}
         onClose={() => setCreating(false)}
-        nextId={`KM-${2081 + orders.length - ORDERS.length}`}
-        onCreate={(order) => setOrders((list) => [order, ...list])}
+        nextId={`KM-${lastId + 1}`}
+        onCreate={(order) => {
+          setLastId((n) => n + 1);
+          setOrders((list) => [order, ...list]);
+        }}
       />
     </ShowcaseContext.Provider>
   );

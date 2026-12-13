@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { confirmDialog, CustomSelect, DatePicker, Field, FormActions, FormErrorSummary, Input, Modal, NumberInput, Textarea, toast, useFormValidation } from "@semi/ui";
+import { Button, confirmDialog, CustomSelect, DatePicker, Field, FormActions, FormErrorSummary, Input, Modal, NumberInput, Textarea, toast, useFormValidation } from "@semi/ui";
 import { CUSTOMERS, type Order } from "./data";
 
 const EMPTY = { customer: "", phone: "", date: "", items: "", note: "" };
@@ -12,7 +12,7 @@ export function CreateOrder({ open, onClose, onCreate, nextId }: { open: boolean
   const set = (key: keyof typeof EMPTY) => (value: string) => setValues((v) => ({ ...v, [key]: value }));
   const form = useFormValidation(values, {
     customer: (v) => (v ? undefined : "Chọn khách hàng."),
-    phone: (v) => (v && !/^0[\d ]{9,11}$/.test(v) ? "Số điện thoại bắt đầu bằng 0, đủ 10 số." : undefined),
+    phone: (v) => (v && !/^0\d{9}$/.test(v.replace(/\s/g, "")) ? "Số điện thoại bắt đầu bằng 0, đủ 10 số." : undefined),
     items: (v) => (Number(v) >= 1 ? undefined : "Nhập số lượng từ 1."),
   });
   const reset = () => {
@@ -28,7 +28,7 @@ export function CreateOrder({ open, onClose, onCreate, nextId }: { open: boolean
   const save = () => {
     if (!form.validate()) return;
     const items = Number(values.items);
-    onCreate({ id: nextId, customer: values.customer, phone: values.phone || "0900 000 100", status: "pending", channel: "phone", total: items * 185_000, date: values.date || "2026-12-13", items });
+    onCreate({ id: nextId, customer: values.customer, phone: values.phone, status: "pending", channel: "phone", total: items * 185_000, date: "2026-12-13", delivery: values.date || undefined, items });
     toast.success(`Đã tạo đơn ${nextId}`);
     reset();
   };
@@ -61,6 +61,10 @@ export function CreateOrder({ open, onClose, onCreate, nextId }: { open: boolean
           <Textarea value={values.note} onChange={(e) => set("note")(e.target.value)} rows={3} />
         </Field>
         <FormErrorSummary errors={form.errors} />
+        {/* the buttons sit in the Modal footer, outside the form: Enter in a field needs a submit button inside */}
+        <Button type="submit" className="hidden">
+          Tạo
+        </Button>
       </form>
     </Modal>
   );

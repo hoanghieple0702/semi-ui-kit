@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Button,
   Card,
@@ -21,6 +21,7 @@ import {
   useTabParam,
   useUnsavedGuard,
 } from "@semi/ui";
+import { useShowcase } from "../context";
 import { Region } from "../Region";
 
 const TABS = [
@@ -42,10 +43,19 @@ export default function ShowcaseSettings() {
   });
   const dirty = JSON.stringify(values) !== JSON.stringify(saved);
   const { confirmLeave } = useUnsavedGuard(dirty);
+  const { setOrders, leaveGuard } = useShowcase();
+  useEffect(() => {
+    leaveGuard.current = confirmLeave;
+    return () => {
+      leaveGuard.current = null;
+    };
+  }, [leaveGuard, confirmLeave]);
   const set = (key: keyof typeof EMPTY) => (value: string) => setValues((v) => ({ ...v, [key]: value }));
 
   const removeAll = async () => {
-    if (await confirmDelete({ name: "toàn bộ đơn mẫu", message: "Không hoàn tác được." })) toast.success("Đã xoá dữ liệu mẫu");
+    if (!(await confirmDelete({ name: "toàn bộ đơn mẫu", message: "Không hoàn tác được." }))) return;
+    setOrders([]);
+    toast.success("Đã xoá dữ liệu mẫu");
   };
 
   return (
@@ -105,7 +115,7 @@ export default function ShowcaseSettings() {
           <Card className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-ui font-medium text-strong">Dữ liệu đơn hàng mẫu</span>
             <span className="flex gap-2">
-              <Button icon="download" onClick={() => toast.success("Đã xuất tệp CSV")}>
+              <Button icon="download" onClick={() => toast.info("Bản mẫu: không tạo tệp CSV")}>
                 Xuất CSV
               </Button>
               <Button variant="danger" icon="trash" onClick={() => void removeAll()}>

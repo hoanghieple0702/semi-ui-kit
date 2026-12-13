@@ -67,6 +67,7 @@ export default function ShowcaseOrders() {
   const view: View = (["done", "all"] as const).find((v) => v === f.params.get("view")) ?? "open";
   const setView = (v: View) => f.setParams({ view: v === "open" ? null : v });
   const [sortBy, setSortBy] = useState("newest");
+  const [more, setMore] = useState({ key: "", count: 10 });
   const sortDef: SortDef = { value: sortBy, onChange: setSortBy, options: SORTS };
 
   const rows = useMemo(() => {
@@ -80,6 +81,9 @@ export default function ShowcaseOrders() {
     );
     return [...list].sort((a, b) => (sortBy === "total" ? b.total - a.total : sortBy === "customer" ? a.customer.localeCompare(b.customer, "vi") : b.id.localeCompare(a.id)));
   }, [orders, q, view, f.values, sortBy]);
+  // the phone list grows by ten; a new search, view, filter or sort starts from ten again
+  const listKey = JSON.stringify([q, view, f.values, sortBy]);
+  const shown = more.key === listKey ? more.count : 10;
   const views: { key: View; label: string }[] = [
     { key: "open", label: "Chờ xử lý" },
     { key: "done", label: "Đã xử lý" },
@@ -90,20 +94,28 @@ export default function ShowcaseOrders() {
   // a record linked from elsewhere (overview, palette) opens even when the current view hides it
   const openOrder = orders.find((o) => o.id === detail.openId) ?? null;
 
-  /** Not dangerous (no data or money lost): runs at once and offers undo (§14c). */
+  /** Not dangerous (no data or money lost): runs at once and offers undo (§14c). Only a pending order can be shipped. */
   const complete = (ids: string[]) => {
-    const before = orders;
-    setOrders(orders.map((o) => (ids.includes(o.id) ? { ...o, status: "shipped" } : o)));
-    toast.undo(`Đã chuyển ${ids.length} đơn sang giao hàng`, () => setOrders(before));
+    const picked = new Set(orders.filter((o) => ids.includes(o.id) && o.status === "pending").map((o) => o.id));
     sel.exit();
+    if (!picked.size) {
+      toast.info("Không có đơn nào đang chờ giao");
+      return;
+    }
+    const setStatus = (status: Order["status"]) => setOrders((list) => list.map((o) => (picked.has(o.id) ? { ...o, status } : o)));
+    setStatus("shipped");
+    // undo touches only these orders: what changed in between stays
+    toast.undo(`Đã chuyển ${picked.size} đơn sang giao hàng`, () => setStatus("pending"));
   };
   /** Dangerous (money): asks first, and still offers undo. */
   const remove = async (ids: string[]) => {
     if (!(await confirmDelete({ name: ids.length === 1 ? ids[0] : `${ids.length} đơn` }))) return;
-    const before = orders;
-    setOrders(orders.filter((o) => !ids.includes(o.id)));
+    const removed = orders.filter((o) => ids.includes(o.id));
+    setOrders((list) => list.filter((o) => !ids.includes(o.id)));
     if (detail.openId && ids.includes(detail.openId)) detail.close();
-    toast.undo(`Đã xoá ${ids.length === 1 ? `đơn ${ids[0]}` : `${ids.length} đơn`}`, () => setOrders(before));
+    toast.undo(`Đã xoá ${ids.length === 1 ? `đơn ${ids[0]}` : `${ids.length} đơn`}`, () =>
+      setOrders((list) => [...list, ...removed.filter((r) => !list.some((o) => o.id === r.id))].sort((a, b) => b.id.localeCompare(a.id))),
+    );
     sel.exit();
   };
 
@@ -174,12 +186,13 @@ export default function ShowcaseOrders() {
               />
             </div>
             <ItemGroup label="Danh sách đơn hàng" className="md:hidden">
-              {rows.slice(0, 10).map((o) => (
+              {rows.slice(0, shown).map((o) => (
                 <Item
                   key={o.id}
                   title={o.id}
                   description={o.customer}
                   meta={money(o.total)}
+                  actions={<Badge tone={STATUS[o.status].tone} size="sm">{STATUS[o.status].label}</Badge>}
                   selectable={sel.active}
                   checked={sel.isChecked(o.id)}
                   onCheckedChange={(on) => sel.toggle(o.id, on)}
@@ -188,6 +201,11 @@ export default function ShowcaseOrders() {
                 />
               ))}
             </ItemGroup>
+            {rows.length > shown && (
+              <Button variant="ghost" className="mt-2 w-full md:hidden" onClick={() => setMore({ key: listKey, count: shown + 10 })}>
+                Xem thêm ({rows.length - shown})
+              </Button>
+            )}
           </>
         )}
       </Region>
@@ -209,8 +227,9 @@ export default function ShowcaseOrders() {
               <DescriptionItem term="Trạng thái">{badge(openOrder)}</DescriptionItem>
               <DescriptionItem term="Ngày đặt">{day(openOrder.date)}</DescriptionItem>
               <DescriptionItem term="Kênh bán">{CHANNEL[openOrder.channel]}</DescriptionItem>
+              {openOrder.delivery && <DescriptionItem term="Ngày giao">{day(openOrder.delivery)}</DescriptionItem>}
               <DescriptionItem term="Điện thoại" numeric>
-                {openOrder.phone}
+                {openOrder.phone || "Chưa có"}
               </DescriptionItem>
               <DescriptionItem term="Số kiện" numeric>
                 {openOrder.items}

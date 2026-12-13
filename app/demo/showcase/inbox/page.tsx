@@ -33,10 +33,10 @@ export default function ShowcaseInbox() {
     if (detail.openId) detail.close();
   };
   const archive = (mail: Mail) => {
-    const before = mails;
-    setMails(mails.filter((m) => m.id !== mail.id));
+    setMails((list) => list.filter((m) => m.id !== mail.id));
     close();
-    toast.undo("Đã lưu trữ thư", () => setMails(before));
+    // undo brings back this mail only, in its old place
+    toast.undo("Đã lưu trữ thư", () => setMails((list) => MAILS.filter((m) => m.id === mail.id || list.some((x) => x.id === m.id))));
   };
 
   return (
@@ -44,7 +44,6 @@ export default function ShowcaseInbox() {
       {mails.length === 0 ? (
         <EmptyState variant="first-use" icon="inbox" title="Hộp thư trống" />
       ) : (
-        <Region n={3} className="flex min-h-0 flex-1 flex-col">
           <ListReaderLayout
             open={active !== null}
             openKey={active?.id}
@@ -52,7 +51,11 @@ export default function ShowcaseInbox() {
             onClose={close}
             listLabel="Danh sách thư"
             readerLabel="Nội dung thư"
-            list={mails.map((m) => (
+            // the marker sits inside: a wrapper around the layout would take `data-panels` out of the page body (16px sides)
+            list={
+              <Region n={3} inside className="flex shrink-0 flex-col divide-y divide-divider">
+                <p className="py-2 pr-4 pl-10 text-chrome text-muted">{mails.length} thư</p>
+                {mails.map((m) => (
               <Item
                 key={m.id}
                 title={m.subject}
@@ -61,16 +64,18 @@ export default function ShowcaseInbox() {
                 selected={active?.id === m.id}
                 onClick={() => detail.open(m.id)}
               />
-            ))}
+                ))}
+              </Region>
+            }
             reader={
               active && (
                 <>
                   <ReaderHeader
                     title={active.subject}
                     meta={`${active.from} · ${active.time}`}
-                    action={{ label: "Trả lời", icon: "send", onClick: () => toast.success("Đã mở khung trả lời") }}
+                    action={{ label: "Trả lời", icon: "send", onClick: () => toast.info("Bản mẫu: chưa có khung trả lời") }}
                     moreActions={[
-                      { label: "Đánh dấu chưa đọc", icon: "mail", onSelect: () => toast.info("Đã đánh dấu chưa đọc") },
+                      { label: "Đánh dấu chưa đọc", icon: "mail", onSelect: () => toast.info("Bản mẫu: thư mẫu không có trạng thái đã đọc") },
                       { label: "Lưu trữ", icon: "folder", onSelect: () => archive(active) },
                     ]}
                   />
@@ -85,7 +90,6 @@ export default function ShowcaseInbox() {
               )
             }
           />
-        </Region>
       )}
     </Page>
   );

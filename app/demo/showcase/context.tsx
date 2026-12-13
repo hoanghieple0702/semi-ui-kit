@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext } from "react";
+import type { UnsavedGuard } from "@semi/ui";
 import type { Order } from "./data";
 
 export interface Showcase {
@@ -9,6 +10,8 @@ export interface Showcase {
   setOrders: React.Dispatch<React.SetStateAction<Order[]>>;
   /** Opens the create-order form, mounted once in the shell. */
   createOrder: () => void;
+  /** A screen with unsaved input puts its `confirmLeave` here: the shell asks it before a `router.push`. */
+  leaveGuard: React.RefObject<UnsavedGuard["confirmLeave"] | null>;
   /** Region numbers shown on the page. */
   marks: boolean;
 }

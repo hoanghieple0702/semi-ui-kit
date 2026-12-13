@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Badge,
@@ -19,7 +19,6 @@ import {
   RefreshButton,
   SkeletonGrid,
   SkeletonRows,
-  toast,
 } from "@semi/ui";
 import { useShowcase } from "./context";
 import { CHANNEL, money, STATUS, WEEKS, type OrderStatus } from "./data";
@@ -41,6 +40,10 @@ export default function ShowcaseOverview() {
   const retry = () => setState("data");
   const count = (s: OrderStatus) => orders.filter((o) => o.status === s).length;
   const week = WEEKS[WEEKS.length - 1];
+  const before = WEEKS[WEEKS.length - 2];
+  const growth = Math.round(((week.web + week.counter) / (before.web + before.counter) - 1) * 100);
+  // a new order ends the "no data yet" preview
+  useEffect(() => setState((s) => (s === "empty" ? "data" : s)), [orders]);
 
   let body: React.ReactNode;
   if (state === "loading")
@@ -50,7 +53,7 @@ export default function ShowcaseOverview() {
         <SkeletonRows count={4} label="Đang tải đơn hàng" />
       </>
     );
-  else if (state === "empty")
+  else if (state === "empty" || (state === "data" && orders.length === 0))
     body = <EmptyState variant="first-use" icon="bag" title="Chưa có đơn hàng nào" action={<Button variant="primary" icon="plus" onClick={createOrder}>Tạo đơn đầu tiên</Button>} />;
   else if (state === "error") body = <ErrorState title="Không tải được số liệu" onRetry={retry} />;
   else if (state === "forbidden") body = <Forbidden homeHref="/demo/showcase/" />;
@@ -62,8 +65,8 @@ export default function ShowcaseOverview() {
         )}
         <Region n={3}>
           <div className="grid gap-group grid-cols-2 @3xl:grid-cols-4">
-            <KpiCard featured label="Doanh thu tuần này" value={`${week.web + week.counter} tr ₫`} sub="+12% so với tuần trước" tone="good" />
-            <KpiCard label="Đơn chờ xử lý" value={String(count("pending"))} sub="+2 so với hôm qua" />
+            <KpiCard featured label="Doanh thu tuần này" value={`${week.web + week.counter} tr ₫`} sub={`+${growth}% so với tuần trước`} tone="good" />
+            <KpiCard label="Đơn chờ xử lý" value={String(count("pending"))} sub={`trên tổng ${orders.length} đơn`} />
             <KpiCard label="Mặt hàng sắp hết" value="3" sub="Cần nhập trong 2 ngày" icon="alert" />
           </div>
         </Region>
@@ -115,11 +118,11 @@ export default function ShowcaseOverview() {
       title="Tổng quan"
       actions={
         <Region n={6} className="flex items-center gap-2">
-          <RefreshButton onRefresh={() => new Promise<void>((done) => setTimeout(() => (retry(), toast.success("Đã cập nhật số liệu"), done()), 600))} />
+          <RefreshButton onRefresh={() => new Promise<void>((done) => setTimeout(() => (retry(), done()), 600))} />
           <Menu
             label="Trạng thái màn hình"
             trigger={<Button variant="ghost" iconOnly icon="more" aria-label="Trạng thái màn hình" />}
-            items={STATES.map((s) => ({ label: s.label, checked: state === s.key, onSelect: () => setState(s.key) }))}
+            items={STATES.map((s) => ({ label: s.label, checked: state === s.key, radio: true, onSelect: () => setState(s.key) }))}
           />
         </Region>
       }
